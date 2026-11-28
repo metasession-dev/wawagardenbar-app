@@ -1,0 +1,6 @@
+WhatsApp messages received on the UAT customer phone on 2026-11-28 (times are the phone's local time; the agent's actions were at 22:12:44, 22:13:01 and 22:13:14 UTC). Text pasted by the operator, who read it from the phone; the agent cannot see the phone.
+
+[22:12, 11/28/2026] WGB UAT: Hi UAT, thanks for your table request for 2 guests on Sun 6 Dec at 7:00 PM (ref BK-0004). We'll get back to you shortly to discuss your needs.
+[22:12, 11/28/2026] WGB UAT: Hi UAT, thanks for your table request for 2 guests on Mon 7 Dec at 7:00 PM (ref BK-0005). We'll get back to you shortly to discuss your needs.
+[22:13, 11/28/2026] WGB UAT: Hi UAT, an update on your booking BK-0004: Good news: your booking is confirmed. We look forward to seeing you. Tap below to view your booking.
+[22:13, 11/28/2026] WGB UAT: Hi UAT, an update on your booking BK-0005: Sorry, we are unable to take this booking. Reply to this message and we will help you find another time. Tap below to view your booking.

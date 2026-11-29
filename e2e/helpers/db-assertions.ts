@@ -165,6 +165,22 @@ export async function deleteOrderById(
 ): Promise<void> {
   await withMongo(async (db) => {
     const _id = typeof orderId === 'string' ? new ObjectId(orderId) : orderId;
+    // A deletion that reverts the payment opens a refund, and a refund that
+    // fails raises a staff alert keyed by the refund id (not the order id).
+    // Remove both so they cannot show in another spec's bell (#1111).
+    const refunds = await db
+      .collection('refunds')
+      .find({ orderId: _id })
+      .project({ _id: 1 })
+      .toArray();
+    const refs = [
+      String(_id),
+      ...refunds.map((r: { _id: ObjectId }) => String(r._id)),
+    ];
+    await db
+      .collection('staffnotifications')
+      .deleteMany({ refId: { $in: refs } });
+    await db.collection('refunds').deleteMany({ orderId: _id });
     await db.collection('orders').deleteOne({ _id });
   });
 }

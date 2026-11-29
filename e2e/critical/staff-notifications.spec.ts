@@ -182,12 +182,19 @@ test.describe('[REQ-122] staff notifications', () => {
       // A manager is not in the order rule's roles: nothing for them.
       await manager.page.goto('/dashboard/orders');
       await manager.page.waitForLoadState('networkidle');
-      await expect(bellCount(manager.page)).toHaveCount(0);
+      // Other specs raise alerts a manager does receive (a failed refund), so
+      // the check is about this order, never an absolute count (#1111).
       await manager.page.getByTestId('staff-bell').click();
+      // The bell opens to the list, or to the empty message when it has none.
       await expect(
-        manager.page.getByText('Nothing needs your attention.')
+        manager.page
+          .getByTestId('staff-bell-list')
+          .or(manager.page.getByText('Nothing needs your attention.'))
       ).toBeVisible();
-      await expect(manager.page.getByTestId('needs-attention')).toHaveCount(0);
+      await expect(orderLink(manager.page, order.orderNumber)).toHaveCount(0);
+      await expect(
+        manager.page.getByTestId('needs-attention').getByText(order.orderNumber)
+      ).toHaveCount(0);
     } finally {
       await kitchen.context.close();
       await manager.context.close();

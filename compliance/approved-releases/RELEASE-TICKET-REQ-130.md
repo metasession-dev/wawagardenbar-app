@@ -1,6 +1,6 @@
 # Release Ticket: REQ-130 — Dashboard: Support link in the main menu (#1087)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** RELEASED
 **Date:** 2026-11-27
 **Requirement ID:** REQ-130
 **Risk Level:** LOW
@@ -31,3 +31,5 @@ To be completed at Stage 3.
 - **Reviewer impact:** approval covers both REQs.
 - **Security / risk impact:** none (navigation entry; access control unchanged).
 - **Reference:** commit range `origin/main..HEAD`
+**Release PR:** #1110
+**Released with bundle:** REQ-129 (closed out 2026-11-30)

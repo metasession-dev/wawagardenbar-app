@@ -33,6 +33,14 @@ vi.mock('@/models/user-model', () => ({
   },
 }));
 
+// REQ-131 — the Admin WhatsApp send is its own unit under test elsewhere.
+vi.mock('@/services/staff-notification-service', () => ({
+  StaffNotificationService: {
+    sendAdminWhatsApp: vi.fn(async () => 0),
+    runEscalation: vi.fn(),
+  },
+}));
+
 vi.mock('@/services/rewards-service', () => ({
   RewardsService: { expireOldRewards: vi.fn() },
 }));

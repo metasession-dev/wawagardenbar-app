@@ -54,6 +54,7 @@ const STALE_PAID_ORDER_THRESHOLD_HOURS = 2;
 const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 const FIFTEEN_MIN_MS = 15 * MINUTE_MS;
+const TEN_MIN_MS = 10 * MINUTE_MS;
 const INITIAL_DELAY_MS = 60 * 1000;
 const TWENTY_FOUR_HOURS_MS = 24 * HOUR_MS;
 
@@ -567,11 +568,11 @@ export function startScheduledJobs(): void {
   setInterval(() => void runDailyIncidentSummaryJob(), TWENTY_FOUR_HOURS_MS);
 
   // REQ-131 — daily content retention (off unless ENABLE_RETENTION_PURGE=true)
-  // and the 15-minute WhatsApp token / failure-rate checks.
+  // and the 10-minute WhatsApp token / failure-rate checks.
   setTimeout(() => void runRetentionPurgeJob(), INITIAL_DELAY_MS);
   setInterval(() => void runRetentionPurgeJob(), TWENTY_FOUR_HOURS_MS);
   setTimeout(() => void runMessagingHealthJob(), INITIAL_DELAY_MS);
-  setInterval(() => void runMessagingHealthJob(), FIFTEEN_MIN_MS);
+  setInterval(() => void runMessagingHealthJob(), TEN_MIN_MS);
 
   // REQ-117 — purge never-verified PIN-request accounts, hourly.
   setTimeout(() => void runUnverifiedUserPurgeJob(), INITIAL_DELAY_MS);

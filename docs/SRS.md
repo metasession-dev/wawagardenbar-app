@@ -823,7 +823,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 **Behaviour:** A toggle in the top bar beside the bell sets the staff member's `onShift` flag, which decides who receives WhatsApp alerts (REQ-WA-014).
 
 - **Given** a staff member, **When** they switch On shift on, **Then** `onShift` is true and they are eligible for WhatsApp alerts.
-- **Given** a messaging-health condition (REQ-WA-022: token near expiry, high failure rate, template rejected or paused), **Then** a `messaging_health` alert is raised for `admin` and `super-admin` only, de-duplicated per condition (added by REQ-131).
+- **Given** a messaging-health condition (REQ-WA-022: token near expiry, high failure rate, template rejected or paused), **Then** a `system` alert (existing type, admin and super-admin) is raised, de-duplicated per condition (REQ-131).
 
 ---
 
@@ -1693,7 +1693,7 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 #### REQ-SETTINGS-008 — WhatsApp as an admin notification channel · **Should** · regression
 
 **Source:** `components/features/admin/notification-settings-form.tsx`, `services/system-settings-service.ts`, `lib/scheduled-jobs.ts`; cross-ref REQ-SETTINGS-007, REQ-WA-022, REQ-131.
-**Behaviour:** Notification settings has an "Admin WhatsApp" switch (off by default). When on, the daily incident summary and incident alerts are also sent to each admin's verified alert number through the existing `staff_alert` template. Admin and super-admin only; changes are audit-logged.
+**Behaviour:** Notification settings has an "Admin WhatsApp" switch (off by default). When on, the daily incident summary and incident alerts are also sent to each admin's verified alert number through the existing `staff_alert` template. Super-admin only, like the rest of Notification settings; changes to this switch are audit-logged.
 
 - **Given** the switch is on, **When** the daily incident summary or an incident alert is sent, **Then** an admin with a verified alert number also receives it on WhatsApp.
 - **Given** the switch is off, **Then** no admin WhatsApp message is sent for those events.
@@ -2194,7 +2194,7 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 #### REQ-WA-021 — Messaging health page · **Must** · critical
 
 **Source:** `app/dashboard/settings/messaging/*`, `services/messaging-health-service.ts`; cross-ref REQ-WA-016, REQ-131.
-**Behaviour:** Admins and super-admins open `/dashboard/settings/messaging`. It shows, for the last 7 and 30 days, sent, delivered, read and failed counts by template; template rejections; 24-hour-window misses; messages held awaiting template approval; and the current Meta status of each template for this environment (read from the Meta API with the configured account, cached briefly). It shows counts and names only, never message bodies. If Meta cannot be reached the status shows as unavailable.
+**Behaviour:** Admins and super-admins open `/dashboard/settings/messaging` (an admin also needs the Settings section's own permission). It shows, for the last 7 and 30 days, sent, delivered, read and failed counts by template; template rejections; 24-hour-window misses; messages held awaiting template approval; and the current Meta status of each template for this environment (read from the Meta API with the configured account, cached briefly). It shows counts and names only, never message bodies. If Meta cannot be reached the status shows as unavailable.
 
 - **Given** failed sends for a template, **When** an admin opens the page, **Then** they appear under that template for the matching period.
 - **Given** held messages, **Then** the page lists how many are awaiting template approval.
@@ -2206,7 +2206,7 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 #### REQ-WA-022 — Token, failure-rate and template-status alerts · **Must** · critical
 
 **Source:** `services/messaging-health-service.ts`, `lib/whatsapp.ts`, `lib/scheduled-jobs.ts`, `lib/staff-alerts/staff-alert-rules.ts`; cross-ref REQ-DASH-003, REQ-WA-021, REQ-131.
-**Behaviour:** The scheduler checks the WhatsApp token and the send failure rate; the webhook handles `message_template_status_update`. An Incident and one `messaging_health` staff alert to admins are raised when the token is within 7 days of expiry or invalid, when more than 10% of at least 10 sends in one hour failed, or when a template becomes REJECTED or PAUSED. Each condition raises once per breach and never blocks the webhook or the scheduler.
+**Behaviour:** Every 10 minutes the scheduler checks the WhatsApp token and the send failure rate; the webhook handles `message_template_status_update`. An Incident and one `system` staff alert to admins are raised when the token is within 7 days of expiry or invalid, when more than 10% of at least 10 sends in one hour failed, or when a template becomes REJECTED or PAUSED. Each condition raises once per breach and never blocks the webhook or the scheduler.
 
 - **Given** a signed `message_template_status_update` with status REJECTED, **Then** one Incident and one admin alert are created, and a repeat of the same event creates no second one.
 - **Given** 3 failed of 20 sends in the last hour, **Then** an alert is raised; **Given** 1 failed of 5, **Then** none is raised.

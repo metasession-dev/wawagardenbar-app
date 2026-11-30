@@ -12,10 +12,11 @@ export async function injectCart(
   page: Page,
   itemId: string,
   price = 5000,
-  name = 'E2E Order Item'
+  name = 'E2E Order Item',
+  acceptCookies = true
 ): Promise<void> {
   await page.addInitScript(
-    ({ id, unit, label }) => {
+    ({ id, unit, label, accept }) => {
       window.localStorage.setItem(
         'wawa-cart-storage',
         JSON.stringify({
@@ -42,13 +43,18 @@ export async function injectCart(
           version: 0,
         })
       );
-      // No cookie banner over the Pay button.
-      window.localStorage.setItem(
-        'cookieConsent',
-        JSON.stringify({ acceptedAt: new Date().toISOString(), version: 'v1' })
-      );
+      // No cookie banner over the Pay button (unless a spec tests the banner).
+      if (accept) {
+        window.localStorage.setItem(
+          'cookieConsent',
+          JSON.stringify({
+            acceptedAt: new Date().toISOString(),
+            version: 'v1',
+          })
+        );
+      }
     },
-    { id: itemId, unit: price, label: name }
+    { id: itemId, unit: price, label: name, accept: acceptCookies }
   );
 }
 

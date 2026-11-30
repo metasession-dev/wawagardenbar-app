@@ -26,6 +26,7 @@ import { SystemSettingsService } from '@/services/system-settings-service';
 import { notifyOrderStatus } from '@/services/order-status-notifier';
 import { resolveServingInfo } from '@/lib/serving-info';
 import { canTransition } from '@/lib/order-status-transitions';
+import { shouldAutoMarkCash } from '@/lib/order-cash-mark';
 import {
   emitBatchUpdateEvent,
   emitOrderUpdatedEvent,
@@ -418,7 +419,14 @@ export async function updateOrderStatusAction(
     // `TabService.addOrderToTab`, REQ-108). This independent membership
     // check is defense-in-depth: the exclusion no longer rests on a single
     // field staying in sync across two documents.
-    if (newStatus === 'completed' && order.paymentStatus !== 'paid') {
+    //
+    // REQ-132 (#1118) — only an order with NO payment yet is marked cash: a
+    // partially refunded, refunded, written-off or mismatched order keeps its
+    // payment status, method, reference, paid time and business date.
+    if (
+      newStatus === 'completed' &&
+      shouldAutoMarkCash(order.paymentStatus, false)
+    ) {
       const isTabOrder =
         !!order.tabId || (await TabModel.exists({ orders: order._id }));
       if (!isTabOrder) {

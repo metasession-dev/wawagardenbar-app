@@ -112,3 +112,5 @@ Revert the PR. There is no schema or data migration. Orders completed under the 
 ## 10. Sign-off
 
 Plan authored 2026-11-30. HIGH risk: operator approval of this plan is required before code is written (decisions D1 to D4).
+
+Approved by the operator on 2026-11-30 ("proceed"): decisions D1 to D4 stand as written.

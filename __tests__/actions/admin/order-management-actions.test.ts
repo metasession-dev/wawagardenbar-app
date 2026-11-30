@@ -388,3 +388,111 @@ describe('REQ-108: updateOrderStatusAction auto-mark-cash guard', () => {
     expect(order.paymentMethod).toBeUndefined();
   });
 });
+
+describe('REQ-132: completing an order keeps an existing payment record (#1118)', () => {
+  const PAID_DAY = new Date('2026-11-26T00:00:00.000Z');
+  const buildOrder = (overrides: Record<string, unknown> = {}) => {
+    const order: Record<string, unknown> = {
+      _id: 'order-1',
+      status: 'ready',
+      tabId: undefined,
+      paymentStatus: 'partially_refunded',
+      paymentMethod: 'card',
+      paymentReference: 'PAYSTACK-REF-1',
+      paidAt: new Date('2026-11-26T10:00:00.000Z'),
+      businessDate: PAID_DAY,
+      inventoryDeducted: true,
+      statusHistory: [] as unknown[],
+      save: vi.fn().mockResolvedValue(undefined),
+      ...overrides,
+    };
+    (order.statusHistory as unknown[]).push = vi.fn();
+    return order;
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCookies.mockResolvedValue({});
+    mockGetIronSession.mockResolvedValue({
+      userId: 'kitchen-1',
+      role: 'kitchen',
+    });
+    mockConnectDB.mockResolvedValue(undefined);
+    mockTabExists.mockResolvedValue(null);
+    mockGetBusinessDayCutoff.mockResolvedValue('15:00');
+    mockCreateLog.mockResolvedValue(undefined);
+  });
+
+  it.each([
+    'partially_refunded',
+    'refunded',
+    'written-off',
+    'payment_mismatch',
+    'cancelled',
+  ])(
+    '[AC1][AC4] a %s order keeps every payment field and its business date',
+    async (paymentStatus) => {
+      const order = buildOrder({ paymentStatus });
+      mockFindById.mockResolvedValue(order);
+
+      const result = await updateOrderStatusAction('order-1', 'completed');
+
+      expect(result.success).toBe(true);
+      expect(order.status).toBe('completed');
+      expect(order.paymentStatus).toBe(paymentStatus);
+      expect(order.paymentMethod).toBe('card');
+      expect(order.paymentReference).toBe('PAYSTACK-REF-1');
+      expect(order.paidAt).toEqual(new Date('2026-11-26T10:00:00.000Z'));
+      expect(order.businessDate).toBe(PAID_DAY);
+      // The cash-mark branch is not even entered.
+      expect(mockTabExists).not.toHaveBeenCalled();
+      expect(mockGetBusinessDayCutoff).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['pending', 'failed'])(
+    '[AC2] a %s non-tab order is still marked cash paid',
+    async (paymentStatus) => {
+      const order = buildOrder({
+        paymentStatus,
+        paymentMethod: undefined,
+        paymentReference: undefined,
+        paidAt: undefined,
+        businessDate: undefined,
+      });
+      mockFindById.mockResolvedValue(order);
+
+      const result = await updateOrderStatusAction('order-1', 'completed');
+
+      expect(result.success).toBe(true);
+      expect(order.paymentStatus).toBe('paid');
+      expect(order.paymentMethod).toBe('cash');
+      expect(order.paymentReference).toMatch(/^CASH-\d+$/);
+      expect(order.businessDate).toBe(FIXED_BUSINESS_DATE);
+    }
+  );
+
+  it('[AC2] a legacy order with no payment status is still marked cash paid', async () => {
+    const order = buildOrder({
+      paymentStatus: undefined,
+      paymentMethod: undefined,
+      paymentReference: undefined,
+    });
+    mockFindById.mockResolvedValue(order);
+
+    await updateOrderStatusAction('order-1', 'completed');
+
+    expect(order.paymentStatus).toBe('paid');
+    expect(order.paymentMethod).toBe('cash');
+  });
+
+  it('[AC3] a tab order is not marked, whatever its payment status is', async () => {
+    const order = buildOrder({ paymentStatus: 'pending', tabId: 'tab-1' });
+    mockFindById.mockResolvedValue(order);
+
+    await updateOrderStatusAction('order-1', 'completed');
+
+    expect(order.paymentStatus).toBe('pending');
+    expect(order.paymentMethod).toBe('card');
+  });
+});

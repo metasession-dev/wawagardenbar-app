@@ -13,6 +13,9 @@ import SupportTicketModel from '@/models/support-ticket-model';
 import NotificationLogModel from '@/models/notification-log-model';
 import IncomingMessageModel from '@/models/incoming-message-model';
 import InstagramPostCreditModel from '@/models/instagram-post-credit-model';
+import BookingModel from '@/models/booking-model';
+import RefundModel from '@/models/refund-model';
+import { customerFilters, customerIdentity } from '@/lib/customer-data-scope';
 
 const RATE_LIMIT_MS = 60_000;
 
@@ -23,7 +26,9 @@ const RATE_LIMIT_MS = 60_000;
  * as a downloadable JSON document. Session-gated; rate-limited at one
  * request per user per 60 seconds.
  *
- * The 9-collection projection covers every model that stores something
+ * REQ-131 adds bookings and refunds and matches inbound messages and tickets
+ * by the user's verified phone as well as by id (11 collections). The
+ * projection covers every model that stores something
  * tied to the user. The find filter is keyed on `session.userId` for
  * every query — no cross-user reads possible from the endpoint shape.
  * User-doc secrets (verificationPin, pinExpiresAt, sessionToken) are
@@ -61,9 +66,29 @@ export async function GET(): Promise<Response> {
     await connectDB();
     const userId = session.userId;
 
+    // REQ-131 (REQ-PRIVACY-004) — the same scope the deletion uses
+    // (`lib/customer-data-scope.ts`): the user's id and, for rows that can
+    // exist before an account link, the user's own verified phone.
+    const profile = await UserModel.findById(userId)
+      .select('-verificationPin -pinExpiresAt -sessionToken')
+      .lean();
+    const identity = customerIdentity({
+      _id: userId,
+      phone: (profile as { phone?: string } | null)?.phone,
+      phoneVerified: (profile as { phoneVerified?: boolean } | null)
+        ?.phoneVerified,
+      whatsappVerifiedAt: (profile as { whatsappVerifiedAt?: Date } | null)
+        ?.whatsappVerifiedAt,
+    });
+    // Mongoose casts the string id to an ObjectId for the ObjectId fields.
+    const f = customerFilters(identity, (v) => v);
+
+    const orders = await OrderModel.find(f.orders)
+      .sort({ createdAt: -1 })
+      .lean();
+    const orderIds = orders.map((o) => o._id);
+
     const [
-      profile,
-      orders,
       pointsTransactions,
       tabs,
       rewards,
@@ -71,18 +96,31 @@ export async function GET(): Promise<Response> {
       notificationLog,
       incomingMessages,
       instagramPostCredits,
+      bookings,
+      refunds,
     ] = await Promise.all([
-      UserModel.findById(userId)
-        .select('-verificationPin -pinExpiresAt -sessionToken')
+      PointsTransactionModel.find(f.pointsTransactions)
+        .sort({ createdAt: -1 })
         .lean(),
-      OrderModel.find({ userId }).sort({ createdAt: -1 }).lean(),
-      PointsTransactionModel.find({ userId }).sort({ createdAt: -1 }).lean(),
-      TabModel.find({ userId }).sort({ createdAt: -1 }).lean(),
-      RewardModel.find({ userId }).sort({ createdAt: -1 }).lean(),
-      SupportTicketModel.find({ userId }).sort({ createdAt: -1 }).lean(),
-      NotificationLogModel.find({ userId }).sort({ attemptedAt: -1 }).lean(),
-      IncomingMessageModel.find({ userId }).sort({ receivedAt: -1 }).lean(),
-      InstagramPostCreditModel.find({ userId }).sort({ postedAt: -1 }).lean(),
+      TabModel.find(f.tabs).sort({ createdAt: -1 }).lean(),
+      RewardModel.find(f.rewards).sort({ createdAt: -1 }).lean(),
+      SupportTicketModel.find(f.supportTickets).sort({ createdAt: -1 }).lean(),
+      NotificationLogModel.find(f.notificationLogs)
+        .sort({ attemptedAt: -1 })
+        .lean(),
+      IncomingMessageModel.find(f.incomingMessages)
+        .sort({ receivedAt: -1 })
+        .lean(),
+      InstagramPostCreditModel.find(f.instagramPostCredits)
+        .sort({ postedAt: -1 })
+        .lean(),
+      BookingModel.find(f.bookings).sort({ createdAt: -1 }).lean(),
+      // Refunds belong to the customer's orders, or were requested by them.
+      RefundModel.find({
+        $or: [{ orderId: { $in: orderIds } }, f.refunds],
+      })
+        .sort({ createdAt: -1 })
+        .lean(),
     ]);
 
     const exportedAt = new Date().toISOString();
@@ -101,6 +139,8 @@ export async function GET(): Promise<Response> {
         notificationLog,
         incomingMessages,
         instagramPostCredits,
+        bookings,
+        refunds,
       },
       {
         headers: {

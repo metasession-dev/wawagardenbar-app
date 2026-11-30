@@ -20,7 +20,16 @@ import { StaffPotConfigForm } from '@/components/features/admin/staff-pot/staff-
 import { BusinessDayCutoffForm } from '@/components/features/admin/business-day-cutoff-form';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Key, UserX, Users, PiggyBank, CalendarClock } from 'lucide-react';
+import {
+  Key,
+  UserX,
+  Users,
+  PiggyBank,
+  CalendarClock,
+  MessageCircle,
+} from 'lucide-react';
+import { getCurrentSession } from '@/lib/auth-middleware';
+import { hasAnyRole } from '@/lib/session';
 
 export const metadata = {
   title: 'Settings | Admin Dashboard',
@@ -66,6 +75,12 @@ export default async function SettingsPage() {
     // REQ-125 — admin switches for WhatsApp notifications
     SystemSettingsService.getWhatsAppNotificationSwitches(),
   ]);
+
+  // REQ-131 — the Messaging health link is for admin and super-admin only.
+  const viewer = await getCurrentSession();
+  const canSeeMessagingHealth = viewer
+    ? hasAnyRole(viewer, ['admin', 'super-admin'])
+    : false;
 
   // Serialize for client - use JSON.parse(JSON.stringify()) to remove Mongoose metadata
   const plainSettings = JSON.parse(JSON.stringify(settings));
@@ -156,6 +171,28 @@ export default async function SettingsPage() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* REQ-131 — Messaging health (admin and super-admin) */}
+      {canSeeMessagingHealth && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div className="space-y-1">
+              <CardTitle>Messaging health</CardTitle>
+              <CardDescription>
+                WhatsApp sends by template, template status and token
+              </CardDescription>
+            </div>
+            <MessageCircle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" className="w-full sm:w-auto">
+              <Link href="/dashboard/settings/messaging">
+                View Messaging Health
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Payment Settings */}
       <PaymentSettingsForm initialSettings={paymentSettings} />

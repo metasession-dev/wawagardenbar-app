@@ -41,6 +41,8 @@ export interface IIncomingMessage extends Document {
   actionTaken: string;
   userId: string | null;
   receivedAt: Date;
+  /** REQ-131 (REQ-PRIVACY-006) — set when `body` was cleared by the 12-month retention job. */
+  contentPurgedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -73,6 +75,7 @@ const incomingMessageSchema = new Schema<IIncomingMessage>(
     actionTaken: { type: String, required: true },
     userId: { type: String, default: null },
     receivedAt: { type: Date, default: () => new Date() },
+    contentPurgedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

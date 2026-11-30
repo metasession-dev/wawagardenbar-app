@@ -196,6 +196,8 @@ export class SystemSettingsService {
       auth: 'email' | 'sms' | 'both';
       orders: 'email' | 'sms' | 'both';
     };
+    /** REQ-131 (REQ-SETTINGS-008) — also send the daily incident summary and incident alerts to admins' verified WhatsApp alert numbers. */
+    adminWhatsapp: boolean;
   }> {
     await connectDB();
 
@@ -210,6 +212,7 @@ export class SystemSettingsService {
         auth: 'sms',
         orders: 'email',
       },
+      adminWhatsapp: false,
     };
 
     return { ...defaults, ...(setting?.value || {}) };
@@ -226,6 +229,7 @@ export class SystemSettingsService {
         auth: 'email' | 'sms' | 'both';
         orders: 'email' | 'sms' | 'both';
       };
+      adminWhatsapp?: boolean;
     },
     adminUserId: string
   ): Promise<boolean> {

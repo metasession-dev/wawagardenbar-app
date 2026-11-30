@@ -56,6 +56,8 @@ export interface INotificationLog extends Document {
   } | null;
   durationMs: number | null;
   attemptedAt: Date;
+  /** REQ-131 (REQ-PRIVACY-006) — set when `templateParams` was cleared by the 12-month retention job. */
+  contentPurgedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -84,6 +86,7 @@ const notificationLogSchema = new Schema<INotificationLog>(
     templateParams: { type: Schema.Types.Mixed, default: null },
     durationMs: { type: Number, default: null },
     attemptedAt: { type: Date, default: () => new Date() },
+    contentPurgedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

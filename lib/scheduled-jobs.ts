@@ -7,6 +7,7 @@
  * @requirement REQ-117 — Purge of customers created by a PIN request who never verified (AC6)
  * @requirement REQ-122 — Once-a-minute staff alert escalation (AC7, ADR-011)
  * @requirement REQ-123 — Unpaid customer order expiry (AC6) and abandoned-payment link (AC7), ADR-012
+ * @requirement REQ-131 — Twelve-month content retention (AC2, ADR-016), messaging-health checks (AC4) and the admin WhatsApp summary (AC5)
  *
  * In-process scheduled jobs for the persistent Railway server. The app runs as
  * a long-lived custom Node server (`server.ts`), not serverless, so a simple
@@ -36,6 +37,11 @@ import {
   UNPAID_ORDER_EXPIRY_MINUTES,
 } from '@/lib/order-queue-gate';
 import { paymentLinkParams } from '@/lib/whatsapp-template-params';
+import {
+  MessagingRetentionService,
+  isRetentionPurgeEnabled,
+} from '@/services/messaging-retention-service';
+import { MessagingHealthService } from '@/services/messaging-health-service';
 
 /**
  * REQ-066 — Hours a paid order may sit outside completed/cancelled before
@@ -209,11 +215,56 @@ export async function runDailyIncidentSummaryJob(): Promise<void> {
         );
       }
     }
+    // REQ-131 (REQ-SETTINGS-008) — also to admins' verified WhatsApp alert
+    // numbers when the "Admin WhatsApp" setting is on (it sends nothing when off).
+    await StaffNotificationService.sendAdminWhatsApp({
+      label: 'Incident summary',
+      reference: `${summary.total} incident(s)`,
+      path: 'incidents',
+    });
     console.warn(
       `[scheduled-jobs] incident-summary: sent to ${adminUsers.length} admin(s), total=${summary.total}`
     );
   } catch (error) {
     console.error('[scheduled-jobs] incident-summary job failed:', error);
+  }
+}
+
+/**
+ * REQ-131 (REQ-PRIVACY-006, ADR-016) — clear message and notification content
+ * older than 12 months (rows and counts stay). Runs only when
+ * `ENABLE_RETENTION_PURGE=true`; idempotent; errors are logged, never thrown.
+ */
+export async function runRetentionPurgeJob(now: Date = new Date()): Promise<{
+  incomingMessages: number;
+  notificationLogs: number;
+} | null> {
+  if (!isRetentionPurgeEnabled()) return null;
+  try {
+    const result = await MessagingRetentionService.purgeExpiredContent(now);
+    await MessagingRetentionService.recordRun(result, now);
+    console.warn(
+      `[scheduled-jobs] retention: cleared content on ${result.incomingMessages} message(s) and ${result.notificationLogs} notification log(s)`
+    );
+    return {
+      incomingMessages: result.incomingMessages,
+      notificationLogs: result.notificationLogs,
+    };
+  } catch (error) {
+    console.error('[scheduled-jobs] retention job failed:', error);
+    return null;
+  }
+}
+
+/**
+ * REQ-131 (REQ-WA-022) — the WhatsApp token and failure-rate checks. Each
+ * breach raises one Incident and one admin alert. Never throws.
+ */
+export async function runMessagingHealthJob(): Promise<void> {
+  try {
+    await MessagingHealthService.runChecks();
+  } catch (error) {
+    console.error('[scheduled-jobs] messaging-health job failed:', error);
   }
 }
 
@@ -514,6 +565,13 @@ export function startScheduledJobs(): void {
   // REQ-088 — Daily incident summary for admins. Runs every 24h.
   setTimeout(() => void runDailyIncidentSummaryJob(), INITIAL_DELAY_MS);
   setInterval(() => void runDailyIncidentSummaryJob(), TWENTY_FOUR_HOURS_MS);
+
+  // REQ-131 — daily content retention (off unless ENABLE_RETENTION_PURGE=true)
+  // and the 15-minute WhatsApp token / failure-rate checks.
+  setTimeout(() => void runRetentionPurgeJob(), INITIAL_DELAY_MS);
+  setInterval(() => void runRetentionPurgeJob(), TWENTY_FOUR_HOURS_MS);
+  setTimeout(() => void runMessagingHealthJob(), INITIAL_DELAY_MS);
+  setInterval(() => void runMessagingHealthJob(), FIFTEEN_MIN_MS);
 
   // REQ-117 — purge never-verified PIN-request accounts, hourly.
   setTimeout(() => void runUnverifiedUserPurgeJob(), INITIAL_DELAY_MS);

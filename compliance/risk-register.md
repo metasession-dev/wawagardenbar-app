@@ -2111,3 +2111,49 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); REQ-WA-021, REQ-WA-022.
 
 ---
+
+### R-92 — A routine action rewrites the payment record of a refunded order (REQ-132)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-132, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** "Complete Order" marked any order that was not `paid` as a new cash payment, including partially refunded ones. It overwrote the payment status, method, Paystack reference, paid time and business date, so the order and the refund ledger disagreed and the sale was re-booked on the completion day. Orders already completed after a refund in production carry this damage.
+
+**Mitigations planned in REQ-132:**
+
+1. The cash mark applies only to `pending` and `failed` orders; every refunded, written-off, mismatched, cancelled or paid order keeps its payment fields (AC1 to AC4, unit and e2e tests for each status).
+2. A read-only script lists orders that read `paid` with a cash reference although the refund ledger shows a processed refund, so existing damage can be found (AC5).
+3. Repair of existing rows is an operator action guided by the script's ledger totals (D3).
+
+**Residual likelihood × impact:** low × high (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25, A.5.37; SOC 2 CC8.1, PI1.2 (processing integrity); GDPR Art. 5(1)(d).
+
+**Cross-links:** [REQ-132 implementation plan](plans/REQ-132/implementation-plan.md); REQ-ORDMGT-017, ADR-015, R-81 to R-83 (REQ-128 refund risks).
+
+---
+
+### R-93 — Older menu items missing show and happy hour prices break saves and switches (REQ-133)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-133, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** Menu items created before `showPrice` and `happyHourPrice` existed have neither stored. Any save that validates the whole item fails, so an admin could not mark items unavailable (Fearless, Chi Orange and Canned Maltina on production) and customers kept seeing items that were out of stock.
+
+**Mitigations planned in REQ-133:**
+
+1. The availability switch changes only `isAvailable` (AC1).
+2. The item edit form stores the two prices, defaulted to the item's price, and never overwrites a stored one (AC2, AC3).
+3. A backfill script, dry run by default and operator-run, repairs existing items (AC4).
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC8.1, PI1.2.
+
+**Cross-links:** [REQ-133 implementation plan](plans/REQ-133/implementation-plan.md); REQ-MENUMGT-012.
+
+---

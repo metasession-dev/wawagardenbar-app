@@ -1,0 +1,55 @@
+{
+  "approvalRelease": {
+    "version": "REQ-131"
+  },
+  "coreRelease": {
+    "version": "REQ-131"
+  },
+  "generator": {
+    "generatedAt": "2026-11-30T18:57:20Z",
+    "name": "devaudit-installer",
+    "repository": "metasession-dev/wawagardenbar-app",
+    "version": "0.0.0"
+  },
+  "manifestHash": "sha256:193d66c76f5168b5545117d3642fbb6aeeb5254ce1a57b606b81638064ef537a",
+  "members": [
+    {
+      "commitFrom": "2f59ce2",
+      "commitTo": "1437f21",
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Completing a partially refunded order keeps its payment record (#1118)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-132/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-132/`; the UAT pack for the whole bundle is on REQ-131.",
+      "version": "REQ-132"
+    },
+    {
+      "commitFrom": null,
+      "commitTo": null,
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Menu items without show and happy hour prices can be switched and edited (#1119)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-133/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-133/`; the UAT pack for the whole bundle is on REQ-131.",
+      "version": "REQ-133"
+    }
+  ],
+  "nonReleaseWorkItems": [],
+  "schemaVersion": 2
+}

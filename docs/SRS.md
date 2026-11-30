@@ -106,6 +106,8 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-CHECKOUT-017 | Order type and table preselected from query parameters                                                                                             | Should   | regression | `customer-checkout-form.tsx`; REQ-121                                                                                                                    |
 | REQ-CHECKOUT-018 | Inline typed errors; closed hours disable Pay                                                                                                      | Must     | regression | `customer-checkout-form.tsx`, `business-hours-banner.tsx`; REQ-121                                                                                       |
 | REQ-CHECKOUT-019 | Failed payment start keeps the cart; one Pending order per cart; retry reuses it, a changed cart replaces it                                       | Must     | regression | `customer-checkout-form.tsx`, `lib/checkout-attempt.ts`; REQ-127                                                                                         |
+| REQ-CHECKOUT-020 | The cookie banner never hides the checkout Pay button                                                                                              | Should   | regression | `cookie-consent-banner.tsx`, `customer-checkout-form.tsx`; #1044                                                                                         |
+| REQ-CHECKOUT-021 | Free-delivery message and badge use the configured threshold                                                                                       | Should   | regression | `order-summary.tsx`, `cart-actions.ts`; #1052                                                                                                            |
 | REQ-ORDER-001    | Order tracking page shows live status                                                                                                              | Should   | regression | `app/(customer)/orders/[orderId]/page.tsx`, `real-time-order-tracker.tsx`                                                                                |
 | REQ-ORDER-002    | Orders & Tabs page lists orders + tabs (auth)                                                                                                      | Must     | smoke      | `app/(customer)/orders/page.tsx`                                                                                                                         |
 | REQ-ORDER-003    | RETIRED (REQ-120): guest tab access (tabs are staff-only)                                                                                          | Should   | regression | `app/(customer)/orders/page.tsx:55`                                                                                                                      |
@@ -511,10 +513,11 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 #### REQ-CHECKOUT-017 — Order type and table preselected from the link · **Should** · regression
 
 **Source:** `customer-checkout-form.tsx`; cross-ref REQ-121 (QR code at the table, WhatsApp link from WA-09).
-**Behaviour:** `?type=` selects the order type and `?table=` prefills the table number (editable). Without them the customer's last-used order type is selected.
+**Behaviour:** `?type=` selects the order type and `?table=` prefills the table number (editable). Without them the customer's last-used order type is selected. A type the customer has already picked is never replaced by this preselection, even if the ordering options arrive after the tap (#1076).
 
 - **Given** `/checkout?type=dine-in&table=12`, **When** the page loads, **Then** dine-in is selected and the table field shows 12.
 - **Given** no query parameters and a customer whose last order was pickup, **Then** pickup is selected.
+- **Given** the customer taps Pickup before the ordering options have loaded, **When** the options arrive, **Then** Pickup is still selected.
 
 #### REQ-CHECKOUT-018 — Inline typed errors and closed-hours block · **Must** · regression
 
@@ -534,6 +537,22 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 - **Given** payment initialisation fails, **When** the customer changes the cart and pays, **Then** the old unpaid order is cancelled and the new order's total is charged.
 
 ---
+
+#### REQ-CHECKOUT-020 — The cookie banner never hides the Pay button · **Should** · regression
+
+**Source:** `components/shared/cookie-consent-banner.tsx`, `components/features/checkout/customer-checkout-form.tsx`; cross-ref REQ-065, #1044.
+**Behaviour:** While the cookie banner is shown it publishes its height as `--cookie-banner-height` on the page; the fixed Pay bar on a phone sits above it. When the banner is dismissed the variable is removed and the Pay bar returns to the bottom.
+
+- **Given** a first visit with the cookie banner showing, **When** the customer opens checkout on a phone, **Then** the Pay button is fully visible and not covered by the banner.
+- **Given** the banner is dismissed, **Then** the Pay bar is at the bottom of the screen.
+
+#### REQ-CHECKOUT-021 — Free-delivery message uses the configured threshold · **Should** · regression
+
+**Source:** `components/features/checkout/order-summary.tsx`, `app/actions/cart/cart-actions.ts`, `services/settings-service.ts`; cross-ref #1052.
+**Behaviour:** The checkout summary shows "Free Delivery!" at or above the free-delivery threshold from settings, and below it "Add ₦N more for free delivery" where N is the threshold less the subtotal. The delivery fee rule is unchanged.
+
+- **Given** a delivery order below the configured threshold, **Then** the message states the amount needed to reach that threshold.
+- **Given** a delivery order at or above the threshold, **Then** the summary shows "Free Delivery!".
 
 ## Feature Area 4 — Order Tracking & Customer Tabs (ORDER)
 

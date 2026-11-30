@@ -2134,3 +2134,26 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-132 implementation plan](plans/REQ-132/implementation-plan.md); REQ-ORDMGT-017, ADR-015, R-81 to R-83 (REQ-128 refund risks).
 
 ---
+
+### R-93 — Older menu items missing show and happy hour prices break saves and switches (REQ-133)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-133, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** Menu items created before `showPrice` and `happyHourPrice` existed have neither stored. Any save that validates the whole item fails, so an admin could not mark items unavailable (Fearless, Chi Orange and Canned Maltina on production) and customers kept seeing items that were out of stock.
+
+**Mitigations planned in REQ-133:**
+
+1. The availability switch changes only `isAvailable` (AC1).
+2. The item edit form stores the two prices, defaulted to the item's price, and never overwrites a stored one (AC2, AC3).
+3. A backfill script, dry run by default and operator-run, repairs existing items (AC4).
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC8.1, PI1.2.
+
+**Cross-links:** [REQ-133 implementation plan](plans/REQ-133/implementation-plan.md); REQ-MENUMGT-012.
+
+---

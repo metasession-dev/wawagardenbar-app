@@ -1,0 +1,17 @@
+Export downloaded by the signed-in UAT customer (contents not stored: they hold personal data).
+Collections and row counts:
+  exportedAt: 1
+  userId: 1
+  profile: 1
+  orders: 12
+  pointsTransactions: 0
+  tabs: 0
+  rewards: 0
+  supportTickets: 3
+  notificationLog: 47
+  incomingMessages: 12
+  instagramPostCredits: 0
+  bookings: 5
+  refunds: 4
+Booking numbers: BK-0005, BK-0004, BK-0003, BK-0002, BK-0001
+All bookings belong to this customer: true

@@ -1,0 +1,11 @@
+Step 8, deletion request submitted by the signed-in UAT customer on /data-deletion
+(reason "UAT REQ-131: deletion check", confirmation "DELETE", Submit Deletion Request).
+
+The form answered with an error message and no request was created:
+
+  "You have active orders. Please wait for them to be completed before requesting data deletion."
+
+No request row appeared under Settings, Data Management, so nothing could be approved and no data was removed.
+This is the existing safety rule in requestDataDeletionAction (open tab or an order that is pending, confirmed,
+preparing, ready or out for delivery). The customer's orders were not changed by the agent.
+(Screenshot not stored: the form shows the customer's phone number.)

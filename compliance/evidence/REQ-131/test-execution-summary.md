@@ -67,3 +67,14 @@ No first-class test execution records exist yet: the release is registered by CI
 
 - The existing scheduler tests assumed seven intervals and one 15-minute-free list; they now expect the two new jobs (retention daily, messaging health every 10 minutes).
 - The REQ-065 export test assumed nine collections keyed on `userId`; it now covers bookings and refunds (refunds are selected by the customer's orders).
+
+## Bundled Release Context
+
+- **Core tracked release:** `REQ-131` (this REQ is the core)
+- **Absorbed predecessor releases:** None
+- **Absorbed non-release work:** None; see `compliance/pending-releases/BUNDLED-CHANGES-REQ-131.md`
+- **Why bundled here:** REQ-132 (#1118, HIGH) is a fix found during the REQ-131 UAT (completing a partially refunded order overwrote its payment record). The operator asked on 2026-11-30 that it ship in this release; REQ-131 had not been submitted for UAT review, so the bundle is declared before approval.
+- **Evidence impact:** each REQ keeps its own evidence directory; the UAT pack is on REQ-131 and gains steps for REQ-132.
+- **Reviewer impact:** approval covers REQ-131 and its co-tracked member REQ-132 (the bundle runs at HIGH).
+- **Security / risk impact:** see `security-summary.md`, R-88 to R-91 and, for REQ-132, R-92 in `compliance/risk-register.md`.
+- **Reference:** commit range `origin/main..HEAD`

@@ -25,3 +25,14 @@ This REQ changes how personal data is exported, deleted and retained (ADR-016). 
 - Revert the merge to roll back; the new fields, models and setting are additive. A purge or deletion that already ran cannot be undone, which is why the purge is off by default.
 - Operator: set `WHATSAPP_APP_ID` on UAT and production (token expiry check); subscribe the Meta app to the `message_template_status_update` field on both accounts; turn `ENABLE_RETENTION_PURGE` on per environment only after checking the UAT run; complete and upload the RoPA and DPIA.
 - Operator: submit the five held production templates (`booking_received`, `booking_update`, `order_cancelled`, `refund_processed`, `order_status_update_v2`) and the welcome templates, as already recorded.
+
+## Bundled Release Context
+
+- **Core tracked release:** `REQ-131` (this REQ is the core)
+- **Absorbed predecessor releases:** None
+- **Absorbed non-release work:** None; see `compliance/pending-releases/BUNDLED-CHANGES-REQ-131.md`
+- **Why bundled here:** REQ-132 (#1118, HIGH) is a fix found during the REQ-131 UAT (completing a partially refunded order overwrote its payment record). The operator asked on 2026-11-30 that it ship in this release; REQ-131 had not been submitted for UAT review, so the bundle is declared before approval.
+- **Evidence impact:** each REQ keeps its own evidence directory; the UAT pack is on REQ-131 and gains steps for REQ-132.
+- **Reviewer impact:** approval covers REQ-131 and its co-tracked member REQ-132 (the bundle runs at HIGH).
+- **Security / risk impact:** see `security-summary.md`, R-88 to R-91 and, for REQ-132, R-92 in `compliance/risk-register.md`.
+- **Reference:** commit range `origin/main..HEAD`

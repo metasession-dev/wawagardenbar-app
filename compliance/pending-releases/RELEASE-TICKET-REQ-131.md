@@ -19,3 +19,16 @@ Stage 3 evidence is in `compliance/evidence/REQ-131/`.
 ## Sign-off (dual-actor)
 
 To be completed at Stage 3.
+
+## Bundled Changes
+
+- **Core tracked release:** `REQ-131`
+- **Bundle manifest:** `BUNDLED-CHANGES-REQ-131.json`
+- **Absorbed predecessor releases:** None
+- **Co-tracked bundle members:** REQ-132
+- **Absorbed non-release work:** None
+- **Why bundled here:** REQ-132 (#1118) was found in the REQ-131 UAT and the operator asked on 2026-11-30 that it ship in this release; REQ-131 had not been submitted for UAT review.
+- **Evidence impact:** each REQ keeps its own evidence directory; the UAT pack is on REQ-131.
+- **Reviewer impact:** approval covers both REQs; the bundle runs at HIGH.
+- **Security / risk impact:** see `compliance/evidence/REQ-131/security-summary.md`, R-88 to R-91, and R-92 for REQ-132.
+- **Reference:** commit range `origin/main..HEAD`

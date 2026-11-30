@@ -37,7 +37,7 @@ tested_sha: 8a67f4a9ce5b2dee1b3a9ca18b162c9f1f55d10f
 | Finished                   | 2026-11-26                                 |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For a manual run the tester signs; for an agent-executed run the human reviewer signs:
-I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
+I did not write, review or approve the change under test. Name: Ade Thompson &nbsp; Date: 2026-11-26
 
 ## Operator preparation (initial each before the run starts)
 
@@ -119,14 +119,14 @@ Anything done differently from the procedure, and why. Write "None" if there wer
 | AC7 | none          | Not testable by a human; see the procedure |
 | AC8 | 16, 17        | All passed                                 |
 
-**Recommendation:** [ ] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject
+**Recommendation:** [ ] Approve &nbsp; [x] Approve with noted defects &nbsp; [ ] Reject
 
-**Reviewer decision** (agent-executed runs): [ ] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
+**Reviewer decision** (agent-executed runs): [x] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
 
 ## Sign-off
 
-| Role                                                        | Name | Date |
-| ----------------------------------------------------------- | ---- | ---- |
-| Tester (manual run) or agent executor                       |      |      |
-| Reviewer (agent-executed run; write "n/a" for a manual run) |      |      |
-| Operator                                                    |      |      |
+| Role                                                        | Name            | Date       |
+| ----------------------------------------------------------- | --------------- | ---------- |
+| Tester (manual run) or agent executor                       | Metasession Dev | 2026-11-26 |
+| Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson    | 2026-11-26 |
+| Operator                                                    | Metasession Dev | 2026-11-26 |

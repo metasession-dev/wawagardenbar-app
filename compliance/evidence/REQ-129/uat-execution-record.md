@@ -25,16 +25,16 @@ tested_sha: fdd302399bdd66f4d3856083696a6495a91e2a8c
 
 ## Header
 
-| Item                       | Value                                                            |
-| -------------------------- | ---------------------------------------------------------------- |
-| Release                    | REQ-129                                                          |
-| Execution mode             | agent-executed, with human review (`uat.mode: auto`)             |
-| Build under test (git SHA) | 2264611b951fb92e068b037860f74654c48f9719                         |
-| Environment / URL          | UAT, https://wawagardenbar-uat.ostendo.io                        |
-| Executed by                | Claude Sonnet 5.5 (agent)                                        |
-| Reviewed by                | REPLACE (agent-executed runs only; write "n/a" for a manual run) |
-| Started                    | 2026-11-27 19:02 UTC                                             |
-| Finished                   | 2026-11-27 20:25 UTC                                             |
+| Item                       | Value                                                |
+| -------------------------- | ---------------------------------------------------- |
+| Release                    | REQ-129                                              |
+| Execution mode             | agent-executed, with human review (`uat.mode: auto`) |
+| Build under test (git SHA) | 2264611b951fb92e068b037860f74654c48f9719             |
+| Environment / URL          | UAT, https://wawagardenbar-uat.ostendo.io            |
+| Executed by                | Claude Sonnet 5.5 (agent)                            |
+| Reviewed by                | Ade Thompson                                         |
+| Started                    | 2026-11-27 19:02 UTC                                 |
+| Finished                   | 2026-11-27 20:25 UTC                                 |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For a manual run the tester signs; for an agent-executed run the human reviewer signs:
 I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
@@ -129,14 +129,14 @@ Anything done differently from the procedure, and why. Write "None" if there wer
 | REQ-130/AC1, AC3 | 17                     | Pass                                                                                                                 |
 | REQ-130/AC2      | 18                     | Pass                                                                                                                 |
 
-**Recommendation:** [ ] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject
+**Recommendation:** [ ] Approve &nbsp; [x] Approve with noted defects &nbsp; [ ] Reject
 
-**Reviewer decision** (agent-executed runs): [ ] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
+**Reviewer decision** (agent-executed runs): [x] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
 
 ## Sign-off
 
-| Role                                                        | Name | Date |
-| ----------------------------------------------------------- | ---- | ---- |
-| Tester (manual run) or agent executor                       |      |      |
-| Reviewer (agent-executed run; write "n/a" for a manual run) |      |      |
-| Operator                                                    |      |      |
+| Role                                                        | Name            | Date       |
+| ----------------------------------------------------------- | --------------- | ---------- |
+| Tester (manual run) or agent executor                       |                 |            |
+| Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson    | 2026-11-28 |
+| Operator                                                    | Metasession Dev | 2026-11-28 |

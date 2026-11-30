@@ -119,8 +119,19 @@ export async function cleanupRefundData(
   ticketIds: string[] = []
 ): Promise<void> {
   await withMongo(async (db) => {
+    // Refund alerts are keyed by the refund id, so read the ids before the
+    // rows go (#1111).
+    const refunds = await db
+      .collection('refunds')
+      .find({ orderId: { $in: orderIds } })
+      .project({ _id: 1 })
+      .toArray();
     await db.collection('refunds').deleteMany({ orderId: { $in: orderIds } });
-    const refs = [...orderIds.map(String), ...ticketIds];
+    const refs = [
+      ...orderIds.map(String),
+      ...ticketIds,
+      ...refunds.map((r: { _id: ObjectId }) => String(r._id)),
+    ];
     await db
       .collection('staffnotifications')
       .deleteMany({ refId: { $in: refs } });

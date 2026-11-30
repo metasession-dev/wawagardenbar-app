@@ -45,6 +45,9 @@ const KIND_LABELS: Record<IncidentEventKind, string> = {
   dormant_open_tab: 'Dormant open tab',
   payment_mismatch: 'Payment amount mismatch',
   late_payment_on_cancelled_order: 'Payment on a cancelled order',
+  whatsapp_token_problem: 'WhatsApp token problem',
+  whatsapp_failure_rate: 'WhatsApp send failure rate',
+  whatsapp_template_status: 'WhatsApp template status',
 };
 
 const KIND_VARIANTS: Record<
@@ -60,6 +63,9 @@ const KIND_VARIANTS: Record<
   dormant_open_tab: 'secondary',
   payment_mismatch: 'destructive',
   late_payment_on_cancelled_order: 'destructive',
+  whatsapp_token_problem: 'destructive',
+  whatsapp_failure_rate: 'destructive',
+  whatsapp_template_status: 'destructive',
 };
 
 function timeSince(when: Date | string): string {

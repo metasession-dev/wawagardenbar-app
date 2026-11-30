@@ -78,6 +78,11 @@ vi.mock('@/models/incoming-message-model', () => ({
 vi.mock('@/models/instagram-post-credit-model', () => ({
   default: makeModel('InstagramPostCredit', []),
 }));
+// REQ-131 — bookings and refunds join the export.
+vi.mock('@/models/booking-model', () => ({
+  default: makeModel('Booking', []),
+}));
+vi.mock('@/models/refund-model', () => ({ default: makeModel('Refund', []) }));
 
 beforeEach(async () => {
   Object.keys(mockSession).forEach(
@@ -95,7 +100,7 @@ describe('REQ-065 GET /api/user/export', () => {
     expect(res.status).toBe(401);
   });
 
-  it('AC1 — envelope shape: exportedAt + userId + 9 collection keys', async () => {
+  it('AC1 — envelope shape: exportedAt + userId + 11 collection keys', async () => {
     mockSession.isLoggedIn = true;
     mockSession.userId = 'user-1';
 
@@ -115,6 +120,9 @@ describe('REQ-065 GET /api/user/export', () => {
     expect(body).toHaveProperty('notificationLog');
     expect(body).toHaveProperty('incomingMessages');
     expect(body).toHaveProperty('instagramPostCredits');
+    // REQ-131 (REQ-PRIVACY-004)
+    expect(body).toHaveProperty('bookings');
+    expect(body).toHaveProperty('refunds');
   });
 
   it('AC3 — every find filter is keyed on session.userId (no cross-user reads)', async () => {
@@ -125,11 +133,17 @@ describe('REQ-065 GET /api/user/export', () => {
     await GET();
 
     // UserModel uses findById; the rest use find({ userId }).
-    const finds = findCalls.filter((c) => c.model !== 'User');
-    expect(finds.length).toBeGreaterThanOrEqual(8);
+    // REQ-131 — refunds belong to the user's orders (or were requested by
+    // them), so they are keyed on order ids and `requestedBy`, not `userId`.
+    const finds = findCalls.filter(
+      (c) => c.model !== 'User' && c.model !== 'Refund'
+    );
+    expect(finds.length).toBeGreaterThanOrEqual(9);
     for (const call of finds) {
       expect((call.filter as { userId?: string }).userId).toBe('user-1');
     }
+    const refund = findCalls.find((c) => c.model === 'Refund');
+    expect(JSON.stringify(refund?.filter)).toContain('user-1');
     // User.findById carries the session userId as _id.
     const userCall = findCalls.find((c) => c.model === 'User');
     expect((userCall?.filter as { _id?: string })._id).toBe('user-1');

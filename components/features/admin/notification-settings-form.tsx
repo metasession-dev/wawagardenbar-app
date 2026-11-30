@@ -48,6 +48,8 @@ const settingsSchema = z.object({
     auth: z.enum(['email', 'sms', 'both']),
     orders: z.enum(['email', 'sms', 'both']),
   }),
+  // REQ-131 (REQ-SETTINGS-008)
+  adminWhatsapp: z.boolean().default(false),
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
@@ -60,6 +62,7 @@ interface NotificationSettingsFormProps {
       auth: 'email' | 'sms' | 'both';
       orders: 'email' | 'sms' | 'both';
     };
+    adminWhatsapp?: boolean;
   };
 }
 
@@ -83,6 +86,7 @@ export function NotificationSettingsForm({
         auth: initialSettings.channels.auth,
         orders: initialSettings.channels.orders,
       },
+      adminWhatsapp: initialSettings.adminWhatsapp ?? false,
     },
   });
 
@@ -176,6 +180,32 @@ export function NotificationSettingsForm({
                     </div>
                     <FormControl>
                       <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="adminWhatsapp"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">
+                        Admin WhatsApp
+                      </FormLabel>
+                      <FormDescription>
+                        Also send the daily incident summary and incident alerts
+                        to each admin&apos;s verified WhatsApp alert number.
+                        Admins without a verified number are skipped.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        data-testid="admin-whatsapp-switch"
                         checked={field.value}
                         onCheckedChange={field.onChange}
                       />

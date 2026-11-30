@@ -410,6 +410,138 @@ export class WhatsAppService {
   }
 
   /**
+   * REQ-131 (REQ-WA-021) — the Meta status of every template on this
+   * environment's WhatsApp Business Account. Never throws: a Meta error or a
+   * timeout returns `ok: false` so the health page shows "unavailable".
+   */
+  static async listTemplates(): Promise<
+    | {
+        ok: true;
+        templates: Array<{
+          name: string;
+          language: string;
+          status: string;
+          reason: string | null;
+        }>;
+      }
+    | { ok: false; error: string }
+  > {
+    const wabaId = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID;
+    if (!wabaId || !this.accessToken) {
+      return { ok: false, error: 'WhatsApp account is not configured' };
+    }
+    const base = process.env.WHATSAPP_API_URL || 'https://graph.facebook.com';
+    const templates: Array<{
+      name: string;
+      language: string;
+      status: string;
+      reason: string | null;
+    }> = [];
+    try {
+      let after: string | null = null;
+      for (let page = 0; page < 5; page++) {
+        const url = new URL(
+          `${base}/${this.apiVersion}/${wabaId}/message_templates`
+        );
+        url.searchParams.set('fields', 'name,language,status,rejected_reason');
+        url.searchParams.set('limit', '200');
+        if (after) url.searchParams.set('after', after);
+        const res = await fetch(url, {
+          headers: { Authorization: `Bearer ${this.accessToken}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) {
+          return { ok: false, error: `Meta answered ${res.status}` };
+        }
+        const body = (await res.json()) as {
+          data?: Array<{
+            name?: string;
+            language?: string;
+            status?: string;
+            rejected_reason?: string;
+          }>;
+          paging?: { cursors?: { after?: string }; next?: string };
+        };
+        for (const t of body.data ?? []) {
+          if (!t.name) continue;
+          templates.push({
+            name: t.name,
+            language: t.language ?? 'en',
+            status: String(t.status ?? 'UNKNOWN').toUpperCase(),
+            reason:
+              t.rejected_reason && t.rejected_reason !== 'NONE'
+                ? t.rejected_reason
+                : null,
+          });
+        }
+        after = body.paging?.next ? (body.paging.cursors?.after ?? null) : null;
+        if (!after) break;
+      }
+      return { ok: true, templates };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.name : 'request failed',
+      };
+    }
+  }
+
+  /**
+   * REQ-131 (REQ-WA-022) — is the access token valid, and when does it expire?
+   * With `WHATSAPP_APP_ID` and `WHATSAPP_APP_SECRET` Meta's `debug_token`
+   * answers both. Without the app id only validity can be read (a cheap
+   * authenticated call) and the expiry stays unknown. Never throws and never
+   * logs or returns the token.
+   */
+  static async checkToken(): Promise<{
+    isValid: boolean | null;
+    expiresAtEpochSec: number | null;
+  }> {
+    const token = this.accessToken;
+    if (!token) return { isValid: false, expiresAtEpochSec: null };
+    const base = process.env.WHATSAPP_API_URL || 'https://graph.facebook.com';
+    const appId = process.env.WHATSAPP_APP_ID;
+    const appSecret = process.env.WHATSAPP_APP_SECRET;
+    try {
+      if (appId && appSecret) {
+        const url = new URL(`${base}/${this.apiVersion}/debug_token`);
+        url.searchParams.set('input_token', token);
+        url.searchParams.set('access_token', `${appId}|${appSecret}`);
+        const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+        if (!res.ok) return { isValid: null, expiresAtEpochSec: null };
+        const body = (await res.json()) as {
+          data?: { is_valid?: boolean; expires_at?: number };
+        };
+        if (typeof body.data?.is_valid !== 'boolean') {
+          return { isValid: null, expiresAtEpochSec: null };
+        }
+        return {
+          isValid: body.data.is_valid,
+          expiresAtEpochSec:
+            typeof body.data.expires_at === 'number'
+              ? body.data.expires_at
+              : null,
+        };
+      }
+      const res = await fetch(
+        `${base}/${this.apiVersion}/${this.phoneNumberId}?fields=id`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(8000),
+        }
+      );
+      if (res.ok) return { isValid: true, expiresAtEpochSec: null };
+      // 401 (and Meta's OAuth error 190) mean the token itself is bad; any
+      // other answer says nothing about the token.
+      if (res.status === 401)
+        return { isValid: false, expiresAtEpochSec: null };
+      return { isValid: null, expiresAtEpochSec: null };
+    } catch {
+      return { isValid: null, expiresAtEpochSec: null };
+    }
+  }
+
+  /**
    * Handle incoming webhook events from WhatsApp
    */
   static async handleWebhook(payload: any): Promise<void> {
@@ -424,6 +556,33 @@ export class WhatsAppService {
         entries: payload?.entry?.length ?? 0,
         changes: values.length,
       });
+
+      // REQ-131 (REQ-WA-022) — `message_template_status_update` changes carry
+      // the template's new Meta status. The change's `field` is lost once the
+      // values are extracted, so read it from the changes themselves.
+      for (const entry of payload?.entry ?? []) {
+        for (const change of entry?.changes ?? []) {
+          if (
+            change?.field === 'message_template_status_update' &&
+            change?.value
+          ) {
+            try {
+              const { MessagingHealthService } = await import(
+                '@/services/messaging-health-service'
+              );
+              await MessagingHealthService.handleTemplateStatusEvent(
+                change.value,
+                entry?.time
+              );
+            } catch (error) {
+              console.warn(
+                '[WhatsApp] template status update skipped:',
+                error instanceof Error ? error.message : String(error)
+              );
+            }
+          }
+        }
+      }
 
       for (const value of values) {
         // Check if this is a status update

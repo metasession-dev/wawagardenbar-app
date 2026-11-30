@@ -43,7 +43,11 @@ export type IncidentEventKind =
   | 'dormant_open_tab'
   // REQ-123 — payment confirmation problems (Paystack amount check, late payment).
   | 'payment_mismatch'
-  | 'late_payment_on_cancelled_order';
+  | 'late_payment_on_cancelled_order'
+  // REQ-131 — messaging health (REQ-WA-022).
+  | 'whatsapp_token_problem'
+  | 'whatsapp_failure_rate'
+  | 'whatsapp_template_status';
 
 export interface IIncidentEvent extends Document {
   kind: IncidentEventKind;
@@ -68,6 +72,9 @@ const incidentEventSchema = new Schema<IIncidentEvent>(
         'dormant_open_tab',
         'payment_mismatch',
         'late_payment_on_cancelled_order',
+        'whatsapp_token_problem',
+        'whatsapp_failure_rate',
+        'whatsapp_template_status',
       ],
       required: true,
     },

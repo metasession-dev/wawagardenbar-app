@@ -2015,3 +2015,99 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-129 implementation plan](plans/REQ-129/implementation-plan.md); REQ-BOOK-002, REQ-BOOK-003, REQ-WA-020.
 
 ---
+
+### R-88 — Deletion or export is incomplete or over-broad (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** Approved deletion leaves a customer's personal data behind (messages, tickets, bookings, guest contact details on orders), or removes accounting records that must be kept, or, because rows are also matched by verified phone, touches another customer's data. The export has the mirror-image fault: it omits data or includes someone else's.
+
+**Mitigations planned in REQ-131:**
+
+1. One shared definition of a customer's data (`lib/customer-data-scope.ts`) used by both export and deletion, so they cannot drift (AC1, ADR-016).
+2. Matching uses only the verified phone and id of the user concerned; cross-user negative tests for export and deletion (AC1).
+3. Financial records are anonymised, not deleted; the user record is deleted last; the action is idempotent and audit-logged with counts, no personal data (AC1).
+4. Deletion stays a per-request super-admin action (existing).
+
+**Residual likelihood × impact:** low × high (draft; operator signs off)
+
+**Framework cross-references:** GDPR Art. 5(1)(e), 15, 17, 32; ISO 27001 A.5.34, A.8.10; SOC 2 C1.2, P4.3.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); ADR-016; REQ-PRIVACY-004, REQ-PRIVACY-005.
+
+---
+
+### R-89 — The retention job purges the wrong rows, or silently stops running (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** The 12-month purge clears content it should keep, or never runs so message content is kept past the stated period. A purge cannot be undone.
+
+**Mitigations planned in REQ-131:**
+
+1. Content only is cleared; rows, statuses, template keys and timestamps stay (AC2, ADR-016).
+2. Idempotent, batched, selected on the indexed date field; boundary tests at 11 and 13 months (AC2).
+3. Off by default behind `ENABLE_RETENTION_PURGE` until the operator turns it on after UAT (AC2).
+4. The run logs counts, and the messaging-health page shows the last run (AC3).
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** GDPR Art. 5(1)(e), 25; ISO 27001 A.8.10, A.8.13; SOC 2 C1.2.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); ADR-016; REQ-PRIVACY-006.
+
+---
+
+### R-90 — A failing token or rejected template goes unnoticed, or alerts are ignored as noise (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** An expired token, a rising failure rate or a rejected or paused template stops customer messages and nobody learns of it until customers complain. The opposite fault, a stream of duplicate or false alerts, trains staff to ignore them.
+
+**Mitigations planned in REQ-131:**
+
+1. Token expiry (7 days) and validity, failure rate (over 10% with at least 10 sends in an hour) and template-status events each raise one Incident and one admin alert per breach (AC4).
+2. Alerts de-duplicated per condition; the check never blocks the webhook or scheduler (AC4).
+3. The health page shows the same conditions and Meta status on demand (AC3); the runbook says what to do for each (AC6).
+4. The token expiry check needs `WHATSAPP_APP_ID`; without it the page says expiry is unknown (D5, operator action).
+
+**Residual likelihood × impact:** medium × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.30, A.8.16; SOC 2 A1.2, CC7.2.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); REQ-WA-021, REQ-WA-022.
+
+---
+
+### R-91 — The health page or alerts expose message content or secrets (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** The messaging-health page, an alert or a log line shows a customer's message text, a phone number beyond what staff need, or the Meta access token or app secret.
+
+**Mitigations planned in REQ-131:**
+
+1. The page and alerts show counts and template names only, never bodies or parameters (AC3, AC4).
+2. The token and app secret are read from the environment and never logged or returned; the page shows only "valid", "expires in N days" or "unknown" (AC3).
+3. The page and its actions are admin and super-admin only, with negative tests for other roles (AC3).
+4. The template-status webhook keeps the existing HMAC signature check (AC4).
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.15, A.8.12, A.8.24; SOC 2 CC6.1, C1.1; GDPR Art. 32.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); REQ-WA-021, REQ-WA-022.
+
+---

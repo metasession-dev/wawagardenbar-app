@@ -1,6 +1,6 @@
 # Release Ticket: REQ-133 — Menu items without show and happy hour prices can be switched and edited (#1119)
 
-**Status:** PLANNED
+**Status:** TESTED - PENDING SIGN-OFF
 **Date:** 2026-11-30
 **Requirement ID:** REQ-133
 **Risk Level:** MEDIUM

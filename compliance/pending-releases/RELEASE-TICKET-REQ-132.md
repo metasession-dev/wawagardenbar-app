@@ -1,6 +1,6 @@
 # Release Ticket: REQ-132 — Completing a partially refunded order keeps its payment record (#1118)
 
-**Status:** PLANNED
+**Status:** TESTED - PENDING SIGN-OFF
 **Date:** 2026-11-30
 **Requirement ID:** REQ-132
 **Risk Level:** HIGH

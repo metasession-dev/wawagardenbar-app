@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Plus, Trash2, Save } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/admin-toast';
 import { updateInventoryLocationsConfigAction } from '@/app/actions/inventory/location-actions';
 import {
   IInventoryLocationsSettings,

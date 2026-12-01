@@ -35,7 +35,7 @@ import {
   Shield,
   Bell,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/admin-toast';
 import { useRouter } from 'next/navigation';
 import { getRoles } from '@/lib/roles';
 import type { StaffRole } from '@/interfaces/user.interface';

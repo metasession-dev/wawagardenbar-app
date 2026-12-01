@@ -106,13 +106,13 @@ export function naira(amount: number): RegExp {
  * `lib/rate-limiter.ts`), and every page load calls `/api/auth/session` and
  * `/api/auth/user`. A spec run from one machine shares one IP, so after a few
  * page loads the client gets 429 and the header shows "Sign In" for a signed-in
- * customer. The proxy reads the client IP from `x-real-ip`, so each context
+ * customer. The proxy reads the client IP from the last `x-forwarded-for` entry, so each context
  * sends its own, which gives it its own bucket. Test-only; no app code changes.
  */
 export async function giveOwnClientIp(context: BrowserContext): Promise<void> {
   const octet = () => 1 + Math.floor(Math.random() * 253);
   await context.setExtraHTTPHeaders({
-    'x-real-ip': `10.${octet()}.${octet()}.${octet()}`,
+    'x-forwarded-for': `10.${octet()}.${octet()}.${octet()}`,
   });
 }
 

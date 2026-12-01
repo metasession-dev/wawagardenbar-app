@@ -142,9 +142,22 @@ describe('expressCreateOrderAction — REQ-084', () => {
     expect(result.success).toBe(true);
     const createCall = vi.mocked(OrderService.createOrder).mock.calls[0][0];
     expect(createCall.orderType).toBe('pickup');
+    // REQ-135 (#1072): the order model requires preferredPickupTime (a Date).
     expect(createCall.pickupDetails).toEqual({
-      pickupTime: '2025-01-01T12:00',
+      preferredPickupTime: new Date('2025-01-01T12:00'),
     });
+  });
+
+  it('[REQ-135][AC2] rejects an unreadable pickup time and creates no order', async () => {
+    const result = await expressCreateOrderAction({
+      ...baseParams,
+      orderType: 'pickup',
+      pickupTime: 'tomorrow evening',
+      paymentMethod: 'cash',
+    });
+
+    expect(result.success).toBe(false);
+    expect(OrderService.createOrder).not.toHaveBeenCalled();
   });
 
   it('AC4: accepts orderType=delivery with deliveryInfo and customer info', async () => {

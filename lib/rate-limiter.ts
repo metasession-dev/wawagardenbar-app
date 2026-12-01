@@ -17,7 +17,9 @@ interface RateLimitResult {
 }
 
 const PRESETS: Record<RateLimitPreset, RateLimitConfig> = {
-  strict: { maxRequests: 5, windowMs: 60_000 },
+  // REQ-137 (#1042): 30 a minute so one shared address (a bar's Wi-Fi) is
+  // not locked out; PIN attempts keep their own per-phone limits.
+  strict: { maxRequests: 30, windowMs: 60_000 },
   moderate: { maxRequests: 30, windowMs: 60_000 },
   relaxed: { maxRequests: 120, windowMs: 60_000 },
 };

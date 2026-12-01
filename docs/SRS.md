@@ -142,6 +142,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-DASH-005     | Needs-attention panel on the dashboard overview and the orders landing page                                                                        | Should   | regression | `app/dashboard/page.tsx`, `app/dashboard/orders/page.tsx`; REQ-122                                                                                       |
 | REQ-DASH-006     | On-shift toggle in the top bar                                                                                                                     | Should   | regression | `app/dashboard/layout.tsx`; REQ-122                                                                                                                      |
 | REQ-DASH-007     | Dashboard menu shows a Support link to the roles that can open the Support queue                                                                   | Should   | critical   | `components/features/admin/dashboard-nav.tsx`, `app/dashboard/support/layout.tsx`; REQ-130                                                               |
+| REQ-DASH-008     | Admin success and error messages are shown as visible toasts                                                                                       | Should   | regression | `lib/admin-toast.ts`, `components/shared/providers.tsx`; #1043                                                                                           |
 | REQ-ORDMGT-001   | Order queue with filters + real-time                                                                                                               | Must     | smoke      | `app/dashboard/orders/page.tsx`, `order-management-actions.ts:42`                                                                                        |
 | REQ-ORDMGT-002   | Order detail: timeline, payment, actions                                                                                                           | Should   | regression | `app/dashboard/orders/[orderId]/page.tsx`                                                                                                                |
 | REQ-ORDMGT-003   | Edit order items (unpaid only)                                                                                                                     | Should   | regression | `app/actions/admin/order-edit-actions.ts:33`                                                                                                             |
@@ -155,6 +156,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-ORDMGT-018   | Order-management action parity for `csr`                                                                                                           | Should   | regression | `order-management-actions.ts`, `express-actions.ts`; REQ-109                                                                                             |
 | REQ-ORDMGT-019   | Order `origin` and `channel` recorded and migrated                                                                                                 | Must     | regression | `models/order-model.ts`, `scripts/migrate-order-origin.ts`                                                                                               |
 | REQ-ORDMGT-020   | Delivery orders advance ready → out-for-delivery → delivered → completed                                                                           | Must     | regression | `lib/order-status-transitions.ts`, `order-management-actions.ts`, `order-card.tsx`; REQ-124                                                              |
+| REQ-ORDMGT-021   | Order detail shows the customer, never the staff member who rang it up                                                                             | Must     | regression | `lib/order-customer.ts`, `order-management-actions.ts`; #677                                                                                             |
 | REQ-ORDMGT-013   | Delete order (soft-delete; super-admin override for live orders)                                                                                   | Could    | extended   | `order-service.ts` `deleteOrder()`; REQ-096                                                                                                              |
 | REQ-ORDMGT-014   | Delete order: independent inventory/payment revert choices                                                                                         | Could    | extended   | `order-service.ts` `deleteOrder()`; REQ-096                                                                                                              |
 | REQ-ORDMGT-017   | Order completion auto-cash-mark applies only to non-tab orders with no payment (pending or failed), never to refunded or settled ones; REQ-132     | Must     | regression | `order-management-actions.ts:376-394`; `tab-service.ts` `addOrderToTab`; REQ-108                                                                         |
@@ -250,6 +252,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-API-005      | Rate limit returns 429 + Retry-After                                                                                                               | Should   | regression | `lib/rate-limiter.ts:82`                                                                                                                                 |
 | REQ-API-006      | Per-group contracts (menu/orders/inventory/…)                                                                                                      | Should   | regression | `app/api/public/**`                                                                                                                                      |
 | REQ-API-007      | Customer-scoped keys bound to a user; server totals on order create                                                                                | Must     | regression | `app/api/public/orders/route.ts`, `models/api-key-model.ts`                                                                                              |
+| REQ-API-008      | Public API: a signed-in session holds only the scopes of its role                                                                                  | Must     | regression | `lib/api-key-validator.ts`, `lib/api-response.ts`; #1022                                                                                                 |
 | REQ-RT-001       | Order status broadcast to subscribers                                                                                                              | Could    | extended   | `lib/socket-server.ts:108`, `hooks/use-order-socket.ts`                                                                                                  |
 | REQ-RT-002       | New order broadcast to kitchen room                                                                                                                | Could    | extended   | `lib/socket-server.ts:134`                                                                                                                               |
 | REQ-RT-003       | Order-updated payload carries top-level status; terminal orders removed from store                                                                 | Must     | regression | `lib/socket-emit-helper.ts`, `kitchen-order-grid.tsx`, `order-queue.tsx`; REQ-083                                                                        |
@@ -270,7 +273,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-SEC-001      | Security headers present                                                                                                                           | Must     | smoke      | `next.config.ts:5`                                                                                                                                       |
 | REQ-SEC-002      | Session cookie httpOnly/secure/sameSite                                                                                                            | Should   | regression | `lib/session.ts:18`                                                                                                                                      |
 | REQ-SEC-003      | CORS: no wildcard origin with credentials                                                                                                          | Should   | regression | `lib/cors.ts`; REQ-047                                                                                                                                   |
-| REQ-SEC-004      | Auth endpoints strict rate limit (5/min)                                                                                                           | Should   | regression | `lib/rate-limiter.ts:19`                                                                                                                                 |
+| REQ-SEC-004      | Auth endpoints rate limit (30/min per trusted address)                                                                                             | Should   | regression | `lib/rate-limiter.ts:19`                                                                                                                                 |
 | REQ-PRIVACY-001  | `/privacy` + `/data-deletion` public                                                                                                               | Should   | smoke      | `app/(public)/privacy`, `app/(public)/data-deletion`                                                                                                     |
 | REQ-PRIVACY-002  | Data-deletion request: approval deletes the user and removes or anonymises their data (REQ-131)                                                    | Could    | extended   | `app/dashboard/settings/data-requests/actions.ts`, `services/data-deletion-service.ts`; REQ-131                                                          |
 | REQ-PRIVACY-003  | `/terms` public legal page                                                                                                                         | Should   | smoke      | `app/(public)/terms`                                                                                                                                     |
@@ -856,6 +859,13 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 - **Given** a kitchen-only member, **When** they open the dashboard, **Then** the menu does not show Support, and `/dashboard/support` is refused.
 - **Given** the user is on `/dashboard/support` or a ticket page, **Then** the Support item is highlighted.
 
+#### REQ-DASH-008 — Admin success and error messages are shown · **Should** · regression
+
+**Source:** `lib/admin-toast.ts`, `components/shared/providers.tsx`; cross-ref REQ-122, #1043.
+**Behaviour:** Admin and order components report success, failure and warnings through `lib/admin-toast.ts`, which uses the `use-toast` system the app mounts. A message raised by an admin action is visible on screen.
+
+- **Given** an admin changes their password, revokes an API key or saves notification settings, **When** the action finishes, **Then** a toast with the success or error message is visible.
+
 ---
 
 ## Feature Area 10 — Order Management (ORDMGT)
@@ -928,6 +938,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 - **Given** a staff member opens the express create order form, **When** they select "Pickup", **Then** a pickup time field appears and is required before submission.
 - **Given** a staff member opens the express create order form, **When** they select "Delivery", **Then** delivery address fields and customer info fields appear and are required.
 - **Given** a delivery express order, **When** the order is submitted, **Then** `calculateOrderTotals` receives `orderType: 'delivery'` and delivery fees are applied.
+- **Given** a staff member chooses Pickup, enters a pickup time, name and phone and presses Create Order, **Then** the order is created and stores that time as `pickupDetails.preferredPickupTime`; an unparseable time is rejected and nothing is saved (#1072).
 
 #### REQ-ORDMGT-010 — Admin Order Management section · **Should** · smoke
 
@@ -1019,6 +1030,14 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 - **Given** a ready delivery order, **When** staff choose "Out for delivery" on the dashboard order card, **Then** its status is `out-for-delivery` and an `order_status_update_v2` row reads "out for delivery"; **When** staff then choose "Mark delivered", **Then** the status is `delivered` with a "delivered" row.
 - **Given** a ready pickup or dine-in order, **Then** no out-for-delivery step is offered and the action refuses `out-for-delivery`.
+
+#### REQ-ORDMGT-021 — Order detail shows the customer, never the staff member · **Must** · regression
+
+**Source:** `lib/order-customer.ts`, `app/actions/admin/order-management-actions.ts`, `app/dashboard/orders/[orderId]/page.tsx`; cross-ref #677.
+**Behaviour:** Customer Information on an order is the guest details, else the linked customer account, else the dine-in table label, else "Guest". A linked account that is a staff account, or the account that created the order for a staff role, is never shown as the customer.
+
+- **Given** an order rung up by staff with no guest name, **When** an admin opens its detail, **Then** Customer Information shows the table label (or Guest) and no staff name, email or phone.
+- **Given** an order placed by a customer account, **Then** the customer's own details are shown.
 
 ---
 
@@ -1797,6 +1816,15 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 
 - **Given** a customer-role API key bound to a `userId`, **When** it posts an order, **Then** the order is created through `createCustomerOrder` for that user with channel `public_api` and client-supplied totals are ignored; **Given** a key with no role or an unbound customer key, **Then** order writes are refused; a staff-role key keeps the staff path.
 
+#### REQ-API-008 — Public API: a signed-in session holds the scopes of its role · **Must** · regression
+
+**Source:** `lib/api-key-validator.ts`, `lib/api-response.ts`, `constants/api-key-scopes.ts`; cross-ref REQ-120, #1022.
+**Behaviour:** When a public API call carries no API key, the signed-in session is checked against the route's required scopes using the scopes of the session's role (the same table API keys of that role use). A session whose role lacks a required scope gets 403; a role with no scope table holds none. A route that requires no scopes accepts any signed-in session.
+
+- **Given** a signed-in customer, **When** they call a route needing `settings:write`, `menu:write`, `inventory:write`, `customers:write` or `tabs:write`, **Then** the answer is 403 and nothing changes.
+- **Given** a super-admin session, **When** it calls `PATCH /api/public/settings`, **Then** it is allowed; **Given** an admin or csr session, **Then** it is refused.
+- **Given** a customer, **When** they read the menu or their orders, **Then** the call works.
+
 ---
 
 ## Feature Area 22 — Real-time (Socket.IO) (RT)
@@ -1970,9 +1998,11 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 
 #### REQ-SEC-004 — Auth rate limit · **Should** · regression
 
-**Source:** `lib/rate-limiter.ts:19` (`strict` 5/min for `/api/auth/*`)
+**Source:** `lib/rate-limiter.ts` (`strict` 30/min for `/api/auth/*`), `lib/client-ip.ts`, `proxy.ts`; cross-ref #1042.
+**Behaviour:** The limit is per trusted client address: the last `x-forwarded-for` entry the proxy appends (`TRUSTED_PROXY_HOPS`, default 1). `x-real-ip` and earlier entries are ignored.
 
-- **Given** `/api/auth/*`, **When** a 6th request hits within 60s, **Then** 429 with Retry-After.
+- **Given** `/api/auth/*`, **When** the 31st request from one address hits within 60s, **Then** 429 with Retry-After.
+- **Given** a client that sets `x-real-ip` or a leading `x-forwarded-for` entry to new values on each call, **Then** it is still counted against the trusted address.
 
 ---
 

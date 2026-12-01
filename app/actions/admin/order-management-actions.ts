@@ -1,5 +1,6 @@
 'use server';
 
+import { resolveOrderCustomer } from '@/lib/order-customer';
 import {
   LIVE_QUEUE_GATE,
   AWAITING_PAYMENT_QUERY,
@@ -171,11 +172,7 @@ export async function getOrdersAction(
       orderType: order.orderType,
       status: order.status,
       tabId: order.tabId?.toString(),
-      customer: {
-        name: order.guestName || order.userId?.name || 'Guest',
-        email: order.guestEmail || order.userId?.email,
-        phone: order.guestPhone || order.userId?.phone,
-      },
+      customer: resolveOrderCustomer(order as any),
       items: order.items.map((item: any) => ({
         menuItemId: item.menuItemId?.toString(),
         name: item.name,
@@ -266,11 +263,7 @@ export async function getOrderDetailsAction(
       orderType: order.orderType,
       status: order.status,
       userId: populatedUser?._id?.toString(),
-      customer: {
-        name: order.guestName || populatedUser?.name || 'Guest',
-        email: order.guestEmail || populatedUser?.email,
-        phone: order.guestPhone || populatedUser?.phone,
-      },
+      customer: resolveOrderCustomer(order as any),
       items: order.items.map((item: any) => ({
         menuItemId: item.menuItemId?.toString(),
         name: item.name,

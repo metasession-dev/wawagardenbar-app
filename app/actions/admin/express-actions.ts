@@ -22,6 +22,7 @@ import TabModel from '@/models/tab-model';
 import MenuItemModel from '@/models/menu-item-model';
 import InventoryModel from '@/models/inventory-model';
 import { ITab, IMenuItem } from '@/interfaces';
+import { buildExpressPickupDetails } from '@/lib/express-pickup-details';
 import { computeInventoryStatus } from '@/lib/expense-inventory-link';
 import { CategoryService } from '@/services/category-service';
 import { SettingsService } from '@/services/settings-service';
@@ -308,6 +309,15 @@ export async function expressCreateOrderAction(params: {
       return { success: false, error: 'At least one item is required' };
     }
 
+    // REQ-135 (#1072): a Pickup order stores its time as preferredPickupTime.
+    const pickup =
+      params.orderType === 'pickup'
+        ? buildExpressPickupDetails(params.pickupTime)
+        : null;
+    if (pickup && !pickup.ok) {
+      return { success: false, error: pickup.error };
+    }
+
     // REQ-031: validate (group, option) pairs against the menu and recompute
     // subtotal server-side. The menu is the source of truth for prices, not
     // the client. AC7 (validation) and AC15 (server total) covered here.
@@ -459,10 +469,7 @@ export async function expressCreateOrderAction(params: {
         orderType === 'delivery' && params.deliveryInfo
           ? (params.deliveryInfo as any)
           : undefined,
-      pickupDetails:
-        orderType === 'pickup' && params.pickupTime
-          ? ({ pickupTime: params.pickupTime } as any)
-          : undefined,
+      pickupDetails: pickup && pickup.ok ? pickup.details : undefined,
     });
 
     // For pay-now orders, mark as paid immediately with the chosen payment method.

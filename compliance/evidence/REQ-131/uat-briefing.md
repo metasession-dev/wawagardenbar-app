@@ -18,6 +18,10 @@ Wawa Garden Bar customers sign in with a PIN sent on WhatsApp, and the bar keeps
 - The data export now includes bookings, refunds, and messages and tickets matched by the customer's verified phone.
 - Approving a deletion request now removes the customer's messages, tickets, bookings, logs, rewards and points, and anonymises their orders, payments, tabs and refunds.
 - REQ-134: checkout keeps the order type a customer has picked, the cookie banner no longer covers the Pay button on a phone, and the free-delivery message shows the threshold set in Settings (UAT's threshold and fees are 0 until the operator sets them).
+- REQ-135: Express Create Order now creates Pickup orders with the pickup time you enter (before, every Pickup order was refused), and the success and error messages on admin pages such as API Keys, Change Password and location settings now appear on screen (before, ten admin screens showed no message).
+- REQ-136: a signed-in customer can no longer call staff-only public API routes such as settings writes (not visible on screen).
+- REQ-137: the sign-in rate limit counts each real address separately and allows 30 requests a minute (before: 5, and a client could change the header it was counted by).
+- REQ-138: an order rung up by staff no longer shows the staff member's name, email and phone as the customer; it shows the table label or Guest.
 - REQ-133: a menu item that has no stored show or happy hour price (many older items, for example Fearless) can now be switched Unavailable and back, and its edit form saves; before, both did nothing and failed.
 - REQ-132: completing an order that was partially refunded no longer rewrites its payment record as a cash payment (covered by automated tests; UAT cannot create such an order on demand).
 - Behind the scenes (not visible in UAT): a daily job clears message content older than 12 months (off until the operator turns it on), and alerts are raised for a failing token, a high failure rate or a rejected template.

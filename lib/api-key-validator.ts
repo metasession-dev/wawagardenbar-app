@@ -4,6 +4,7 @@ import { getIronSession } from 'iron-session';
 import { sessionOptions, SessionData, getPrimaryRole } from '@/lib/session';
 import { ApiKeyService } from '@/services/api-key-service';
 import { ApiKeyScope } from '@/interfaces/api-key.interface';
+import { API_KEY_ROLE_SCOPES } from '@/constants/api-key-scopes';
 
 export interface AuthResult {
   authenticated: boolean;
@@ -30,11 +31,22 @@ function extractApiKey(request: NextRequest): string | null {
 }
 
 /**
+ * REQ-136 (#1022) — the scopes a signed-in session holds, from its role.
+ * Fails closed: an unknown or missing role holds none.
+ */
+export function scopesForSessionRole(role: string | undefined): ApiKeyScope[] {
+  if (role && Object.prototype.hasOwnProperty.call(API_KEY_ROLE_SCOPES, role)) {
+    return API_KEY_ROLE_SCOPES[role as keyof typeof API_KEY_ROLE_SCOPES];
+  }
+  return [];
+}
+
+/**
  * Authenticate a request via session OR API key.
  * Use in route handlers that should accept both auth methods.
  *
  * @param request - The incoming NextRequest
- * @param requiredScopes - API key scopes required (only checked for key auth)
+ * @param requiredScopes - scopes required: checked against the key's scopes, or against the session role's scopes
  */
 export async function authenticateRequest(
   request: NextRequest,
@@ -77,11 +89,23 @@ export async function authenticateRequest(
     );
 
     if (session.isLoggedIn && session.userId) {
+      const role = getPrimaryRole(session);
+      const scopes = scopesForSessionRole(role);
+      // REQ-136 (#1022): a session holds the scopes of its role, the same
+      // table API keys of that role use. A role with no entry (for example
+      // kitchen) holds none, so it is refused on any scoped route.
+      if (
+        requiredScopes?.length &&
+        !requiredScopes.every((s) => scopes.includes(s))
+      ) {
+        return { authenticated: false, source: 'session', role };
+      }
       return {
         authenticated: true,
         source: 'session',
         userId: session.userId,
-        role: getPrimaryRole(session),
+        role,
+        scopes,
       };
     }
   } catch {

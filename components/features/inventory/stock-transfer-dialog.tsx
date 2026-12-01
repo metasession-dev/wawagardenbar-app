@@ -1,15 +1,30 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowRight, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { transferStockAction, getInventoryLocationsConfigAction } from '@/app/actions/inventory/location-actions';
+import { toast } from '@/lib/admin-toast';
+import {
+  transferStockAction,
+  getInventoryLocationsConfigAction,
+} from '@/app/actions/inventory/location-actions';
 
 interface StockTransferDialogProps {
   open: boolean;
@@ -45,7 +60,9 @@ export function StockTransferDialog({
 
   useEffect(() => {
     if (fromLocation && inventoryItem) {
-      const location = inventoryItem.locations.find(l => l.location === fromLocation);
+      const location = inventoryItem.locations.find(
+        (l) => l.location === fromLocation
+      );
       setAvailableStock(location?.currentStock || 0);
     }
   }, [fromLocation, inventoryItem]);
@@ -59,28 +76,30 @@ export function StockTransferDialog({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    
+
     if (!inventoryItem) return;
-    
+
     const qty = parseFloat(quantity);
-    
+
     if (qty <= 0) {
       toast.error('Quantity must be greater than 0');
       return;
     }
-    
+
     if (qty > availableStock) {
-      toast.error(`Insufficient stock. Available: ${availableStock} ${inventoryItem.unit}`);
+      toast.error(
+        `Insufficient stock. Available: ${availableStock} ${inventoryItem.unit}`
+      );
       return;
     }
-    
+
     if (fromLocation === toLocation) {
       toast.error('Source and destination must be different');
       return;
     }
-    
+
     setIsLoading(true);
-    
+
     const result = await transferStockAction({
       inventoryId: inventoryItem.id,
       fromLocation,
@@ -89,9 +108,9 @@ export function StockTransferDialog({
       transferReference: transferReference || undefined,
       notes: notes || undefined,
     });
-    
+
     setIsLoading(false);
-    
+
     if (result.success) {
       toast.success('Stock transferred successfully');
       resetForm();
@@ -119,26 +138,31 @@ export function StockTransferDialog({
             Move {inventoryItem?.name} between storage locations
           </DialogDescription>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="from-location">From Location</Label>
-              <Select value={fromLocation} onValueChange={setFromLocation} required>
+              <Select
+                value={fromLocation}
+                onValueChange={setFromLocation}
+                required
+              >
                 <SelectTrigger id="from-location">
                   <SelectValue placeholder="Select source" />
                 </SelectTrigger>
                 <SelectContent>
                   {inventoryItem?.locations.map((loc) => (
                     <SelectItem key={loc.location} value={loc.location}>
-                      {locations.find(l => l.id === loc.location)?.name || loc.location}
-                      {' '}({loc.currentStock} {inventoryItem.unit})
+                      {locations.find((l) => l.id === loc.location)?.name ||
+                        loc.location}{' '}
+                      ({loc.currentStock} {inventoryItem.unit})
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="to-location">To Location</Label>
               <Select value={toLocation} onValueChange={setToLocation} required>
@@ -155,16 +179,16 @@ export function StockTransferDialog({
               </Select>
             </div>
           </div>
-          
+
           {fromLocation && (
             <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
-              Available in {locations.find(l => l.id === fromLocation)?.name}: 
+              Available in {locations.find((l) => l.id === fromLocation)?.name}:
               <span className="font-semibold ml-1">
                 {availableStock} {inventoryItem?.unit}
               </span>
             </div>
           )}
-          
+
           <div className="space-y-2">
             <Label htmlFor="quantity">Quantity</Label>
             <Input
@@ -179,7 +203,7 @@ export function StockTransferDialog({
               required
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="reference">Transfer Reference (Optional)</Label>
             <Input
@@ -189,7 +213,7 @@ export function StockTransferDialog({
               placeholder="e.g., TR-2024-001"
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="notes">Notes (Optional)</Label>
             <Textarea
@@ -200,7 +224,7 @@ export function StockTransferDialog({
               rows={3}
             />
           </div>
-          
+
           <div className="flex justify-end gap-3 pt-4">
             <Button
               type="button"

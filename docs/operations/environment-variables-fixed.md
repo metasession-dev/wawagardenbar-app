@@ -220,6 +220,15 @@ BUSINESS_TIMEZONE=Africa/Lagos
 # to store a Secure cookie over HTTP, which breaks login. Leave unset on
 # any environment served over HTTPS.
 SESSION_COOKIE_SECURE=true
+
+# REQ-137 (#1042): how many proxies in front of the app append the client
+# address to x-forwarded-for. The sign-in rate limit (30 a minute per
+# address) trusts the entry this many places from the END of the header;
+# the first entries are set by the client and can be forged. Default 1
+# (Railway's edge). If a CDN or load balancer also appends, set 2, and so
+# on. After a deploy, check that sign-ins from two different networks are
+# counted separately (the runbook's post-deploy step).
+TRUSTED_PROXY_HOPS=1
 ```
 
 ---

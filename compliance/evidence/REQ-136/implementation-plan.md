@@ -36,11 +36,11 @@ The operator approved this plan on 2026-12-01 ("approved, go with the 30 per min
 
 ### Acceptance criteria
 
-| AC  | Description (Given / When / Then)                                                                                                                                                                            | SRS-ID      | Verification |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------ |
-| AC1 | **Given** a signed-in customer session, **When** it calls a route that needs `settings:write`, `menu:write`, `inventory:write`, `customers:write` or `tabs:write`, **Then** it gets 403 and nothing changes. | REQ-API-008 | unit + e2e   |
-| AC2 | **Given** a staff session, **When** it calls a route, **Then** it is allowed exactly the scopes its role holds (super-admin may write settings; admin and csr may not).                                      | REQ-API-008 | unit         |
-| AC3 | **Given** a customer session, **When** it calls a route whose scopes its role holds (menu or order read), **Then** it still works.                                                                           | REQ-API-008 | unit + e2e   |
+| AC  | Description (Given / When / Then)                                                                                                                                                                                                                                             | SRS-ID      | Verification |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
+| AC1 | **Given** a signed-in customer session, **When** it calls a route that needs `settings:write`, `menu:write`, `inventory:write`, `customers:write` or `tabs:write`, **Then** it gets 403 and nothing changes.                                                                  | REQ-API-008 | unit + e2e   |
+| AC2 | **Given** a staff session, **When** it calls a route, **Then** it is allowed exactly the scopes its roles hold, as a union across all of its roles (super-admin may write settings; admin and csr may not; a manager holds the csr scopes plus inventory and analytics read). | REQ-API-008 | unit         |
+| AC3 | **Given** a customer session, **When** it calls a route whose scopes its role holds (menu or order read), **Then** it still works.                                                                                                                                            | REQ-API-008 | unit + e2e   |
 
 ### SRS items proposed/touched
 
@@ -100,3 +100,13 @@ Revert the PR. No schema or data change.
 ## 10. Sign-off
 
 Plan authored 2026-12-01 and approved by the operator the same day.
+
+## Change-request iteration 1 (2026-12-01)
+
+**Trigger:** the operator's review found that a manager session held no public-API scopes (no manager entry in the scope table) and that a session with several roles held only its highest role's scopes. The operator approved the fix on 2026-12-01 (option (b), amend AC2).
+
+**Change:** `constants/api-key-scopes.ts` adds `SESSION_ONLY_ROLE_SCOPES.manager` (the csr scopes plus `inventory:read` and `analytics:read`; API keys gain no manager role). `lib/api-key-validator.ts` gives a session the union of its roles' scopes (`scopesForSessionRoles(getRoles(session))`).
+
+**AC amended:** AC2. SRS REQ-API-008 updated.
+
+**Tests:** `__tests__/lib/api-session-scopes.test.ts` (manager allowed and refused scopes; union).

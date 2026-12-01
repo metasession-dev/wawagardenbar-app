@@ -1,17 +1,18 @@
 Export downloaded by the signed-in UAT customer (contents not stored: they hold personal data).
+Re-run on the build with the change-request fixes (2026-12-01).
 Collections and row counts:
   exportedAt: 1
   userId: 1
   profile: 1
-  orders: 12
+  orders: 1
   pointsTransactions: 0
   tabs: 0
   rewards: 0
-  supportTickets: 3
-  notificationLog: 48
-  incomingMessages: 12
+  supportTickets: 0
+  notificationLog: 1
+  incomingMessages: 0
   instagramPostCredits: 0
-  bookings: 5
-  refunds: 4
-Booking numbers: BK-0005, BK-0004, BK-0003, BK-0002, BK-0001
-All bookings belong to this customer: true
+  bookings: 1
+  refunds: 0
+Booking numbers: BK-0006
+A staff-typed order for this customer's phone in Meta's form (digits, no plus) is in the export: true

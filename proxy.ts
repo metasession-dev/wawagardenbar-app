@@ -12,17 +12,7 @@ import {
 import { routePermissions } from '@/lib/permissions';
 import { checkRateLimit, resolvePreset } from '@/lib/rate-limiter';
 import { applyCors, buildPreflightResponse } from '@/lib/cors';
-
-/**
- * Extract the client IP address from common proxy headers.
- */
-function getClientIp(request: NextRequest): string {
-  return (
-    request.headers.get('x-real-ip') ??
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    '127.0.0.1'
-  );
-}
+import { getClientIp } from '@/lib/client-ip';
 
 /**
  * Return a JSON error response with CORS headers attached.
@@ -62,7 +52,7 @@ export async function proxy(request: NextRequest) {
 
   // ── Rate limiting on all API routes ──────────────────────────────────
   if (pathname.startsWith('/api/')) {
-    const ip = getClientIp(request);
+    const ip = getClientIp(request.headers);
     const preset = resolvePreset(pathname);
     const { allowed, retryAfter } = checkRateLimit(`${ip}:${preset}`, preset);
 

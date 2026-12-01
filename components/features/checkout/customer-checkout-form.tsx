@@ -110,6 +110,8 @@ export function CustomerCheckoutForm() {
   const [showNote, setShowNote] = useState(false);
   const [useSavedAddress, setUseSavedAddress] = useState(true);
   const preselected = useRef(false);
+  // Set when the customer picks an order type themselves (#1076).
+  const orderTypeChosen = useRef(false);
 
   // REQ-CHECKOUT-015: the name is asked once, and only when the account has
   // none. Wait for the profile to load first (it arrives in its own request),
@@ -173,7 +175,7 @@ export function CustomerCheckoutForm() {
       lastUsed: readLastOrderType(),
       enabledTypes: options?.orderTypes ?? null,
     });
-    form.setValue('orderType', type);
+    if (!orderTypeChosen.current) form.setValue('orderType', type);
     if (table) form.setValue('tableNumber', table);
   }, [optionsLoaded, options, searchParams, storeTableNumber, form]);
 
@@ -374,6 +376,9 @@ export function CustomerCheckoutForm() {
                     savedAddress={savedAddress}
                     useSavedAddress={useSavedAddress}
                     onUseSavedAddressChange={setUseSavedAddress}
+                    onOrderTypeChosen={() => {
+                      orderTypeChosen.current = true;
+                    }}
                   />
 
                   <InlineTip
@@ -417,7 +422,10 @@ export function CustomerCheckoutForm() {
             <div className="space-y-4">
               <OrderSummary orderType={orderType} tipAmount={tipAmount} />
 
-              <div className="fixed inset-x-0 bottom-0 z-20 space-y-3 border-t bg-background p-4 lg:static lg:border-0 lg:bg-transparent lg:p-0">
+              <div
+                style={{ bottom: 'var(--cookie-banner-height, 0px)' }}
+                className="fixed inset-x-0 z-20 space-y-3 border-t bg-background p-4 lg:static lg:border-0 lg:bg-transparent lg:p-0"
+              >
                 {rootError && (
                   <Alert variant="destructive" data-testid="checkout-error">
                     <AlertDescription>{rootError}</AlertDescription>

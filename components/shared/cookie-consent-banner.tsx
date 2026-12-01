@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 const STORAGE_KEY = 'cookieConsent';
@@ -17,6 +17,29 @@ const CONSENT_VERSION = 'v1';
  */
 export function CookieConsentBanner() {
   const [needsConsent, setNeedsConsent] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // #1044: publish the banner height so fixed bars (the checkout Pay bar) sit above it.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!needsConsent || !ref.current) {
+      root.style.removeProperty('--cookie-banner-height');
+      return;
+    }
+    const el = ref.current;
+    const publish = () =>
+      root.style.setProperty('--cookie-banner-height', `${el.offsetHeight}px`);
+    publish();
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(publish);
+    observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty('--cookie-banner-height');
+    };
+  }, [needsConsent]);
 
   useEffect(() => {
     try {
@@ -49,6 +72,7 @@ export function CookieConsentBanner() {
 
   return (
     <div
+      ref={ref}
       data-testid="cookie-consent-banner"
       className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur p-4"
     >

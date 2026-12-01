@@ -17,6 +17,7 @@ Wawa Garden Bar customers sign in with a PIN sent on WhatsApp, and the bar keeps
 - Settings, Notifications has an "Admin WhatsApp" switch, off by default.
 - The data export now includes bookings, refunds, and messages and tickets matched by the customer's verified phone.
 - Approving a deletion request now removes the customer's messages, tickets, bookings, logs, rewards and points, and anonymises their orders, payments, tabs and refunds.
+- REQ-134: checkout keeps the order type a customer has picked, the cookie banner no longer covers the Pay button on a phone, and the free-delivery message shows the threshold set in Settings (UAT's threshold and fees are 0 until the operator sets them).
 - REQ-133: a menu item that has no stored show or happy hour price (many older items, for example Fearless) can now be switched Unavailable and back, and its edit form saves; before, both did nothing and failed.
 - REQ-132: completing an order that was partially refunded no longer rewrites its payment record as a cash payment (covered by automated tests; UAT cannot create such an order on demand).
 - Behind the scenes (not visible in UAT): a daily job clears message content older than 12 months (off until the operator turns it on), and alerts are raised for a failing token, a high failure rate or a rejected template.

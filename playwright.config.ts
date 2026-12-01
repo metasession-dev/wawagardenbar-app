@@ -56,6 +56,8 @@ const AGGREGATE_SPECS = [
   'customer-ordering-options-ui',
   // REQ-121: rewrites business hours to prove closed hours block Pay.
   'checkout-closed-hours',
+  // REQ-134: rewrites the free-delivery threshold and delivery fees.
+  'checkout-free-delivery-threshold',
 ];
 const aggregateProjects = AGGREGATE_SPECS.map((name, i) => ({
   name: `critical-aggregate-${name}`,

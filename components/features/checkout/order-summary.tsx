@@ -43,6 +43,10 @@ export function OrderSummary({
     tax: 0,
   });
   const [serviceFeePercentage, setServiceFeePercentage] = useState(0);
+  // #1052: the free-delivery threshold comes from settings, not a fixed number.
+  const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState<
+    number | null
+  >(null);
 
   const subtotal = getTotalPrice();
   const totalItems = getTotalItems();
@@ -60,6 +64,7 @@ export function OrderSummary({
           deliveryFee: result.data.deliveryFee,
           tax: result.data.tax,
         });
+        setFreeDeliveryThreshold(result.data.freeDeliveryThreshold);
         // Calculate percentage for display
         if (subtotal > 0 && result.data.serviceFee > 0) {
           setServiceFeePercentage((result.data.serviceFee / subtotal) * 100);
@@ -261,20 +266,25 @@ export function OrderSummary({
         </div>
 
         {/* Free Delivery Badge */}
-        {orderType === 'delivery' && subtotal >= 2000 && (
-          <Badge variant="secondary" className="w-full justify-center">
-            🎉 Free Delivery!
-          </Badge>
-        )}
+        {orderType === 'delivery' &&
+          freeDeliveryThreshold !== null &&
+          subtotal >= freeDeliveryThreshold && (
+            <Badge variant="secondary" className="w-full justify-center">
+              🎉 Free Delivery!
+            </Badge>
+          )}
 
         {/* Minimum Order Warning */}
-        {orderType === 'delivery' && subtotal < 2000 && (
-          <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm dark:border-yellow-900 dark:bg-yellow-950">
-            <p className="font-medium text-yellow-900 dark:text-yellow-100">
-              Add {formatPrice(2000 - subtotal)} more for free delivery
-            </p>
-          </div>
-        )}
+        {orderType === 'delivery' &&
+          freeDeliveryThreshold !== null &&
+          subtotal < freeDeliveryThreshold && (
+            <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm dark:border-yellow-900 dark:bg-yellow-950">
+              <p className="font-medium text-yellow-900 dark:text-yellow-100">
+                Add {formatPrice(freeDeliveryThreshold - subtotal)} more for
+                free delivery
+              </p>
+            </div>
+          )}
 
         {orderType === 'pickup' && subtotal < 1000 && (
           <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm dark:border-yellow-900 dark:bg-yellow-950">

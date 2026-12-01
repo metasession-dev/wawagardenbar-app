@@ -2,7 +2,7 @@
 
 - **Core tracked release:** `REQ-131`
 - **Bundle manifest:** `BUNDLED-CHANGES-REQ-131.json`
-- **Manifest hash:** `sha256:654617b7a1b88c07091da06b01171c6484d641ab2c7b8e4a538993b5ab23317a`
+- **Manifest hash:** `sha256:a94dc991602db73a37000d762bab0c8cbe1f61b01fc5735521d6d634504d9fc5`
 - **Absorbed predecessor releases:** None
 - **Co-tracked bundle members:** REQ-132 REQ-133 REQ-134 REQ-135 REQ-136 REQ-137 REQ-138
 - **Absorbed non-release work:** None

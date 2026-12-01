@@ -34,3 +34,5 @@ I have reviewed the AC-to-SRS-item traces above and confirm:
 **Date:** 2026-11-30
 
 _Approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-11-30; recorded by the agent from the operator's explicit reply._
+
+_Re-approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-01 after change request 1 (REQ-PRIVACY-004 and 005 match every stored phone form, clear more free text and send a WhatsApp confirmation; REQ-WA-022 reads Meta error 190 as an invalid token; REQ-SETTINGS-008 sends the admin summary once a day and finds admins by roles or legacy role); recorded by the agent from the operator's explicit reply._

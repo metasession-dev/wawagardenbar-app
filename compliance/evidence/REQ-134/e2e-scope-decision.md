@@ -27,3 +27,5 @@ I have reviewed the e2e-scope verdict above and confirm it matches the actual sc
 **Date:** 2026-11-30
 
 _Approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-11-30; recorded by the agent from the operator's explicit reply._
+
+_Re-approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-01 after change request 1 (three reduced-fee scenarios added to checkout-free-delivery-threshold.spec.ts); recorded by the agent from the operator's explicit reply._

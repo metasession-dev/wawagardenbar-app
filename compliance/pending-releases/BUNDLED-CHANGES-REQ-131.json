@@ -6,12 +6,12 @@
     "version": "REQ-131"
   },
   "generator": {
-    "generatedAt": "2026-12-01T07:28:54Z",
+    "generatedAt": "2026-12-01T18:22:42Z",
     "name": "devaudit-installer",
     "repository": "metasession-dev/wawagardenbar-app",
     "version": "0.0.0"
   },
-  "manifestHash": "sha256:654617b7a1b88c07091da06b01171c6484d641ab2c7b8e4a538993b5ab23317a",
+  "manifestHash": "sha256:a94dc991602db73a37000d762bab0c8cbe1f61b01fc5735521d6d634504d9fc5",
   "members": [
     {
       "commitFrom": "2f59ce2",
@@ -51,7 +51,7 @@
     },
     {
       "commitFrom": "ce10a5b",
-      "commitTo": "4b677c7",
+      "commitTo": "32493e4",
       "evidenceInheritancePolicy": {
         "includeCycles": false,
         "mode": "none",
@@ -69,7 +69,7 @@
     },
     {
       "commitFrom": "b2c5658",
-      "commitTo": "47b0dfd",
+      "commitTo": "38a6720",
       "evidenceInheritancePolicy": {
         "includeCycles": false,
         "mode": "none",
@@ -87,7 +87,7 @@
     },
     {
       "commitFrom": "f98d646",
-      "commitTo": "f98d646",
+      "commitTo": "f8527b1",
       "evidenceInheritancePolicy": {
         "includeCycles": false,
         "mode": "none",
@@ -105,7 +105,7 @@
     },
     {
       "commitFrom": "f98d646",
-      "commitTo": "f98d646",
+      "commitTo": "f8527b1",
       "evidenceInheritancePolicy": {
         "includeCycles": false,
         "mode": "none",
@@ -123,7 +123,7 @@
     },
     {
       "commitFrom": "f98d646",
-      "commitTo": "f98d646",
+      "commitTo": "c084ae2",
       "evidenceInheritancePolicy": {
         "includeCycles": false,
         "mode": "none",

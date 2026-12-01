@@ -51,11 +51,15 @@ No first-class test execution records exist yet: the release is registered by CI
 
 ## E2E failures & triage
 
-| Spec / check                     | Source      | Classification | Evidence                                                                                                     | Disposition                                              | Reference |
-| -------------------------------- | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | --------- |
-| Worktree would not switch commit | local stack | environment    | Untracked spec files copied into the local worktree blocked the checkout, so the first run used the old code | Fix: cleaned the worktree and moved it to the fix commit | n/a       |
+| Spec / check                     | Source      | Classification       | Evidence                                                                                                     | Disposition                                              | Reference |
+| -------------------------------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | --------- |
+| Worktree would not switch commit | local stack | test bug (run setup) | Untracked spec files copied into the local worktree blocked the checkout, so the first run used the old code | Fix: cleaned the worktree and moved it to the fix commit | PR #1122  |
 
 **Final assessment:** every acceptance criterion is proved by passing critical e2e tests and, for AC3, a unit test; the new cases fail on the old code. After the runs the shop settings were back to their original values and no test rows remained.
+
+## Change-request iteration 1 (2026-12-01)
+
+The operator's pre-release review and a full regression run (see `compliance/evidence/REQ-131/test-execution-summary.md`, change-request section) led to PR #1130. For this REQ: free-delivery message follows the fee charged: unit `free-delivery-message` (4), `cart-totals-free-delivery-threshold`; e2e `checkout-free-delivery-threshold` 5 passed (3 new reduced-fee scenarios fail on the previous order summary); `checkout-single-page` passes after the rewording. Full unit suite 2724 passed, 4 skipped.
 
 ## Bundled Release Context
 

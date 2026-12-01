@@ -114,4 +114,66 @@ test.describe('[REQ-134] free-delivery message uses the configured threshold', (
     });
     await expect(page.getByText(/more for free\s+delivery/)).toHaveCount(0);
   });
+
+  // #976 review: above the threshold the REDUCED fee is charged. When it is
+  // not 0 the summary must not say "Free Delivery!" (UAT showed that badge
+  // next to a ₦500 delivery fee).
+  test('[REQ-134][AC3] with a reduced fee above 0, below the threshold the message says reduced, not free', async ({
+    page,
+  }) => {
+    tagTest('REQ-134', 3);
+    await applySettings({
+      freeDeliveryThreshold: 9000,
+      deliveryFeeBase: 1500,
+      deliveryFeeReduced: 400,
+    });
+    await openDeliveryCheckout(page);
+
+    await expect(
+      page.getByText(
+        new RegExp(`Add ${naira(4000).source} more for a reduced delivery fee`)
+      )
+    ).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText(/more for free\s+delivery/)).toHaveCount(0);
+    await expect(page.getByText('Free Delivery!')).toHaveCount(0);
+    await evidenceShot(page, 'REQ-134', 3, 'reduced-fee-message-below');
+  });
+
+  test('[REQ-134][AC3] with a reduced fee above 0, at the threshold the summary says reduced fee applied, not Free Delivery', async ({
+    page,
+  }) => {
+    tagTest('REQ-134', 3);
+    await applySettings({
+      freeDeliveryThreshold: 3000,
+      deliveryFeeBase: 1500,
+      deliveryFeeReduced: 400,
+    });
+    await openDeliveryCheckout(page);
+
+    await expect(page.getByText('Reduced delivery fee applied')).toBeVisible({
+      timeout: 30000,
+    });
+    await expect(page.getByText('Free Delivery!')).toHaveCount(0);
+    await evidenceShot(page, 'REQ-134', 3, 'reduced-fee-applied');
+  });
+
+  test('[REQ-134][AC3] with no threshold (0) no free or reduced delivery message is shown', async ({
+    page,
+  }) => {
+    tagTest('REQ-134', 3);
+    await applySettings({
+      freeDeliveryThreshold: 0,
+      deliveryFeeBase: 1500,
+      deliveryFeeReduced: 400,
+    });
+    await openDeliveryCheckout(page);
+
+    // The delivery fee line shows once the totals have loaded.
+    await expect(page.getByText(/Delivery Fee/)).toBeVisible({
+      timeout: 30000,
+    });
+    await expect(page.getByText('Free Delivery!')).toHaveCount(0);
+    await expect(page.getByText('Reduced delivery fee applied')).toHaveCount(0);
+    await expect(page.getByText(/more for (free|a reduced)/)).toHaveCount(0);
+  });
 });

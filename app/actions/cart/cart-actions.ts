@@ -17,6 +17,8 @@ export interface CartTotalsResult {
     total: number;
     /** The configured free-delivery threshold (#1052). */
     freeDeliveryThreshold: number;
+    /** The fee charged at or above the threshold (#976 review). */
+    deliveryFeeReduced: number;
   };
 }
 
@@ -124,6 +126,7 @@ export async function calculateCartTotals(
       data: {
         ...totals,
         freeDeliveryThreshold: settings.freeDeliveryThreshold,
+        deliveryFeeReduced: settings.deliveryFeeReduced,
       },
     };
   } catch (error) {

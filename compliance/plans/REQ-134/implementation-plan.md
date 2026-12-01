@@ -39,11 +39,11 @@ Closes ISO 29119 §3.4 (§1, §9), ISO 27001 A.8.25 (§5), GDPR Art. 25 (§6), E
 
 ### Acceptance criteria
 
-| AC  | Description (Given / When / Then)                                                                                                                                                                                              | SRS-ID           | Verification |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------ |
-| AC1 | **Given** the ordering options are still loading, **When** the customer taps Pickup and the options then arrive, **Then** Pickup stays selected.                                                                               | REQ-CHECKOUT-017 | e2e          |
-| AC2 | **Given** a first visit with the cookie banner showing, **When** the customer opens checkout on a phone, **Then** the Pay button is fully visible above the banner, and sits at the bottom again once the banner is dismissed. | REQ-CHECKOUT-020 | e2e          |
-| AC3 | **Given** a delivery order below the configured threshold, **When** the summary is shown, **Then** the message states the amount still needed to reach the configured threshold, and above it shows "Free Delivery!".          | REQ-CHECKOUT-021 | unit + e2e   |
+| AC  | Description (Given / When / Then)                                                                                                                                                                                                                                                                                                  | SRS-ID           | Verification |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------ |
+| AC1 | **Given** the ordering options are still loading, **When** the customer taps Pickup and the options then arrive, **Then** Pickup stays selected.                                                                                                                                                                                   | REQ-CHECKOUT-017 | e2e          |
+| AC2 | **Given** a first visit with the cookie banner showing, **When** the customer opens checkout on a phone, **Then** the Pay button is fully visible above the banner, and sits at the bottom again once the banner is dismissed.                                                                                                     | REQ-CHECKOUT-020 | e2e          |
+| AC3 | **Given** a delivery order below the configured threshold, **When** the summary is shown, **Then** the message states the amount still needed to reach the configured threshold, and above it shows "Free Delivery!" only when the reduced fee is 0 ("Reduced delivery fee applied" otherwise); a threshold of 0 shows no message. | REQ-CHECKOUT-021 | unit + e2e   |
 
 ### SRS items proposed/touched
 
@@ -98,3 +98,15 @@ Revert the PR. No schema or data change.
 ## 10. Sign-off
 
 Plan authored 2026-11-30. MEDIUM risk: no plan checkpoint; the operator approved the bundle on 2026-11-30.
+
+## Change-request iteration 1 (2026-12-01)
+
+**Trigger:** UAT step 14 showed "Free Delivery!" next to a ₦500 delivery fee: above the threshold the REDUCED fee is charged, which UAT sets to 500. The operator approved the fix on 2026-12-01.
+
+**Change:** `lib/free-delivery-message.ts` decides the message from the threshold and the reduced fee; `cart-actions.ts` returns `deliveryFeeReduced`; `order-summary.tsx` renders "Free Delivery!" only when the reduced fee is 0, "Reduced delivery fee applied" otherwise, "Add ₦N more for free delivery" or "…for a reduced delivery fee" below, and nothing when the threshold is 0.
+
+**AC amended:** AC3. SRS REQ-CHECKOUT-021 updated.
+
+**Tests:** new `__tests__/lib/free-delivery-message.test.ts`; `__tests__/actions/cart-totals-free-delivery-threshold.test.ts` updated; three scenarios added to `e2e/critical/checkout-free-delivery-threshold.spec.ts` (authored through `e2e-test-engineer`), which fail on the previous summary.
+
+**UAT impact:** step 14 is re-run.

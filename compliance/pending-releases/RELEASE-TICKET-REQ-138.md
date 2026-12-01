@@ -1,6 +1,6 @@
 # Release Ticket: REQ-138 — Order detail shows the customer, never the staff member (#677)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** CHANGES REQUESTED — ITERATION 1
 **Date:** 2026-12-01
 **Requirement ID:** REQ-138
 **Risk Level:** HIGH

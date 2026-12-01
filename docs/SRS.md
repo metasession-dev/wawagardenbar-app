@@ -552,11 +552,11 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 #### REQ-CHECKOUT-021 — Free-delivery message uses the configured threshold · **Should** · regression
 
 **Source:** `components/features/checkout/order-summary.tsx`, `app/actions/cart/cart-actions.ts`, `services/settings-service.ts`; cross-ref #1052.
-**Behaviour:** At or above the free-delivery threshold from settings the reduced delivery fee is charged. The checkout summary shows "Free Delivery!" there only when the reduced fee is 0, and "Reduced delivery fee applied" when it is above 0. Below the threshold it shows "Add ₦N more for free delivery" (or "for a reduced delivery fee" when the reduced fee is above 0), where N is the threshold less the subtotal. A threshold of 0 shows no such message. The delivery fee rule is unchanged.
+**Behaviour:** At or above the free-delivery threshold from settings the reduced delivery fee is charged. The checkout summary shows "Free Delivery!" there only when the reduced fee is 0, and "Reduced fee applied" when it is above 0. Below the threshold it shows "Add ₦N more for free delivery" (or "for the reduced fee" when the reduced fee is above 0), where N is the threshold less the subtotal. A threshold of 0 shows no such message. The delivery fee rule is unchanged.
 
 - **Given** a delivery order below the configured threshold, **Then** the message states the amount needed to reach that threshold.
 - **Given** a delivery order at or above the threshold and a reduced fee of 0, **Then** the summary shows "Free Delivery!".
-- **Given** a reduced fee of ₦400 and an order at or above the threshold, **Then** the summary shows "Reduced delivery fee applied" and not "Free Delivery!".
+- **Given** a reduced fee of ₦400 and an order at or above the threshold, **Then** the summary shows "Reduced fee applied" and not "Free Delivery!".
 - **Given** a threshold of 0, **Then** no free or reduced delivery message is shown.
 
 ## Feature Area 4 — Order Tracking & Customer Tabs (ORDER)
@@ -1040,6 +1040,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 - **Given** an order rung up by staff with no guest name, **When** an admin opens its detail, **Then** Customer Information shows the table label (or Guest) and no staff name, email or phone.
 - **Given** an order placed by a customer account, **Then** the customer's own details are shown.
+- **Given** a staff-rung dine-in order with no name at table 5, **Then** the order page shows the table label as the customer, **and** the kitchen and dashboard serving header still reads "Table 5 · No name" (the table label is never read as the person's name; REQ-KITCHEN-010).
 
 ---
 

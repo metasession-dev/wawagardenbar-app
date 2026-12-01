@@ -47,24 +47,47 @@ describe('[AC1] customerIdentity', () => {
 });
 
 describe('[AC1] customerFilters', () => {
-  const verified = { userId: 'u1', verifiedPhone: '+2348011111111' };
-  const unverified = { userId: 'u1', verifiedPhone: null };
+  const verified = customerIdentity({
+    _id: 'u1',
+    phone: '+2348011111111',
+    phoneVerified: true,
+  });
+  const unverified = { userId: 'u1', verifiedPhone: null, phoneVariants: [] };
 
-  it('matches phone-only rows by the verified phone as well as the id', () => {
+  it('carries every stored form of the verified phone', () => {
+    expect(verified.phoneVariants).toEqual(
+      expect.arrayContaining(['+2348011111111', '2348011111111', '08011111111'])
+    );
+  });
+
+  it('matches phone-only rows in every stored form as well as by id', () => {
     const f = customerFilters(verified, oid);
+    const anyForm = { $in: verified.phoneVariants };
     expect(f.incomingMessages).toEqual({
-      $or: [{ userId: 'u1' }, { from: '+2348011111111' }],
+      $or: [{ userId: 'u1' }, { from: anyForm }],
     });
     expect(f.supportTickets).toEqual({
-      $or: [{ userId: 'u1' }, { customerPhone: '+2348011111111' }],
+      $or: [{ userId: 'u1' }, { customerPhone: anyForm }],
     });
     expect(f.bookings).toEqual({
-      $or: [{ userId: 'u1' }, { phone: '+2348011111111' }],
+      $or: [{ userId: 'u1' }, { phone: anyForm }],
     });
     expect(f.orders).toEqual({
-      $or: [{ userId: oid('u1') }, { guestPhone: '+2348011111111' }],
+      $or: [{ userId: oid('u1') }, { guestPhone: anyForm }],
     });
   });
+
+  // #976 review: Meta stores a sender as `234…` (no plus) and staff type
+  // `0803…`; an exact `+234…` match missed both.
+  it.each(['2348011111111', '08011111111', '+2348011111111'])(
+    'a row stored as %s is selected',
+    (stored) => {
+      const f = customerFilters(verified, oid) as Record<string, any>;
+      expect(f.incomingMessages.$or[1].from.$in).toContain(stored);
+      expect(f.supportTickets.$or[1].customerPhone.$in).toContain(stored);
+      expect(f.orders.$or[1].guestPhone.$in).toContain(stored);
+    }
+  );
 
   it('falls back to the id alone without a verified phone', () => {
     const f = customerFilters(unverified, oid);

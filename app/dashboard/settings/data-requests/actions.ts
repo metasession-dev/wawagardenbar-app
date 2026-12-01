@@ -79,6 +79,17 @@ export async function approveDeletionRequestAction(
       }
     }
 
+    // #976 review — a customer who signs in by WhatsApp has no email: tell
+    // them on WhatsApp, before the phone is erased with the account.
+    const request = await AuditLogModel.findById(logId)
+      .select('details.ticketId')
+      .lean<{ details?: { ticketId?: string } } | null>()
+      .catch(() => null);
+    await DataDeletionService.sendWhatsAppConfirmation(
+      user.toObject(),
+      request?.details?.ticketId ?? ''
+    );
+
     // REQ-131 (ADR-016) — remove or anonymise everything held about the
     // customer, then delete the user record (the service deletes it last).
     const result = await DataDeletionService.eraseCustomer(userId);

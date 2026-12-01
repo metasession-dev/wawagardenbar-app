@@ -28,6 +28,8 @@ import RewardModel from '@/models/reward-model';
 import PointsTransactionModel from '@/models/points-transaction-model';
 import InstagramPostCreditModel from '@/models/instagram-post-credit-model';
 import StaffNotificationModel from '@/models/staff-notification-model';
+import { WhatsAppService } from '@/lib/whatsapp';
+import { supportReplyParams } from '@/lib/whatsapp-template-params';
 
 export type DeletionCounts = Record<CustomerDataCollection, number>;
 
@@ -41,7 +43,52 @@ export interface DeletionResult {
 
 const REMOVED = '[removed]';
 
+/** The text of the WhatsApp deletion confirmation (#976 review). */
+export const DELETION_CONFIRMATION_TEXT =
+  'Your account and the data we held about you have been deleted, as you asked. ' +
+  'Records we must keep for accounting no longer show your name or contact details.';
+
 export class DataDeletionService {
+  /**
+   * #976 review — tell a customer who signs in by WhatsApp that the deletion
+   * was carried out, before the account (and with it the phone) is erased.
+   * Sent only to the user's own verified phone, through the approved
+   * `support_reply` template; nothing is logged against the user, whose
+   * notification log is deleted next. Never throws; returns true when sent.
+   */
+  static async sendWhatsAppConfirmation(
+    user: {
+      phone?: string | null;
+      phoneVerified?: boolean | null;
+      whatsappVerifiedAt?: Date | null;
+      firstName?: string | null;
+      name?: string | null;
+    },
+    reference: string
+  ): Promise<boolean> {
+    const identity = customerIdentity({ _id: '', ...user });
+    if (!identity.verifiedPhone) return false;
+    try {
+      const result = await WhatsAppService.sendMessage(
+        identity.verifiedPhone,
+        'support_reply',
+        supportReplyParams({
+          ticketNumber: reference || 'Data deletion',
+          customerName: user.firstName || user.name || null,
+          subject: 'Data deletion request',
+          reply: DELETION_CONFIRMATION_TEXT,
+        })
+      );
+      return result.success;
+    } catch (error) {
+      console.error(
+        '[DataDeletion] WhatsApp confirmation failed:',
+        error instanceof Error ? error.message : String(error)
+      );
+      return false;
+    }
+  }
+
   /**
    * Remove or anonymise everything held about `userId`, then delete the user.
    * Returns `null` when the user no longer exists (already deleted).
@@ -63,13 +110,34 @@ export class DataDeletionService {
     const identity = customerIdentity(user);
     const f = customerFilters(identity, (v) => new Types.ObjectId(v));
 
-    // 1. Content: delete. Ticket ids are read first so refunds that point at a
-    // deleted ticket can be unlinked.
+    // Read what the later steps need before anything changes. The order ids
+    // include guest orders placed from the customer's verified phone.
     const tickets = await SupportTicketModel.find(f.supportTickets)
       .select('_id')
       .lean<Array<{ _id: Types.ObjectId }>>();
     const ticketIds = tickets.map((t) => t._id);
+    const orderIds = (
+      await OrderModel.find(f.orders)
+        .select('_id')
+        .lean<Array<{ _id: Types.ObjectId }>>()
+    ).map((o) => o._id);
 
+    // 1. Refunds first (#976 review): unlink the customer's tickets and clear
+    // the free-text reason BEFORE the tickets and the orders' user link go,
+    // so a retry after a partial failure still finds every refund.
+    if (ticketIds.length > 0) {
+      await RefundModel.updateMany(
+        { supportTicketId: { $in: ticketIds } },
+        { $set: { supportTicketId: null } }
+      );
+    }
+    const refunds = await RefundModel.updateMany(
+      { $or: [{ orderId: { $in: orderIds } }, f.refunds] },
+      { $set: { reason: REMOVED } }
+    );
+    await RefundModel.updateMany(f.refunds, { $set: { requestedBy: null } });
+
+    // 2. Content: delete.
     const [messages, logs, ticketDel, bookings, rewards, points, credits] =
       await Promise.all([
         IncomingMessageModel.deleteMany(f.incomingMessages),
@@ -81,25 +149,27 @@ export class DataDeletionService {
         InstagramPostCreditModel.deleteMany(f.instagramPostCredits),
       ]);
 
-    // 2. Money records: keep, remove the person. updateMany does not run
-    // schema validators, so required string fields can be overwritten.
-    const orderIds = (
-      await OrderModel.find(f.orders)
-        .select('_id')
-        .lean<Array<{ _id: Types.ObjectId }>>()
-    ).map((o) => o._id);
-
-    const orders = await OrderModel.updateMany(f.orders, {
-      $unset: {
-        userId: '',
-        guestName: '',
-        guestPhone: '',
-        guestEmail: '',
-        'deliveryDetails.address.street2': '',
-        'deliveryDetails.deliveryInstructions': '',
-      },
-    });
-    // The street is required on a delivery address; blank it rather than unset.
+    // 3. Money records: keep, remove the person. updateMany does not run
+    // schema validators, so required string fields can be overwritten. Free
+    // text a customer or staff member typed (notes, review, the table label,
+    // which staff often fill with a name) goes too.
+    const orders = await OrderModel.updateMany(
+      { _id: { $in: orderIds } },
+      {
+        $unset: {
+          userId: '',
+          guestName: '',
+          guestPhone: '',
+          guestEmail: '',
+          specialInstructions: '',
+          review: '',
+          'items.$[].specialInstructions': '',
+          'deliveryDetails.address.street2': '',
+          'deliveryDetails.deliveryInstructions': '',
+        },
+      }
+    );
+    // Required strings are blanked rather than unset.
     await OrderModel.updateMany(
       {
         _id: { $in: orderIds },
@@ -107,9 +177,20 @@ export class DataDeletionService {
       },
       { $set: { 'deliveryDetails.address.street': REMOVED } }
     );
+    await OrderModel.updateMany(
+      {
+        _id: { $in: orderIds },
+        'dineInDetails.tableNumber': { $exists: true },
+      },
+      { $set: { 'dineInDetails.tableNumber': REMOVED } }
+    );
 
     const payments = await PaymentModel.updateMany(f.payments, {
-      $unset: { userId: '' },
+      $unset: {
+        userId: '',
+        'monnifyResponse.accountDetails.accountName': '',
+        'monnifyResponse.accountDetails.accountNumber': '',
+      },
       $set: {
         'metadata.customerEmail': 'removed@removed.invalid',
         'metadata.customerName': REMOVED,
@@ -121,23 +202,13 @@ export class DataDeletionService {
       $set: { customerName: REMOVED },
     });
 
-    const refunds = await RefundModel.updateMany(f.refunds, {
-      $set: { requestedBy: null },
-    });
-    if (ticketIds.length > 0) {
-      await RefundModel.updateMany(
-        { supportTicketId: { $in: ticketIds } },
-        { $set: { supportTicketId: null } }
-      );
-    }
-
-    // 3. A staff user's alerts: stop targeting the deleted user.
+    // 4. A staff user's alerts: stop targeting the deleted user.
     const unlinked = await StaffNotificationModel.updateMany(
       { targetUserIds: identity.userId },
       { $pull: { targetUserIds: identity.userId } }
     );
 
-    // 4. The user record (and with it any verified alert number) goes last, so
+    // 5. The user record (and with it any verified alert number) goes last, so
     // a failure above leaves the user in place and the request can be retried.
     await UserModel.findByIdAndDelete(userId);
 

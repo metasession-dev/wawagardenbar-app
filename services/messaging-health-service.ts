@@ -286,7 +286,7 @@ export class MessagingHealthService {
   }
 
   /**
-   * The scheduled checks (every 15 minutes): token and failure rate. Each
+   * The scheduled checks (every 10 minutes): token and failure rate. Each
    * breach raises once when it starts and again only after it has cleared.
    * Never throws.
    */

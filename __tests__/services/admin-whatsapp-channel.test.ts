@@ -66,8 +66,16 @@ describe('[AC5] StaffNotificationService.sendAdminWhatsApp', () => {
     settingFind.mockResolvedValue({ value: { adminWhatsapp: true } });
     userFind.mockReturnValue(admins([]));
     await StaffNotificationService.sendAdminWhatsApp(input);
+    // #976 review: admins are found by `roles`, or by the legacy `role` on an
+    // account that has no roles list yet (holdsAnyRoleFilter).
     expect(userFind).toHaveBeenCalledWith({
-      roles: { $in: ['admin', 'super-admin'] },
+      $or: [
+        { roles: { $in: ['admin', 'super-admin'] } },
+        {
+          role: { $in: ['admin', 'super-admin'] },
+          $or: [{ roles: { $exists: false } }, { roles: { $size: 0 } }],
+        },
+      ],
       alertPhoneVerified: true,
       alertPhone: { $exists: true, $ne: '' },
       alertsEnabled: { $ne: false },

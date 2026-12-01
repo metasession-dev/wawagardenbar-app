@@ -1,6 +1,6 @@
 # Release Ticket: REQ-135 — Express Pickup orders save the pickup time; admin toasts are shown (#1072, #1043)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** CHANGES REQUESTED — ITERATION 1
 **Date:** 2026-12-01
 **Requirement ID:** REQ-135
 **Risk Level:** MEDIUM

@@ -54,7 +54,7 @@ No first-class test execution records exist yet: the release is registered by CI
 | Spec / check                                 | Source          | Classification            | Evidence                                                                                                               | Disposition                                    | Reference |
 | -------------------------------------------- | --------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------- |
 | `menu-category-cascade` express-order search | local e2e sweep | app defect (pre-existing) | Fails identically on plain `develop` at the commit before this branch; the area is not in the diff                     | Deferral: tracked as pre-existing E2E failures | #957      |
-| First AC1 run read the database too early    | new spec        | test defect               | The URL wait matched the express page itself, so the order was not saved yet; one throwaway order was left and removed | Fix: wait for the exact orders list URL        | n/a       |
+| First AC1 run read the database too early    | new spec        | test bug                  | The URL wait matched the express page itself, so the order was not saved yet; one throwaway order was left and removed | Fix: wait for the exact orders list URL        | PR #1124  |
 
 **Final assessment:** AC1 and AC3 are proved by a passing critical e2e spec that fails on the old code; AC2 by unit tests. After the runs no test rows remained.
 

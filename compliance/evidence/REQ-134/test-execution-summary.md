@@ -51,9 +51,9 @@ No first-class test execution records exist yet: the release is registered by CI
 
 ## E2E failures & triage
 
-| Spec / check                     | Source      | Classification | Evidence                                                                                                     | Disposition                                              | Reference |
-| -------------------------------- | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | --------- |
-| Worktree would not switch commit | local stack | environment    | Untracked spec files copied into the local worktree blocked the checkout, so the first run used the old code | Fix: cleaned the worktree and moved it to the fix commit | n/a       |
+| Spec / check                     | Source      | Classification       | Evidence                                                                                                     | Disposition                                              | Reference |
+| -------------------------------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | --------- |
+| Worktree would not switch commit | local stack | test bug (run setup) | Untracked spec files copied into the local worktree blocked the checkout, so the first run used the old code | Fix: cleaned the worktree and moved it to the fix commit | PR #1122  |
 
 **Final assessment:** every acceptance criterion is proved by passing critical e2e tests and, for AC3, a unit test; the new cases fail on the old code. After the runs the shop settings were back to their original values and no test rows remained.
 

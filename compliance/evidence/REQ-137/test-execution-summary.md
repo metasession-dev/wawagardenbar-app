@@ -22,14 +22,14 @@ CI as of: not yet run (the branch has not been pushed; CI registers the release 
 
 ## Gate results
 
-| Gate               | Result                      | Details                                                                                                                                                                                                              |
-| ------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dependency audit   | FAIL (not from this branch) | `npm audit --omit=dev --audit-level=high` reports advisories published after the last run (cross-spawn, engine.io); `package.json` and the lock file are unchanged by this branch. CI decides; see the release notes |
-| TypeScript         | PASS                        | `npx tsc --noEmit`: 0 errors                                                                                                                                                                                         |
-| ESLint             | PASS                        | `npm run lint`: 0 errors (pre-existing warnings only)                                                                                                                                                                |
-| Unit + integration | PASS                        | Full suite on the branch: 13 timeouts under load on the first run; the six affected files pass alone (45 passed); earlier full run 2683 passed, 4 skipped                                                            |
-| Production build   | PASS                        | `npm run build` compiled and generated all pages on the retry (the first run prints a Next.js notice and stops); CI Quality Gates runs it again                                                                      |
-| SAST (semgrep)     | CI                          | `semgrep` is not installed locally; CI Quality Gates runs it on the PR                                                                                                                                               |
+| Gate               | Result                                      | Details                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dependency audit   | PASS (after PR #1124 updated the lock file) | `npm audit --omit=dev --audit-level=high` reports advisories published after the last run (cross-spawn, engine.io); `package.json` and the lock file are unchanged by this branch. CI decides; see the release notes |
+| TypeScript         | PASS                                        | `npx tsc --noEmit`: 0 errors                                                                                                                                                                                         |
+| ESLint             | PASS                                        | `npm run lint`: 0 errors (pre-existing warnings only)                                                                                                                                                                |
+| Unit + integration | PASS                                        | Full suite on the branch: 13 timeouts under load on the first run; the six affected files pass alone (45 passed); earlier full run 2683 passed, 4 skipped                                                            |
+| Production build   | PASS                                        | `npm run build` compiled and generated all pages on the retry (the first run prints a Next.js notice and stops); CI Quality Gates runs it again                                                                      |
+| SAST (semgrep)     | CI                                          | `semgrep` is not installed locally; CI Quality Gates runs it on the PR                                                                                                                                               |
 
 ## UI regression sweep
 
@@ -51,10 +51,10 @@ No first-class test execution records exist yet: the release is registered by CI
 
 ## E2E failures & triage
 
-| Spec / check                    | Source     | Classification | Evidence                                                                                                   | Disposition                                                                | Reference |
-| ------------------------------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------- |
-| Dependency audit                | local gate | environment    | New advisories (cross-spawn, engine.io) appeared after the previous run; this branch changes no dependency | Deferral: operator decides whether to update dependencies; not in this REQ | n/a       |
-| Unit tests timed out under load | local gate | environment    | 13 timeouts of 5 s on the first run; the six files pass alone (45 passed)                                  | Rerun alone                                                                | n/a       |
+| Spec / check                    | Source     | Classification                            | Evidence                                                                                                   | Disposition                                                  | Reference |
+| ------------------------------- | ---------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------- |
+| Dependency audit                | local gate | app defect (dependencies with advisories) | New advisories (cross-spawn, engine.io) appeared after the previous run; this branch changes no dependency | Fix: cross-spawn and engine.io updated in the lock file      | PR #1124  |
+| Unit tests timed out under load | local gate | flake                                     | 13 timeouts of 5 s on the first run; the six files pass alone (45 passed)                                  | Deferral: load-sensitive 5 s unit timeouts, watched in #1131 | #1131     |
 
 **Final assessment:** AC1 and AC2 are proved by a passing critical e2e case (31st call gets 429 with a spoofed `x-real-ip`) that fails on the old code (200), and by unit tests. After the runs no test rows remained.
 

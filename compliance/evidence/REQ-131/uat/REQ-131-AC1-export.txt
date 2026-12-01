@@ -8,7 +8,7 @@ Collections and row counts:
   tabs: 0
   rewards: 0
   supportTickets: 3
-  notificationLog: 47
+  notificationLog: 48
   incomingMessages: 12
   instagramPostCredits: 0
   bookings: 5

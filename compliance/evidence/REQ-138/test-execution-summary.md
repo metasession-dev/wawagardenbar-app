@@ -58,6 +58,10 @@ No first-class test execution records exist yet: the release is registered by CI
 
 **Final assessment:** AC1 is proved by a passing critical e2e case that fails on the old code (the staff details were shown and the label was not); AC2 by unit tests. After the runs no test rows remained.
 
+## Change-request iteration 1 (2026-12-01)
+
+The operator's pre-release review and a full regression run (see `compliance/evidence/REQ-131/test-execution-summary.md`, change-request section) led to PR #1130. For this REQ: serving header: `serving-label` unit (null serving name is final); e2e `kitchen-serving-check` 2 passed (fails on `develop` before the fix). Full unit suite 2724 passed, 4 skipped.
+
 ## Bundled Release Context
 
 - **Core tracked release:** `REQ-131`

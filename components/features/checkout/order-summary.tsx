@@ -285,7 +285,7 @@ export function OrderSummary({
         )}
         {deliveryMessage?.kind === 'reduced' && (
           <Badge variant="secondary" className="w-full justify-center">
-            Reduced delivery fee applied
+            Reduced fee applied
           </Badge>
         )}
         {(deliveryMessage?.kind === 'add-for-free' ||
@@ -295,7 +295,7 @@ export function OrderSummary({
               Add {formatPrice(deliveryMessage.amount)} more for{' '}
               {deliveryMessage.kind === 'add-for-free'
                 ? 'free delivery'
-                : 'a reduced delivery fee'}
+                : 'the reduced fee'}
             </p>
           </div>
         )}

@@ -131,9 +131,12 @@ test.describe('[REQ-134] free-delivery message uses the configured threshold', (
 
     await expect(
       page.getByText(
-        new RegExp(`Add ${naira(4000).source} more for a reduced delivery fee`)
+        new RegExp(`Add ${naira(4000).source} more for the reduced fee`)
       )
     ).toBeVisible({ timeout: 30000 });
+    // The message must not read as a second delivery-fee line (#976 review: an
+    // earlier wording matched getByText('Delivery Fee') in the REQ-121 spec).
+    await expect(page.getByText('Delivery Fee')).toHaveCount(1);
     await expect(page.getByText(/more for free\s+delivery/)).toHaveCount(0);
     await expect(page.getByText('Free Delivery!')).toHaveCount(0);
     await evidenceShot(page, 'REQ-134', 3, 'reduced-fee-message-below');
@@ -150,10 +153,11 @@ test.describe('[REQ-134] free-delivery message uses the configured threshold', (
     });
     await openDeliveryCheckout(page);
 
-    await expect(page.getByText('Reduced delivery fee applied')).toBeVisible({
+    await expect(page.getByText('Reduced fee applied')).toBeVisible({
       timeout: 30000,
     });
     await expect(page.getByText('Free Delivery!')).toHaveCount(0);
+    await expect(page.getByText('Delivery Fee')).toHaveCount(1);
     await evidenceShot(page, 'REQ-134', 3, 'reduced-fee-applied');
   });
 
@@ -173,7 +177,7 @@ test.describe('[REQ-134] free-delivery message uses the configured threshold', (
       timeout: 30000,
     });
     await expect(page.getByText('Free Delivery!')).toHaveCount(0);
-    await expect(page.getByText('Reduced delivery fee applied')).toHaveCount(0);
-    await expect(page.getByText(/more for (free|a reduced)/)).toHaveCount(0);
+    await expect(page.getByText('Reduced fee applied')).toHaveCount(0);
+    await expect(page.getByText(/more for (free|the reduced)/)).toHaveCount(0);
   });
 });

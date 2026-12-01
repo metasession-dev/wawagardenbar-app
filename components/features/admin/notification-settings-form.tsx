@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '@/lib/zod';
 import { Loader2, Save, Send } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/admin-toast';
 
 import { Button } from '@/components/ui/button';
 import {

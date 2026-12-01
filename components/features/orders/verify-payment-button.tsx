@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { RefreshCw } from 'lucide-react';
 import { verifyPayment } from '@/app/actions/payment/payment-actions';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/lib/admin-toast';
 
 interface VerifyPaymentButtonProps {
   paymentReference: string;
@@ -14,16 +14,18 @@ interface VerifyPaymentButtonProps {
 /**
  * Button to manually verify payment status
  */
-export function VerifyPaymentButton({ paymentReference }: VerifyPaymentButtonProps) {
+export function VerifyPaymentButton({
+  paymentReference,
+}: VerifyPaymentButtonProps) {
   const [isVerifying, setIsVerifying] = useState(false);
   const router = useRouter();
 
   async function handleVerify() {
     setIsVerifying(true);
-    
+
     try {
       const result = await verifyPayment(paymentReference);
-      
+
       if (result.success) {
         toast.success('Payment verified successfully!');
         router.refresh();
@@ -45,7 +47,9 @@ export function VerifyPaymentButton({ paymentReference }: VerifyPaymentButtonPro
       onClick={handleVerify}
       disabled={isVerifying}
     >
-      <RefreshCw className={`mr-2 h-4 w-4 ${isVerifying ? 'animate-spin' : ''}`} />
+      <RefreshCw
+        className={`mr-2 h-4 w-4 ${isVerifying ? 'animate-spin' : ''}`}
+      />
       {isVerifying ? 'Verifying...' : 'Verify Payment'}
     </Button>
   );

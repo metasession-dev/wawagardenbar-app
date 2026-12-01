@@ -27,3 +27,5 @@ I have reviewed the AC-to-SRS-item traces above and confirm:
 **Date:** 2026-12-01
 
 _Approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-01; recorded by the agent from the operator's explicit reply._
+
+_Re-approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-01 after change request 1 (REQ-ORDMGT-021: the table label is never read as a name on the serving header); recorded by the agent from the operator's explicit reply._

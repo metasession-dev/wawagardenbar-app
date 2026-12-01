@@ -27,3 +27,5 @@ I have reviewed the e2e-scope verdict above and confirm it matches the actual sc
 **Date:** 2026-12-01
 
 _Approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-01; recorded by the agent from the operator's explicit reply._
+
+_Re-approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-01 after change request 1 (toast assertions made robust in the REQ-135 and REQ-125 specs; no product change); recorded by the agent from the operator's explicit reply._

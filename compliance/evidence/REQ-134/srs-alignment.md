@@ -28,3 +28,5 @@ I have reviewed the AC-to-SRS-item traces above and confirm:
 **Date:** 2026-11-30
 
 _Approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-11-30; recorded by the agent from the operator's explicit reply._
+
+_Re-approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-01 after change request 1 (REQ-CHECKOUT-021: Free Delivery only when the reduced fee is 0, otherwise Reduced fee applied); recorded by the agent from the operator's explicit reply._

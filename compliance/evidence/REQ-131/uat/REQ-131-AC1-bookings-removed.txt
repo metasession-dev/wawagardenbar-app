@@ -1,0 +1,4 @@
+Bookings page (super-admin) after the deletion was approved.
+Booking numbers the customer had before (from the export): BK-0005, BK-0004, BK-0003, BK-0002, BK-0001
+Still listed: none
+(The list shows other customers, so no screenshot is stored.)

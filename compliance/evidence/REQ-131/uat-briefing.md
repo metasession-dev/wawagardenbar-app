@@ -3,7 +3,7 @@
 **Release:** REQ-131
 **Risk:** HIGH
 **Prepared:** 2026-11-30
-**Build under test:** filled in when UAT starts (git SHA)
+**Build under test:** `1474fb1a7721e22f893ee1a5335ae6195f0fc4d3` (develop after PR #1124)
 
 ## 1. Background
 
@@ -17,7 +17,7 @@ Wawa Garden Bar customers sign in with a PIN sent on WhatsApp, and the bar keeps
 - Settings, Notifications has an "Admin WhatsApp" switch, off by default.
 - The data export now includes bookings, refunds, and messages and tickets matched by the customer's verified phone.
 - Approving a deletion request now removes the customer's messages, tickets, bookings, logs, rewards and points, and anonymises their orders, payments, tabs and refunds.
-- REQ-134: checkout keeps the order type a customer has picked, the cookie banner no longer covers the Pay button on a phone, and the free-delivery message shows the threshold set in Settings (UAT's threshold and fees are 0 until the operator sets them).
+- REQ-134: checkout keeps the order type a customer has picked, the cookie banner no longer covers the Pay button on a phone, and the free-delivery message shows the threshold set in Settings (UAT's delivery fees and threshold are now set: 1,500 base, 500 reduced, 50,000 free-delivery threshold).
 - REQ-135: Express Create Order now creates Pickup orders with the pickup time you enter (before, every Pickup order was refused), and the success and error messages on admin pages such as API Keys, Change Password and location settings now appear on screen (before, ten admin screens showed no message).
 - REQ-136: a signed-in customer can no longer call staff-only public API routes such as settings writes (not visible on screen).
 - REQ-137: the sign-in rate limit counts each real address separately and allows 30 requests a minute (before: 5, and a client could change the header it was counted by).

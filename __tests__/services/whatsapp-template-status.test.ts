@@ -132,6 +132,33 @@ describe('[AC4] WhatsAppService.checkToken', () => {
     expect((await WhatsAppService.checkToken()).isValid).toBeNull();
   });
 
+  // #976 review: Meta answers an expired or revoked token with HTTP 400 and
+  // OAuth error 190, not 401; that must read as invalid so the alert fires.
+  it('reports an invalid token on HTTP 400 with OAuth error 190', async () => {
+    const { WhatsAppService } = await import('@/lib/whatsapp');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: false,
+        status: 400,
+        json: async () => ({
+          error: { code: 190, type: 'OAuthException', message: 'expired' },
+        }),
+      }))
+    );
+    expect((await WhatsAppService.checkToken()).isValid).toBe(false);
+    // Another 400 (a bad field, say) says nothing about the token.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: false,
+        status: 400,
+        json: async () => ({ error: { code: 100 } }),
+      }))
+    );
+    expect((await WhatsAppService.checkToken()).isValid).toBeNull();
+  });
+
   it('never returns the token', async () => {
     vi.stubGlobal(
       'fetch',

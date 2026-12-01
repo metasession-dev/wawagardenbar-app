@@ -88,12 +88,11 @@ async function openSwitches(
 }
 
 async function saved(page: Page) {
+  // The visible toast. The `role=status` node Radix adds for screen readers is
+  // removed after about a second, so waiting on it races (#976 review).
   await expect(
-    page
-      .getByRole('status')
-      .filter({ hasText: 'WhatsApp message settings saved' })
-      .first()
-  ).toBeVisible();
+    page.getByText('WhatsApp message settings saved').first()
+  ).toBeVisible({ timeout: 10000 });
 }
 
 /** Switch everything back on through the UI (no confirmation needed to turn on). */

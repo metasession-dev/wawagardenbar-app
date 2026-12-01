@@ -1,6 +1,6 @@
 # Release Ticket: REQ-137 — Auth rate limit keys on the trusted proxy address, 30 a minute (#1042)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** CHANGES REQUESTED — ITERATION 1
 **Date:** 2026-12-01
 **Requirement ID:** REQ-137
 **Risk Level:** HIGH

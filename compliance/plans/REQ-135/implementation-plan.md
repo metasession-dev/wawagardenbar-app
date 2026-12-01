@@ -95,3 +95,9 @@ Revert the PR. No schema or data change.
 ## 10. Sign-off
 
 Plan authored 2026-12-01. MEDIUM risk: no plan checkpoint; the operator approved the bundle on 2026-11-30.
+
+## Change-request iteration 1 (2026-12-01)
+
+**Trigger:** the full regression run found test fragility around the new toast: `getByText('API key deleted')` matched two elements (the toast and Radix's screen-reader announcement), and `e2e/critical/whatsapp-notification-settings.spec.ts` (REQ-125) waited on the transient `role=status` announcer, which races (red on `develop` CI). The operator approved the fix on 2026-12-01.
+
+**Change (tests only):** `e2e/critical/express-pickup-and-admin-toast.spec.ts` takes the first match and sits under a `[REQ-135]` describe the title checker can read; the REQ-125 `saved()` helper asserts the visible toast text. No product code or AC change.

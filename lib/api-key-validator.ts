@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
-import { sessionOptions, SessionData, getPrimaryRole } from '@/lib/session';
+import {
+  sessionOptions,
+  SessionData,
+  getPrimaryRole,
+  getRoles,
+} from '@/lib/session';
 import { ApiKeyService } from '@/services/api-key-service';
 import { ApiKeyScope } from '@/interfaces/api-key.interface';
-import { API_KEY_ROLE_SCOPES } from '@/constants/api-key-scopes';
+import {
+  API_KEY_ROLE_SCOPES,
+  SESSION_ONLY_ROLE_SCOPES,
+} from '@/constants/api-key-scopes';
 
 export interface AuthResult {
   authenticated: boolean;
@@ -32,13 +40,30 @@ function extractApiKey(request: NextRequest): string | null {
 
 /**
  * REQ-136 (#1022) — the scopes a signed-in session holds, from its role.
- * Fails closed: an unknown or missing role holds none.
+ * Fails closed: an unknown or missing role holds none. A manager holds the
+ * session-only manager scopes (#976 review).
  */
 export function scopesForSessionRole(role: string | undefined): ApiKeyScope[] {
-  if (role && Object.prototype.hasOwnProperty.call(API_KEY_ROLE_SCOPES, role)) {
+  if (!role) return [];
+  if (Object.prototype.hasOwnProperty.call(API_KEY_ROLE_SCOPES, role)) {
     return API_KEY_ROLE_SCOPES[role as keyof typeof API_KEY_ROLE_SCOPES];
   }
+  if (Object.prototype.hasOwnProperty.call(SESSION_ONLY_ROLE_SCOPES, role)) {
+    return SESSION_ONLY_ROLE_SCOPES[role];
+  }
   return [];
+}
+
+/**
+ * #976 review — a session with several roles (csr and manager, say) holds
+ * the union of its roles' scopes, not only those of its highest role.
+ */
+export function scopesForSessionRoles(roles: readonly string[]): ApiKeyScope[] {
+  const all = new Set<ApiKeyScope>();
+  for (const role of roles) {
+    for (const scope of scopesForSessionRole(role)) all.add(scope);
+  }
+  return [...all];
 }
 
 /**
@@ -90,10 +115,11 @@ export async function authenticateRequest(
 
     if (session.isLoggedIn && session.userId) {
       const role = getPrimaryRole(session);
-      const scopes = scopesForSessionRole(role);
-      // REQ-136 (#1022): a session holds the scopes of its role, the same
-      // table API keys of that role use. A role with no entry (for example
-      // kitchen) holds none, so it is refused on any scoped route.
+      const scopes = scopesForSessionRoles(getRoles(session));
+      // REQ-136 (#1022): a session holds the scopes of its roles, the same
+      // table API keys of those roles use (plus the session-only manager
+      // entry), as a union across all of its roles. A role with no entry
+      // (for example kitchen) holds none.
       if (
         requiredScopes?.length &&
         !requiredScopes.every((s) => scopes.includes(s))

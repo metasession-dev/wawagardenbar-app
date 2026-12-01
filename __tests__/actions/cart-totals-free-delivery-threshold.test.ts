@@ -25,10 +25,15 @@ describe('[REQ-134][AC3] calculateCartTotals returns the configured threshold', 
   });
 
   it('includes the threshold stored in settings, not a fixed number', async () => {
-    getSettings.mockResolvedValue({ freeDeliveryThreshold: 5000 });
+    getSettings.mockResolvedValue({
+      freeDeliveryThreshold: 5000,
+      deliveryFeeReduced: 500,
+    });
     const result = await calculateCartTotals(1300, 'delivery');
     expect(result.success).toBe(true);
     expect(result.data?.freeDeliveryThreshold).toBe(5000);
+    // #976 review: the reduced fee is returned so the message can match it.
+    expect(result.data?.deliveryFeeReduced).toBe(500);
     expect(result.data?.deliveryFee).toBe(500);
   });
 

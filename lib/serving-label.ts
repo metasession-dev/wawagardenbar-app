@@ -49,12 +49,19 @@ export function servingLabel(input: ServingLabelInput): string {
  * The name to show, in order: the serialized serving name (account name for
  * customer orders, tab customer or order name for staff orders), then the
  * serialized customer name.
+ *
+ * #976 review (REQ-138): a serving name that is present but null means the
+ * serializer looked and the order has no name. It is final: `customer.name`
+ * then holds the table label (or "Guest") for the order page, which must not
+ * be read as the person's name ("Table 5 · 5"). Only an order serialized with
+ * no `servingName` field at all falls back to `customer.name`.
  */
 export function servingNameOf(order: {
   servingName?: string | null;
   customer?: { name?: string | null } | null;
 }): string | null {
-  return order.servingName ?? order.customer?.name ?? null;
+  if (order.servingName !== undefined) return order.servingName;
+  return order.customer?.name ?? null;
 }
 
 export interface DeliveryAddressLike {
@@ -91,7 +98,11 @@ export function formatDeliveryAddress(
 export function toKitchenOrder<
   T extends {
     servingName?: string | null;
-    customer?: { name?: string | null; email?: string | null; phone?: string | null } | null;
+    customer?: {
+      name?: string | null;
+      email?: string | null;
+      phone?: string | null;
+    } | null;
   },
 >(order: T): T {
   const first = firstNameOf(servingNameOf(order));

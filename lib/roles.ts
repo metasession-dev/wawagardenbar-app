@@ -113,3 +113,23 @@ export function hasPermission(
 ): boolean {
   return hasAnyRole(session, allowedRoles);
 }
+
+/**
+ * #976 review — a Mongo filter for users who hold any of `roles`, read the way
+ * `getRoles` reads a user: the `roles` array when it is set, otherwise the
+ * legacy single `role` (accounts saved before REQ-119's migration ran).
+ */
+export function holdsAnyRoleFilter(
+  roles: readonly UserRole[]
+): Record<string, unknown> {
+  const list = [...roles];
+  return {
+    $or: [
+      { roles: { $in: list } },
+      {
+        role: { $in: list },
+        $or: [{ roles: { $exists: false } }, { roles: { $size: 0 } }],
+      },
+    ],
+  };
+}

@@ -9,6 +9,7 @@
  * Money and customer flows must never fail because an alert failed: `raise`
  * and the escalation run swallow and log their own errors.
  */
+import { holdsAnyRoleFilter } from '@/lib/roles';
 import { Types } from 'mongoose';
 import { connectDB } from '@/lib/mongodb';
 import StaffNotificationModel, {
@@ -419,7 +420,7 @@ export class StaffNotificationService {
       if (setting?.value?.adminWhatsapp !== true) return 0;
 
       const admins = await UserModel.find({
-        roles: { $in: ['admin', 'super-admin'] },
+        ...holdsAnyRoleFilter(['admin', 'super-admin']),
         alertPhoneVerified: true,
         alertPhone: { $exists: true, $ne: '' },
         alertsEnabled: { $ne: false },

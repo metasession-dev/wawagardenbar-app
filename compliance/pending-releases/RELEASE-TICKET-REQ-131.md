@@ -1,6 +1,6 @@
 # Release Ticket: REQ-131 — WhatsApp compliance, retention and messaging health (WA-14)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** CHANGES REQUESTED — ITERATION 1
 **Date:** 2026-11-30
 **Requirement ID:** REQ-131
 **Risk Level:** HIGH

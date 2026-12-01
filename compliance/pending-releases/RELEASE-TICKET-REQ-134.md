@@ -1,6 +1,6 @@
 # Release Ticket: REQ-134 — Checkout keeps the customer's order type, the cookie banner never hides Pay, the free-delivery message uses settings (#1076, #1044, #1052)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** CHANGES REQUESTED — ITERATION 1
 **Date:** 2026-11-30
 **Requirement ID:** REQ-134
 **Risk Level:** MEDIUM

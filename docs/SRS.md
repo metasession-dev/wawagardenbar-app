@@ -252,7 +252,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-API-005      | Rate limit returns 429 + Retry-After                                                                                                               | Should   | regression | `lib/rate-limiter.ts:82`                                                                                                                                 |
 | REQ-API-006      | Per-group contracts (menu/orders/inventory/…)                                                                                                      | Should   | regression | `app/api/public/**`                                                                                                                                      |
 | REQ-API-007      | Customer-scoped keys bound to a user; server totals on order create                                                                                | Must     | regression | `app/api/public/orders/route.ts`, `models/api-key-model.ts`                                                                                              |
-| REQ-API-008      | Public API: a signed-in session holds only the scopes of its role                                                                                  | Must     | regression | `lib/api-key-validator.ts`, `lib/api-response.ts`; #1022                                                                                                 |
+| REQ-API-008      | Public API: a signed-in session holds only the scopes of its roles                                                                                 | Must     | regression | `lib/api-key-validator.ts`, `lib/api-response.ts`; #1022                                                                                                 |
 | REQ-RT-001       | Order status broadcast to subscribers                                                                                                              | Could    | extended   | `lib/socket-server.ts:108`, `hooks/use-order-socket.ts`                                                                                                  |
 | REQ-RT-002       | New order broadcast to kitchen room                                                                                                                | Could    | extended   | `lib/socket-server.ts:134`                                                                                                                               |
 | REQ-RT-003       | Order-updated payload carries top-level status; terminal orders removed from store                                                                 | Must     | regression | `lib/socket-emit-helper.ts`, `kitchen-order-grid.tsx`, `order-queue.tsx`; REQ-083                                                                        |
@@ -552,10 +552,12 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 #### REQ-CHECKOUT-021 — Free-delivery message uses the configured threshold · **Should** · regression
 
 **Source:** `components/features/checkout/order-summary.tsx`, `app/actions/cart/cart-actions.ts`, `services/settings-service.ts`; cross-ref #1052.
-**Behaviour:** The checkout summary shows "Free Delivery!" at or above the free-delivery threshold from settings, and below it "Add ₦N more for free delivery" where N is the threshold less the subtotal. The delivery fee rule is unchanged.
+**Behaviour:** At or above the free-delivery threshold from settings the reduced delivery fee is charged. The checkout summary shows "Free Delivery!" there only when the reduced fee is 0, and "Reduced fee applied" when it is above 0. Below the threshold it shows "Add ₦N more for free delivery" (or "for the reduced fee" when the reduced fee is above 0), where N is the threshold less the subtotal. A threshold of 0 shows no such message. The delivery fee rule is unchanged.
 
 - **Given** a delivery order below the configured threshold, **Then** the message states the amount needed to reach that threshold.
-- **Given** a delivery order at or above the threshold, **Then** the summary shows "Free Delivery!".
+- **Given** a delivery order at or above the threshold and a reduced fee of 0, **Then** the summary shows "Free Delivery!".
+- **Given** a reduced fee of ₦400 and an order at or above the threshold, **Then** the summary shows "Reduced fee applied" and not "Free Delivery!".
+- **Given** a threshold of 0, **Then** no free or reduced delivery message is shown.
 
 ## Feature Area 4 — Order Tracking & Customer Tabs (ORDER)
 
@@ -1038,6 +1040,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 - **Given** an order rung up by staff with no guest name, **When** an admin opens its detail, **Then** Customer Information shows the table label (or Guest) and no staff name, email or phone.
 - **Given** an order placed by a customer account, **Then** the customer's own details are shown.
+- **Given** a staff-rung dine-in order with no name at table 5, **Then** the order page shows the table label as the customer, **and** the kitchen and dashboard serving header still reads "Table 5 · No name" (the table label is never read as the person's name; REQ-KITCHEN-010).
 
 ---
 
@@ -1746,11 +1749,13 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 #### REQ-SETTINGS-008 — WhatsApp as an admin notification channel · **Should** · regression
 
 **Source:** `components/features/admin/notification-settings-form.tsx`, `services/system-settings-service.ts`, `lib/scheduled-jobs.ts`; cross-ref REQ-SETTINGS-007, REQ-WA-022, REQ-131.
-**Behaviour:** Notification settings has an "Admin WhatsApp" switch (off by default). When on, the daily incident summary and incident alerts are also sent to each admin's verified alert number through the existing `staff_alert` template. Super-admin only, like the rest of Notification settings; changes to this switch are audit-logged.
+**Behaviour:** Notification settings has an "Admin WhatsApp" switch (off by default). When on, the daily incident summary and incident alerts are also sent to each admin's verified alert number through the existing `staff_alert` template. Admins are users whose roles include admin or super-admin, or, for an account with no roles list, whose legacy role is one of them. The WhatsApp copy of the summary is sent at most once in 20 hours, even when the server restarts. Super-admin only, like the rest of Notification settings; changes to this switch are audit-logged.
 
 - **Given** the switch is on, **When** the daily incident summary or an incident alert is sent, **Then** an admin with a verified alert number also receives it on WhatsApp.
 - **Given** the switch is off, **Then** no admin WhatsApp message is sent for those events.
 - **Given** an admin with no verified alert number, **Then** they are skipped and the other channels are unaffected.
+- **Given** the summary was sent on WhatsApp 1 hour ago, **When** the server restarts and the summary job runs, **Then** no second WhatsApp summary is sent.
+- **Given** an admin account with only the legacy `role: admin`, **Then** it receives the summary like an account with `roles: [admin]`.
 - **Given** a csr or customer session, **When** they call the settings action, **Then** it is rejected.
 
 ---
@@ -1819,10 +1824,11 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 #### REQ-API-008 — Public API: a signed-in session holds the scopes of its role · **Must** · regression
 
 **Source:** `lib/api-key-validator.ts`, `lib/api-response.ts`, `constants/api-key-scopes.ts`; cross-ref REQ-120, #1022.
-**Behaviour:** When a public API call carries no API key, the signed-in session is checked against the route's required scopes using the scopes of the session's role (the same table API keys of that role use). A session whose role lacks a required scope gets 403; a role with no scope table holds none. A route that requires no scopes accepts any signed-in session.
+**Behaviour:** When a public API call carries no API key, the signed-in session is checked against the route's required scopes using the scopes of the session's roles (the same table API keys of those roles use, plus a session-only manager entry: the csr scopes and `inventory:read` and `analytics:read`). A session with several roles holds the union of their scopes. A session whose roles lack a required scope gets 403; a role with no scope table (kitchen) holds none. A route that requires no scopes accepts any signed-in session.
 
 - **Given** a signed-in customer, **When** they call a route needing `settings:write`, `menu:write`, `inventory:write`, `customers:write` or `tabs:write`, **Then** the answer is 403 and nothing changes.
 - **Given** a super-admin session, **When** it calls `PATCH /api/public/settings`, **Then** it is allowed; **Given** an admin or csr session, **Then** it is refused.
+- **Given** a manager session, **When** it calls a route needing `inventory:read` or `tabs:write`, **Then** it is allowed; **When** it needs `menu:write` or `settings:write`, **Then** it gets 403.
 - **Given** a customer, **When** they read the menu or their orders, **Then** the call works.
 
 ---
@@ -2033,10 +2039,11 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 #### REQ-PRIVACY-004 — Data export covers the WhatsApp programme's data · **Must** · critical
 
 **Source:** `app/api/user/export/route.ts`, `lib/customer-data-scope.ts`; cross-ref REQ-065, REQ-131.
-**Behaviour:** The signed-in customer's export includes their bookings and refunds as well as the existing collections, and includes inbound messages and support tickets matched by the customer's verified phone as well as by user id. Matching uses only the signed-in user's own id and verified phone.
+**Behaviour:** The signed-in customer's export includes their bookings and refunds as well as the existing collections, and includes inbound messages and support tickets matched by the customer's verified phone as well as by user id. The phone is matched in every stored form of the same number (`+234…` on the account, `234…` as Meta stores a sender, `0…` as staff type it). Matching uses only the signed-in user's own id and verified phone.
 
 - **Given** a customer with messages, a ticket, a booking, a refund and notification logs, **When** they export their data, **Then** every one of them appears in the file.
 - **Given** an inbound message sent from the customer's verified phone before they had an account link, **When** they export, **Then** it appears.
+- **Given** a message stored with the sender `2348011111111` and an account phone `+2348011111111`, **When** the customer exports, **Then** the message appears.
 - **Given** another customer's records, **When** the first customer exports, **Then** none of them appear.
 - **Given** no session, **Then** the export is refused (401).
 
@@ -2045,9 +2052,11 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 #### REQ-PRIVACY-005 — Deletion removes or anonymises customer data · **Must** · critical
 
 **Source:** `services/data-deletion-service.ts`, `app/dashboard/settings/data-requests/actions.ts`; cross-ref REQ-PRIVACY-002, REQ-131.
-**Behaviour:** When a super-admin approves a deletion request, the customer's messages, notification logs, support tickets, bookings, rewards, points and any verified alert number are deleted. Orders, payments, tabs and refunds are kept for accounting with the user reference and the guest name, phone and email cleared. The user record is deleted last. The action is audit-logged with counts per collection and no personal data.
+**Behaviour:** When a super-admin approves a deletion request, the customer's messages, notification logs, support tickets, bookings, rewards, points and any verified alert number are deleted. Orders, payments, tabs and refunds are kept for accounting with the person removed: the user reference, the guest name, phone and email, the order and item notes, the review, the delivery street and instructions, the table label, the bank account name and number on payments and the refund reason. Rows matched by phone are matched in every stored form of the number (REQ-PRIVACY-004). Refunds are unlinked from the customer's tickets before the tickets are deleted, so a retry after a partial failure still finds them. A customer with a verified phone is sent a confirmation on WhatsApp (the `support_reply` template) before the account is erased; a customer with an email also gets the email. The user record is deleted last. The action is audit-logged with counts per collection and no personal data.
 
 - **Given** an approved deletion for a customer with messages, tickets, bookings and an order, **Then** the messages, tickets and bookings are gone and the order remains with no user reference and no guest contact details.
+- **Given** an approved deletion, **Then** kept orders, payments and refunds hold no notes, review, table label, bank account name or number, or refund reason.
+- **Given** a customer with a verified phone, **When** the deletion is approved, **Then** a WhatsApp confirmation is sent to that phone before the account is erased; **Given** an unverified phone, **Then** none is sent.
 - **Given** a deletion, **Then** another customer's records are untouched.
 - **Given** the action is run twice, **Then** the second run changes nothing and reports success.
 - **Given** a non-super-admin, **When** they call the action, **Then** it is rejected.
@@ -2275,6 +2284,7 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 - **Given** a signed `message_template_status_update` with status REJECTED, **Then** one Incident and one admin alert are created, and a repeat of the same event creates no second one.
 - **Given** 3 failed of 20 sends in the last hour, **Then** an alert is raised; **Given** 1 failed of 5, **Then** none is raised.
 - **Given** the token expires in 6 days, **Then** an alert is raised.
+- **Given** Meta answers the token check with OAuth error 190 (an expired or revoked token, HTTP 400), **Then** the token reads invalid and an alert is raised.
 - **Given** an unsigned template-status request, **Then** it is rejected and nothing is raised.
 
 ---

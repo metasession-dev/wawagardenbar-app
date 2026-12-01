@@ -16,6 +16,7 @@ vi.mock('@/services/api-key-service', () => ({
 import {
   authenticateRequest,
   scopesForSessionRole,
+  scopesForSessionRoles,
 } from '@/lib/api-key-validator';
 
 const req = { headers: new Headers() } as unknown as NextRequest;
@@ -78,5 +79,53 @@ describe('[REQ-136][AC2] staff sessions hold their role scopes', () => {
     expect((await authenticateRequest(req)).authenticated).toBe(true);
     expect(scopesForSessionRole('kitchen')).toEqual([]);
     expect(scopesForSessionRole(undefined)).toEqual([]);
+  });
+});
+
+describe('[REQ-136][AC2] manager sessions and multi-role sessions (#976 review)', () => {
+  it('a manager reads inventory and analytics and writes tabs, but cannot write menu or settings', async () => {
+    as('manager');
+    for (const scope of [
+      'inventory:read',
+      'analytics:read',
+      'tabs:write',
+    ] as const) {
+      expect((await authenticateRequest(req, [scope])).authenticated).toBe(
+        true
+      );
+    }
+    for (const scope of [
+      'menu:write',
+      'settings:write',
+      'inventory:write',
+    ] as const) {
+      expect((await authenticateRequest(req, [scope])).authenticated).toBe(
+        false
+      );
+    }
+  });
+
+  it('a session with several roles holds the union of their scopes', async () => {
+    session.current = {
+      isLoggedIn: true,
+      userId: 'u1',
+      role: 'manager',
+      roles: ['csr', 'manager'],
+    };
+    expect(
+      (await authenticateRequest(req, ['customers:write'])).authenticated
+    ).toBe(true);
+    expect(scopesForSessionRoles(['kitchen', 'csr'])).toEqual(
+      scopesForSessionRole('csr')
+    );
+    // The union holds every scope of each role, without duplicates.
+    const union = scopesForSessionRoles(['customer', 'manager']);
+    expect(new Set(union).size).toBe(union.length);
+    for (const s of [
+      ...scopesForSessionRole('customer'),
+      ...scopesForSessionRole('manager'),
+    ]) {
+      expect(union).toContain(s);
+    }
   });
 });

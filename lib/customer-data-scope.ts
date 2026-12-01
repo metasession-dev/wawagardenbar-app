@@ -8,13 +8,22 @@
  * Matching uses only the id of the user concerned and that user's own verified
  * phone, for the rows that can exist before an account link (an inbound
  * message or a ticket from a customer who had not signed up yet). Pure: no I/O.
+ *
+ * The phone is matched in every stored form of the same number (#976 review):
+ * Meta stores a sender as `234…`, staff type `0803…`, accounts hold `+234…`.
  */
+import { phoneLookupVariants } from '@/lib/auth-utils';
 
 /** The user the request is about. Nothing else is ever used to select rows. */
 export interface CustomerIdentity {
   userId: string;
   /** The user's own phone, only when it is verified; otherwise null. */
   verifiedPhone: string | null;
+  /**
+   * Every stored form of the verified phone (`+234…`, `234…`, `0…`); empty
+   * when there is no verified phone. Rows are matched against all of them.
+   */
+  phoneVariants: string[];
 }
 
 export type CustomerDataCollection =
@@ -60,9 +69,11 @@ export function customerIdentity(user: {
 }): CustomerIdentity {
   const verified = Boolean(user.phoneVerified || user.whatsappVerifiedAt);
   const phone = typeof user.phone === 'string' ? user.phone.trim() : '';
+  const verifiedPhone = verified && phone ? phone : null;
   return {
     userId: String(user._id),
-    verifiedPhone: verified && phone ? phone : null,
+    verifiedPhone,
+    phoneVariants: verifiedPhone ? phoneLookupVariants(verifiedPhone) : [],
   };
 }
 
@@ -73,8 +84,8 @@ function userOrPhone(
   phoneField: string | null
 ): Record<string, unknown> {
   const byUser = { [userField]: id.userId };
-  if (!phoneField || !id.verifiedPhone) return byUser;
-  return { $or: [byUser, { [phoneField]: id.verifiedPhone }] };
+  if (!phoneField || id.phoneVariants.length === 0) return byUser;
+  return { $or: [byUser, { [phoneField]: { $in: id.phoneVariants } }] };
 }
 
 /**
@@ -95,9 +106,12 @@ export function customerFilters(
     pointsTransactions: { userId: oid },
     instagramPostCredits: { userId: oid },
     // A guest order placed from the customer's verified phone is theirs too.
-    orders: id.verifiedPhone
-      ? { $or: [{ userId: oid }, { guestPhone: id.verifiedPhone }] }
-      : { userId: oid },
+    orders:
+      id.phoneVariants.length > 0
+        ? {
+            $or: [{ userId: oid }, { guestPhone: { $in: id.phoneVariants } }],
+          }
+        : { userId: oid },
     payments: { userId: oid },
     tabs: { userId: oid },
     // Refunds hold no customer reference of their own: they belong to the

@@ -99,3 +99,11 @@ Revert the PR. No schema or data change.
 ## 10. Sign-off
 
 Plan authored 2026-12-01 and approved by the operator the same day.
+
+## Change-request iteration 2 (2026-12-01)
+
+**Trigger:** the full regression run found that the table-label fallback of `resolveOrderCustomer` reached the serving header: an order with no name read "Table 5 · 5" instead of "Table 5 · No name" on the kitchen and dashboard cards (REQ-124 AC4 spec red on `develop` CI). The operator approved the fix on 2026-12-01.
+
+**Change:** `lib/serving-label.ts` `servingNameOf` treats a serving name that is present but null as final, so `customer.name` (now the table label or "Guest") is never read as a person's name. Orders serialised with no `servingName` field still fall back to `customer.name`.
+
+**AC:** unchanged (AC1 and AC2 hold; the new rule keeps REQ-KITCHEN-010 intact). **Tests:** `__tests__/lib/serving-label.test.ts` (null serving name is final); the existing `e2e/critical/kitchen-serving-check.spec.ts` [REQ-124][AC4] covers it end to end and fails without the fix.

@@ -531,9 +531,15 @@ export class WhatsAppService {
         }
       );
       if (res.ok) return { isValid: true, expiresAtEpochSec: null };
-      // 401 (and Meta's OAuth error 190) mean the token itself is bad; any
-      // other answer says nothing about the token.
+      // 401, or Meta's OAuth error 190 (an expired or revoked token, usually
+      // answered with HTTP 400), mean the token itself is bad; any other
+      // answer says nothing about the token.
       if (res.status === 401)
+        return { isValid: false, expiresAtEpochSec: null };
+      const body = (await res.json().catch(() => null)) as {
+        error?: { code?: number };
+      } | null;
+      if (body?.error?.code === 190)
         return { isValid: false, expiresAtEpochSec: null };
       return { isValid: null, expiresAtEpochSec: null };
     } catch {

@@ -99,3 +99,9 @@ Revert the PR. No schema or data change.
 ## 10. Sign-off
 
 Plan authored 2026-12-01 and approved by the operator the same day.
+
+## Change-request iteration 1 (2026-12-01)
+
+**Trigger:** the operator's review found that `TRUSTED_PROXY_HOPS` was documented only in the plan. The operator approved the fix on 2026-12-01.
+
+**Change:** documentation only: `.env.example` and `docs/operations/environment-variables-fixed.md` describe `TRUSTED_PROXY_HOPS` (default 1, raise it when another proxy appends to `x-forwarded-for`, check after deploy). No code or AC change.

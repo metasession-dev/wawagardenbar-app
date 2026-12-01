@@ -87,14 +87,23 @@ describe('[AC1] export covers the WhatsApp programme data', () => {
   it('matches messages, tickets and bookings by the verified phone as well as the id', async () => {
     const { GET } = await import('@/app/api/user/export/route');
     await GET();
+    // #976 review: the phone is matched in every stored form (+234…, Meta's
+    // 234…, staff's 0…), not only as typed on the account.
+    const anyForm = {
+      $in: expect.arrayContaining([
+        '+2348011112222',
+        '2348011112222',
+        '08011112222',
+      ]),
+    };
     expect(filters.Message).toEqual({
-      $or: [{ userId: 'user-1' }, { from: '+2348011112222' }],
+      $or: [{ userId: 'user-1' }, { from: anyForm }],
     });
     expect(filters.Ticket).toEqual({
-      $or: [{ userId: 'user-1' }, { customerPhone: '+2348011112222' }],
+      $or: [{ userId: 'user-1' }, { customerPhone: anyForm }],
     });
     expect(filters.Booking).toEqual({
-      $or: [{ userId: 'user-1' }, { phone: '+2348011112222' }],
+      $or: [{ userId: 'user-1' }, { phone: anyForm }],
     });
   });
 

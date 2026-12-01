@@ -20,6 +20,7 @@
  * Today: Railway runs one replica. If we scale to N>1, a future REQ should
  * add leader election (per-instance lock in Mongo, or a dedicated cron service).
  */
+import { holdsAnyRoleFilter } from '@/lib/roles';
 import { RewardsService } from '@/services/rewards-service';
 import { InstagramService } from '@/services/instagram-service';
 import InventoryService from '@/services/inventory-service';
@@ -42,6 +43,8 @@ import {
   isRetentionPurgeEnabled,
 } from '@/services/messaging-retention-service';
 import { MessagingHealthService } from '@/services/messaging-health-service';
+import MessagingHealthStateModel from '@/models/messaging-health-state-model';
+import { connectDB } from '@/lib/mongodb';
 
 /**
  * REQ-066 — Hours a paid order may sit outside completed/cancelled before
@@ -164,15 +167,17 @@ export async function runInventoryReconciliationJob(): Promise<void> {
  * sending the same summary twice is harmless (it's a digest, not a mutation).
  * Errors are logged, never thrown: a scheduled tick must not crash the server.
  */
-export async function runDailyIncidentSummaryJob(): Promise<void> {
+export async function runDailyIncidentSummaryJob(
+  now: Date = new Date()
+): Promise<void> {
   try {
     const summary = await IncidentEventService.getUnresolvedSummary(24);
     if (summary.total === 0) {
       return;
     }
-    const adminUsers = await UserModel.find({
-      role: { $in: ['admin', 'super-admin'] },
-    })
+    const adminUsers = await UserModel.find(
+      holdsAnyRoleFilter(['admin', 'super-admin'])
+    )
       .select('_id email phone preferences.communicationPreferences')
       .lean<
         Array<{
@@ -218,16 +223,55 @@ export async function runDailyIncidentSummaryJob(): Promise<void> {
     }
     // REQ-131 (REQ-SETTINGS-008) — also to admins' verified WhatsApp alert
     // numbers when the "Admin WhatsApp" setting is on (it sends nothing when off).
-    await StaffNotificationService.sendAdminWhatsApp({
-      label: 'Incident summary',
-      reference: `${summary.total} incident(s)`,
-      path: 'incidents',
-    });
+    // The job also runs a minute after every restart, so the WhatsApp copy is
+    // sent at most once in ADMIN_SUMMARY_MIN_GAP_HOURS (#976 review).
+    if (await claimAdminSummarySlot(now)) {
+      await StaffNotificationService.sendAdminWhatsApp({
+        label: 'Incident summary',
+        reference: `${summary.total} incident(s)`,
+        path: 'incidents',
+      });
+    }
     console.warn(
       `[scheduled-jobs] incident-summary: sent to ${adminUsers.length} admin(s), total=${summary.total}`
     );
   } catch (error) {
     console.error('[scheduled-jobs] incident-summary job failed:', error);
+  }
+}
+
+/** #976 review — minimum hours between two admin WhatsApp incident summaries. */
+export const ADMIN_SUMMARY_MIN_GAP_HOURS = 20;
+const ADMIN_SUMMARY_STATE_KEY = 'admin-whatsapp-summary';
+
+/**
+ * Claim today's admin WhatsApp summary. Atomic: only one caller (one process,
+ * one restart) gets `true` until ADMIN_SUMMARY_MIN_GAP_HOURS have passed since
+ * the last send. A database error answers `false` (no message rather than a
+ * duplicate).
+ */
+export async function claimAdminSummarySlot(now: Date): Promise<boolean> {
+  const since = new Date(now.getTime() - ADMIN_SUMMARY_MIN_GAP_HOURS * HOUR_MS);
+  try {
+    await connectDB();
+    const claimed = await MessagingHealthStateModel.findOneAndUpdate(
+      {
+        key: ADMIN_SUMMARY_STATE_KEY,
+        $or: [
+          { 'value.sentAt': { $exists: false } },
+          { 'value.sentAt': { $lt: since } },
+        ],
+      },
+      { $set: { value: { sentAt: now } } },
+      { upsert: true, new: true }
+    );
+    return Boolean(claimed);
+  } catch (error) {
+    // A duplicate key here means the slot exists and is still fresh.
+    if ((error as { code?: number })?.code !== 11000) {
+      console.error('[scheduled-jobs] admin summary slot check failed:', error);
+    }
+    return false;
   }
 }
 

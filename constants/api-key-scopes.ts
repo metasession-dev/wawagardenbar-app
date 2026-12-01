@@ -92,3 +92,13 @@ export const API_KEY_ROLE_DESCRIPTIONS: Record<ApiKeyRole, string> = {
     'CSR scopes plus menu writes, inventory reads, analytics, and audit logs',
   'super-admin': 'Full access to all API scopes',
 };
+
+/**
+ * #976 review (REQ-136) — scopes a signed-in staff SESSION holds for roles
+ * that API keys do not have. A manager ranks between csr and admin: the csr
+ * scopes plus the read-only inventory and analytics scopes, no writes beyond
+ * the csr's. Kitchen holds none (no public-API use).
+ */
+export const SESSION_ONLY_ROLE_SCOPES: Record<string, ApiKeyScope[]> = {
+  manager: [...API_KEY_ROLE_SCOPES.csr, 'inventory:read', 'analytics:read'],
+};

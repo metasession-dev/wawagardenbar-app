@@ -1,6 +1,6 @@
 # Release Ticket: REQ-136 — Public API checks the signed-in session's role scopes (#1022)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** CHANGES REQUESTED — ITERATION 1
 **Date:** 2026-12-01
 **Requirement ID:** REQ-136
 **Risk Level:** HIGH

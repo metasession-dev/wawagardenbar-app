@@ -6,12 +6,12 @@
     "version": "REQ-131"
   },
   "generator": {
-    "generatedAt": "2026-11-30T21:34:28Z",
+    "generatedAt": "2026-12-01T00:51:37Z",
     "name": "devaudit-installer",
     "repository": "metasession-dev/wawagardenbar-app",
     "version": "0.0.0"
   },
-  "manifestHash": "sha256:fe47b5edd1d3055e3d767fabf0db822175de8bbddc6f3ec17fa94ced886088f1",
+  "manifestHash": "sha256:f5b090d2bc17a0bfe409a185d7ebc4969beaab9cc0b4f74b438ca202783354db",
   "members": [
     {
       "commitFrom": "2f59ce2",
@@ -50,8 +50,8 @@
       "version": "REQ-133"
     },
     {
-      "commitFrom": null,
-      "commitTo": null,
+      "commitFrom": "ce10a5b",
+      "commitTo": "4b677c7",
       "evidenceInheritancePolicy": {
         "includeCycles": false,
         "mode": "none",
@@ -66,6 +66,24 @@
       "role": "co_tracked",
       "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-134/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-134/`; the UAT pack for the whole bundle is on REQ-131.",
       "version": "REQ-134"
+    },
+    {
+      "commitFrom": null,
+      "commitTo": null,
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Express Pickup orders save the pickup time; admin toasts are shown (#1072, #1043)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-135/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-135/`; the UAT pack for the whole bundle is on REQ-131.",
+      "version": "REQ-135"
     }
   ],
   "nonReleaseWorkItems": [],

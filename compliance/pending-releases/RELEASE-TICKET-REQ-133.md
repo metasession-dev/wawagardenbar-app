@@ -23,7 +23,7 @@ To be completed at Stage 3.
 - **Core tracked release:** `REQ-131`
 - **Bundle manifest:** `BUNDLED-CHANGES-REQ-131.json`
 - **Absorbed predecessor releases:** None
-- **Co-tracked bundle members:** REQ-132, REQ-133, REQ-134
+- **Co-tracked bundle members:** REQ-132, REQ-133, REQ-134, REQ-135
 - **Absorbed non-release work:** housekeeping commits since `origin/main`
 - **Why bundled here:** the operator asked on 2026-11-30 that this fix ship in the REQ-131 release; REQ-131 had not been submitted for UAT review.
 - **Evidence impact:** each REQ keeps its own evidence directory; the UAT pack is on REQ-131.

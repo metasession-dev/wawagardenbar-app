@@ -142,6 +142,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-DASH-005     | Needs-attention panel on the dashboard overview and the orders landing page                                                                        | Should   | regression | `app/dashboard/page.tsx`, `app/dashboard/orders/page.tsx`; REQ-122                                                                                       |
 | REQ-DASH-006     | On-shift toggle in the top bar                                                                                                                     | Should   | regression | `app/dashboard/layout.tsx`; REQ-122                                                                                                                      |
 | REQ-DASH-007     | Dashboard menu shows a Support link to the roles that can open the Support queue                                                                   | Should   | critical   | `components/features/admin/dashboard-nav.tsx`, `app/dashboard/support/layout.tsx`; REQ-130                                                               |
+| REQ-DASH-008     | Admin success and error messages are shown as visible toasts                                                                                       | Should   | regression | `lib/admin-toast.ts`, `components/shared/providers.tsx`; #1043                                                                                           |
 | REQ-ORDMGT-001   | Order queue with filters + real-time                                                                                                               | Must     | smoke      | `app/dashboard/orders/page.tsx`, `order-management-actions.ts:42`                                                                                        |
 | REQ-ORDMGT-002   | Order detail: timeline, payment, actions                                                                                                           | Should   | regression | `app/dashboard/orders/[orderId]/page.tsx`                                                                                                                |
 | REQ-ORDMGT-003   | Edit order items (unpaid only)                                                                                                                     | Should   | regression | `app/actions/admin/order-edit-actions.ts:33`                                                                                                             |
@@ -856,6 +857,13 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 - **Given** a kitchen-only member, **When** they open the dashboard, **Then** the menu does not show Support, and `/dashboard/support` is refused.
 - **Given** the user is on `/dashboard/support` or a ticket page, **Then** the Support item is highlighted.
 
+#### REQ-DASH-008 — Admin success and error messages are shown · **Should** · regression
+
+**Source:** `lib/admin-toast.ts`, `components/shared/providers.tsx`; cross-ref REQ-122, #1043.
+**Behaviour:** Admin and order components report success, failure and warnings through `lib/admin-toast.ts`, which uses the `use-toast` system the app mounts. A message raised by an admin action is visible on screen.
+
+- **Given** an admin changes their password, revokes an API key or saves notification settings, **When** the action finishes, **Then** a toast with the success or error message is visible.
+
 ---
 
 ## Feature Area 10 — Order Management (ORDMGT)
@@ -928,6 +936,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 - **Given** a staff member opens the express create order form, **When** they select "Pickup", **Then** a pickup time field appears and is required before submission.
 - **Given** a staff member opens the express create order form, **When** they select "Delivery", **Then** delivery address fields and customer info fields appear and are required.
 - **Given** a delivery express order, **When** the order is submitted, **Then** `calculateOrderTotals` receives `orderType: 'delivery'` and delivery fees are applied.
+- **Given** a staff member chooses Pickup, enters a pickup time, name and phone and presses Create Order, **Then** the order is created and stores that time as `pickupDetails.preferredPickupTime`; an unparseable time is rejected and nothing is saved (#1072).
 
 #### REQ-ORDMGT-010 — Admin Order Management section · **Should** · smoke
 

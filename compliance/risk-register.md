@@ -2157,3 +2157,71 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-133 implementation plan](plans/REQ-133/implementation-plan.md); REQ-MENUMGT-012.
 
 ---
+
+### R-94 — A signed-in customer session reaches public API routes that need staff scopes (REQ-136)
+
+**Status:** OPEN
+**Opened:** 2026-12-01 (REQ-136, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-01
+
+**The risk:** `authenticateRequest` accepted any signed-in session on any scope, so a customer could call routes such as `PATCH /api/public/settings`.
+
+**Mitigations planned in REQ-136:**
+
+1. A session holds only the scopes of its role (same table as API keys); unknown roles hold none (AC1, AC2).
+2. Customer sessions keep their own scopes (AC3).
+3. Unit tests for each write scope and an e2e that a customer gets 403.
+
+**Residual likelihood × impact:** low × high (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.15, A.8.3; SOC 2 CC6.1, CC6.3.
+
+**Cross-links:** [REQ-136 implementation plan](plans/REQ-136/implementation-plan.md); REQ-API-008.
+
+---
+
+### R-95 — The sign-in rate limit can be dodged by a client-set header, or locks out shared addresses (REQ-137)
+
+**Status:** OPEN
+**Opened:** 2026-12-01 (REQ-137, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-01
+
+**The risk:** The limiter keyed on `x-real-ip` or the first `x-forwarded-for` entry, both set by the client, at 5 a minute per address.
+
+**Mitigations planned in REQ-137:**
+
+1. Key on the last `x-forwarded-for` entry the proxy appends; ignore `x-real-ip` (AC1).
+2. Allow 30 a minute per address (AC2); per-phone PIN limits are unchanged.
+3. Operator sets `TRUSTED_PROXY_HOPS` if more than one proxy appends.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.5, A.8.20; SOC 2 CC6.1, CC6.6.
+
+**Cross-links:** [REQ-137 implementation plan](plans/REQ-137/implementation-plan.md); REQ-SEC-004.
+
+---
+
+### R-96 — Staff personal data shown as a customer's on the order detail (REQ-138)
+
+**Status:** OPEN
+**Opened:** 2026-12-01 (REQ-138, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-01
+
+**The risk:** Order detail read the customer from the linked user, which for staff-rung orders is the staff member's account, showing their name, email and phone.
+
+**Mitigations planned in REQ-138:**
+
+1. One helper decides who the customer is and ignores staff accounts (AC1, AC2).
+2. Table label or Guest is shown when no customer is known.
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** GDPR Art. 5(1)(c), Art. 25; ISO 27001 A.5.34; SOC 2 P4.1.
+
+**Cross-links:** [REQ-138 implementation plan](plans/REQ-138/implementation-plan.md); REQ-ORDMGT-021.
+
+---

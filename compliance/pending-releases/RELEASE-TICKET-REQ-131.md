@@ -25,7 +25,7 @@ To be completed at Stage 3.
 - **Core tracked release:** `REQ-131`
 - **Bundle manifest:** `BUNDLED-CHANGES-REQ-131.json`
 - **Absorbed predecessor releases:** None
-- **Co-tracked bundle members:** REQ-132, REQ-133, REQ-134, REQ-135
+- **Co-tracked bundle members:** REQ-132, REQ-133, REQ-134, REQ-135, REQ-136, REQ-137, REQ-138
 - **Absorbed non-release work:** None
 - **Why bundled here:** REQ-132 (#1118) was found in the REQ-131 UAT and the operator asked on 2026-11-30 that it ship in this release; REQ-131 had not been submitted for UAT review.
 - **Evidence impact:** each REQ keeps its own evidence directory; the UAT pack is on REQ-131.

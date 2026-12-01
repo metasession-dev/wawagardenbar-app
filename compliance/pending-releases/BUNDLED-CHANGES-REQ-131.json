@@ -6,12 +6,12 @@
     "version": "REQ-131"
   },
   "generator": {
-    "generatedAt": "2026-12-01T00:51:37Z",
+    "generatedAt": "2026-12-01T07:28:54Z",
     "name": "devaudit-installer",
     "repository": "metasession-dev/wawagardenbar-app",
     "version": "0.0.0"
   },
-  "manifestHash": "sha256:f5b090d2bc17a0bfe409a185d7ebc4969beaab9cc0b4f74b438ca202783354db",
+  "manifestHash": "sha256:654617b7a1b88c07091da06b01171c6484d641ab2c7b8e4a538993b5ab23317a",
   "members": [
     {
       "commitFrom": "2f59ce2",
@@ -68,8 +68,8 @@
       "version": "REQ-134"
     },
     {
-      "commitFrom": null,
-      "commitTo": null,
+      "commitFrom": "b2c5658",
+      "commitTo": "47b0dfd",
       "evidenceInheritancePolicy": {
         "includeCycles": false,
         "mode": "none",
@@ -84,6 +84,60 @@
       "role": "co_tracked",
       "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-135/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-135/`; the UAT pack for the whole bundle is on REQ-131.",
       "version": "REQ-135"
+    },
+    {
+      "commitFrom": "f98d646",
+      "commitTo": "f98d646",
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Public API checks the signed-in session's role scopes (#1022)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-136/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-136/`; the UAT pack for the whole bundle is on REQ-131.",
+      "version": "REQ-136"
+    },
+    {
+      "commitFrom": "f98d646",
+      "commitTo": "f98d646",
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Auth rate limit keys on the trusted proxy address, 30 a minute (#1042)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-137/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-137/`; the UAT pack for the whole bundle is on REQ-131.",
+      "version": "REQ-137"
+    },
+    {
+      "commitFrom": "f98d646",
+      "commitTo": "f98d646",
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Order detail shows the customer, never the staff member (#677)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Details, acceptance criteria and risks: `compliance/plans/REQ-138/implementation-plan.md`.\n\nStage 3 evidence is in `compliance/evidence/REQ-138/`; the UAT pack for the whole bundle is on REQ-131.",
+      "version": "REQ-138"
     }
   ],
   "nonReleaseWorkItems": [],

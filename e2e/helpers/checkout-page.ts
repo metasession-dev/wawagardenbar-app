@@ -12,10 +12,11 @@ export async function injectCart(
   page: Page,
   itemId: string,
   price = 5000,
-  name = 'E2E Order Item'
+  name = 'E2E Order Item',
+  acceptCookies = true
 ): Promise<void> {
   await page.addInitScript(
-    ({ id, unit, label }) => {
+    ({ id, unit, label, accept }) => {
       window.localStorage.setItem(
         'wawa-cart-storage',
         JSON.stringify({
@@ -42,13 +43,18 @@ export async function injectCart(
           version: 0,
         })
       );
-      // No cookie banner over the Pay button.
-      window.localStorage.setItem(
-        'cookieConsent',
-        JSON.stringify({ acceptedAt: new Date().toISOString(), version: 'v1' })
-      );
+      // No cookie banner over the Pay button (unless a spec tests the banner).
+      if (accept) {
+        window.localStorage.setItem(
+          'cookieConsent',
+          JSON.stringify({
+            acceptedAt: new Date().toISOString(),
+            version: 'v1',
+          })
+        );
+      }
     },
-    { id: itemId, unit: price, label: name }
+    { id: itemId, unit: price, label: name, accept: acceptCookies }
   );
 }
 
@@ -100,13 +106,13 @@ export function naira(amount: number): RegExp {
  * `lib/rate-limiter.ts`), and every page load calls `/api/auth/session` and
  * `/api/auth/user`. A spec run from one machine shares one IP, so after a few
  * page loads the client gets 429 and the header shows "Sign In" for a signed-in
- * customer. The proxy reads the client IP from `x-real-ip`, so each context
+ * customer. The proxy reads the client IP from the last `x-forwarded-for` entry, so each context
  * sends its own, which gives it its own bucket. Test-only; no app code changes.
  */
 export async function giveOwnClientIp(context: BrowserContext): Promise<void> {
   const octet = () => 1 + Math.floor(Math.random() * 253);
   await context.setExtraHTTPHeaders({
-    'x-real-ip': `10.${octet()}.${octet()}.${octet()}`,
+    'x-forwarded-for': `10.${octet()}.${octet()}.${octet()}`,
   });
 }
 

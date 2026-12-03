@@ -23,28 +23,58 @@ describe('firstNameOf', () => {
 
 describe('servingLabel', () => {
   it('[US-B1.5] dine-in at table 7 for "Ada Obi" reads "Table 7 · Ada"', () => {
-    expect(servingLabel({ orderType: 'dine-in', tableNumber: '7', name: 'Ada Obi' })).toBe('Table 7 · Ada');
+    expect(
+      servingLabel({ orderType: 'dine-in', tableNumber: '7', name: 'Ada Obi' })
+    ).toBe('Table 7 · Ada');
   });
   it('[US-B1.6] a tab customer reads "Table 3 · Tunde" and no name reads "No name"', () => {
-    expect(servingLabel({ orderType: 'dine-in', tableNumber: 3, name: 'Tunde' })).toBe('Table 3 · Tunde');
-    expect(servingLabel({ orderType: 'dine-in', tableNumber: '3', name: null })).toBe('Table 3 · No name');
+    expect(
+      servingLabel({ orderType: 'dine-in', tableNumber: 3, name: 'Tunde' })
+    ).toBe('Table 3 · Tunde');
+    expect(
+      servingLabel({ orderType: 'dine-in', tableNumber: '3', name: null })
+    ).toBe('Table 3 · No name');
   });
   it('omits the table for pickup and delivery', () => {
-    expect(servingLabel({ orderType: 'pickup', tableNumber: '9', name: 'Ada Obi' })).toBe('Pickup · Ada');
-    expect(servingLabel({ orderType: 'delivery', name: 'Ada' })).toBe('Delivery · Ada');
+    expect(
+      servingLabel({ orderType: 'pickup', tableNumber: '9', name: 'Ada Obi' })
+    ).toBe('Pickup · Ada');
+    expect(servingLabel({ orderType: 'delivery', name: 'Ada' })).toBe(
+      'Delivery · Ada'
+    );
     expect(servingLabel({ orderType: 'delivery' })).toBe('Delivery · No name');
   });
   it('handles dine-in with no table and pay-now', () => {
-    expect(servingLabel({ orderType: 'dine-in', name: 'Ada' })).toBe('Dine-in · Ada');
-    expect(servingLabel({ orderType: 'pay-now', name: 'Ada' })).toBe('Counter · Ada');
+    expect(servingLabel({ orderType: 'dine-in', name: 'Ada' })).toBe(
+      'Dine-in · Ada'
+    );
+    expect(servingLabel({ orderType: 'pay-now', name: 'Ada' })).toBe(
+      'Counter · Ada'
+    );
   });
 });
 
 describe('servingNameOf / toKitchenOrder', () => {
   it('prefers servingName over customer.name', () => {
-    expect(servingNameOf({ servingName: 'Ada Obi', customer: { name: 'Guest' } })).toBe('Ada Obi');
+    expect(
+      servingNameOf({ servingName: 'Ada Obi', customer: { name: 'Guest' } })
+    ).toBe('Ada Obi');
     expect(servingNameOf({ customer: { name: 'Tunde B' } })).toBe('Tunde B');
     expect(servingNameOf({})).toBeNull();
+  });
+  // #976 review (REQ-138): the order list sets servingName to null when an
+  // order has no name, and customer.name then holds the table label.
+  it('a null servingName is final: the table label in customer.name is not a name', () => {
+    expect(
+      servingNameOf({ servingName: null, customer: { name: '5' } })
+    ).toBeNull();
+    expect(
+      servingLabel({
+        orderType: 'dine-in',
+        tableNumber: '5',
+        name: servingNameOf({ servingName: null, customer: { name: '5' } }),
+      })
+    ).toBe('Table 5 · No name');
   });
   it('[US-B1.5] strips phone, email and the full name for the kitchen', () => {
     const k = toKitchenOrder({
@@ -61,7 +91,13 @@ describe('servingNameOf / toKitchenOrder', () => {
 describe('formatDeliveryAddress', () => {
   it('joins the parts of an address object and passes strings through', () => {
     expect(
-      formatDeliveryAddress({ street: '12 Bode St', street2: 'Flat 2', city: 'Ikeja', state: 'Lagos', country: 'NG' })
+      formatDeliveryAddress({
+        street: '12 Bode St',
+        street2: 'Flat 2',
+        city: 'Ikeja',
+        state: 'Lagos',
+        country: 'NG',
+      })
     ).toBe('12 Bode St, Flat 2, Ikeja, Lagos');
     expect(formatDeliveryAddress(' 5 Road ')).toBe('5 Road');
     expect(formatDeliveryAddress(null)).toBe('');

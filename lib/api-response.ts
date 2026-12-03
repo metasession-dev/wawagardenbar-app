@@ -100,10 +100,12 @@ export async function withApiAuth(
 ): Promise<NextResponse> {
   const auth = await authenticateRequest(request, requiredScopes);
   if (!auth.authenticated) {
-    const missingScope = auth.source === 'api-key';
+    // A key or session that was recognised but lacks the scope is 403;
+    // no credential at all is 401.
+    const missingScope = auth.source === 'api-key' || auth.source === 'session';
     return apiError(
       missingScope
-        ? 'Forbidden — insufficient API key scope'
+        ? 'Forbidden — insufficient scope for this action'
         : 'Unauthorized — provide a valid API key',
       missingScope ? 403 : 401
     );

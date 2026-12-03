@@ -30,17 +30,31 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { revokeApiKeyAction, deleteApiKeyAction } from '@/app/actions/admin/api-key-actions';
-import { API_KEY_SCOPE_LABELS, API_KEY_ROLE_LABELS } from '@/constants/api-key-scopes';
-import { IApiKeyPublic, ApiKeyScope, ApiKeyRole } from '@/interfaces/api-key.interface';
-import { toast } from 'sonner';
+import {
+  revokeApiKeyAction,
+  deleteApiKeyAction,
+} from '@/app/actions/admin/api-key-actions';
+import {
+  API_KEY_SCOPE_LABELS,
+  API_KEY_ROLE_LABELS,
+} from '@/constants/api-key-scopes';
+import {
+  IApiKeyPublic,
+  ApiKeyScope,
+  ApiKeyRole,
+} from '@/interfaces/api-key.interface';
+import { toast } from '@/lib/admin-toast';
 
 interface ApiKeysTableProps {
   keys: IApiKeyPublic[];
   onRefresh: () => void;
 }
 
-type ConfirmAction = { type: 'revoke' | 'delete'; keyId: string; name: string } | null;
+type ConfirmAction = {
+  type: 'revoke' | 'delete';
+  keyId: string;
+  name: string;
+} | null;
 
 export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
@@ -80,7 +94,11 @@ export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
   function getStatusBadge(key: IApiKeyPublic): JSX.Element {
     if (!key.isActive) return <Badge variant="secondary">Revoked</Badge>;
     if (isExpired(key)) return <Badge variant="destructive">Expired</Badge>;
-    return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Active</Badge>;
+    return (
+      <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
+        Active
+      </Badge>
+    );
   }
 
   if (keys.length === 0) {
@@ -112,10 +130,15 @@ export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
           </TableHeader>
           <TableBody>
             {keys.map((key) => (
-              <TableRow key={key._id} className={!key.isActive ? 'opacity-50' : undefined}>
+              <TableRow
+                key={key._id}
+                className={!key.isActive ? 'opacity-50' : undefined}
+              >
                 <TableCell className="font-medium">{key.name}</TableCell>
                 <TableCell>
-                  <code className="rounded bg-muted px-1 py-0.5 text-xs">{key.keyPrefix}…</code>
+                  <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                    {key.keyPrefix}…
+                  </code>
                 </TableCell>
                 <TableCell>
                   {key.role ? (
@@ -123,7 +146,9 @@ export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
                       {API_KEY_ROLE_LABELS[key.role as ApiKeyRole]}
                     </Badge>
                   ) : (
-                    <span className="text-xs text-muted-foreground">Custom</span>
+                    <span className="text-xs text-muted-foreground">
+                      Custom
+                    </span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -161,7 +186,11 @@ export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
                           <DropdownMenuItem
                             className="text-amber-600"
                             onClick={() =>
-                              setConfirmAction({ type: 'revoke', keyId: key._id, name: key.name })
+                              setConfirmAction({
+                                type: 'revoke',
+                                keyId: key._id,
+                                name: key.name,
+                              })
                             }
                           >
                             <ShieldOff className="mr-2 h-4 w-4" />
@@ -173,7 +202,11 @@ export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
                       <DropdownMenuItem
                         className="text-destructive"
                         onClick={() =>
-                          setConfirmAction({ type: 'delete', keyId: key._id, name: key.name })
+                          setConfirmAction({
+                            type: 'delete',
+                            keyId: key._id,
+                            name: key.name,
+                          })
                         }
                       >
                         <Trash2 className="mr-2 h-4 w-4" />
@@ -190,12 +223,16 @@ export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
 
       <AlertDialog
         open={confirmAction !== null}
-        onOpenChange={(v) => { if (!v) setConfirmAction(null); }}
+        onOpenChange={(v) => {
+          if (!v) setConfirmAction(null);
+        }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirmAction?.type === 'revoke' ? 'Revoke API Key' : 'Delete API Key'}
+              {confirmAction?.type === 'revoke'
+                ? 'Revoke API Key'
+                : 'Delete API Key'}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmAction?.type === 'revoke'
@@ -206,19 +243,24 @@ export function ApiKeysTable({ keys, onRefresh }: ApiKeysTableProps) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className={confirmAction?.type === 'delete' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : 'bg-amber-600 hover:bg-amber-700'}
+              className={
+                confirmAction?.type === 'delete'
+                  ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                  : 'bg-amber-600 hover:bg-amber-700'
+              }
               disabled={isPending}
               onClick={() => {
                 if (!confirmAction) return;
-                if (confirmAction.type === 'revoke') handleRevoke(confirmAction.keyId);
+                if (confirmAction.type === 'revoke')
+                  handleRevoke(confirmAction.keyId);
                 else handleDelete(confirmAction.keyId);
               }}
             >
               {isPending
                 ? 'Processing...'
                 : confirmAction?.type === 'revoke'
-                ? 'Revoke Key'
-                : 'Delete Key'}
+                  ? 'Revoke Key'
+                  : 'Delete Key'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

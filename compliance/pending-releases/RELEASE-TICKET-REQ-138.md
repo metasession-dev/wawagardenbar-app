@@ -1,0 +1,32 @@
+# Release Ticket: REQ-138 — Order detail shows the customer, never the staff member (#677)
+
+**Status:** CHANGES REQUESTED — ITERATION 1
+**Date:** 2026-12-01
+**Requirement ID:** REQ-138
+**Risk Level:** HIGH
+**Issue:** [#677](https://github.com/metasession-dev/wawagardenbar-app/issues/677)
+**Implementation branch:** `fix/1072-express-pickup-time-and-admin-toasts` (one PR with REQ-135, REQ-136, REQ-137 and REQ-138; declared bundle with REQ-131` (declared bundle with REQ-131, whose release ticket is the core of the bundle)
+**Absorbed predecessor releases:** None
+
+## Summary
+
+Details, acceptance criteria and risks: `compliance/plans/REQ-138/implementation-plan.md`.
+
+Stage 3 evidence is in `compliance/evidence/REQ-138/`; the UAT pack for the whole bundle is on REQ-131.
+
+## Sign-off (dual-actor)
+
+To be completed at Stage 3.
+
+## Bundled Changes
+
+- **Core tracked release:** `REQ-131`
+- **Bundle manifest:** `BUNDLED-CHANGES-REQ-131.json`
+- **Absorbed predecessor releases:** None
+- **Co-tracked bundle members:** REQ-132, REQ-133, REQ-134, REQ-135, REQ-136, REQ-137, REQ-138
+- **Absorbed non-release work:** housekeeping commits since `origin/main`
+- **Why bundled here:** the operator asked on 2026-12-01 that these fixes ship in the REQ-131 release; REQ-131 had not been submitted for UAT review.
+- **Evidence impact:** each REQ keeps its own evidence directory; the UAT pack is on REQ-131.
+- **Reviewer impact:** approval covers the core and all of its co-tracked members.
+- **Security / risk impact:** see `compliance/evidence/REQ-138/security-summary.md` and the plan (R-96 in `compliance/risk-register.md`).
+- **Reference:** commit range `origin/main..HEAD`

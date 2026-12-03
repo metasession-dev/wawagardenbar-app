@@ -15,6 +15,10 @@ const mockGetUnresolvedSummary = vi.fn();
 const mockNotificationSend = vi.fn();
 const mockUserFind = vi.fn();
 
+// #976 review: the admin WhatsApp copy claims a once-a-day slot.
+vi.mock('@/models/messaging-health-state-model', () => ({
+  default: { findOneAndUpdate: vi.fn(async () => ({ key: 'x' })) },
+}));
 vi.mock('@/services/incident-event-service', () => ({
   IncidentEventService: {
     getUnresolvedSummary: (...a: unknown[]) => mockGetUnresolvedSummary(...a),
@@ -30,6 +34,14 @@ vi.mock('@/services/notification-service', () => ({
 vi.mock('@/models/user-model', () => ({
   default: {
     find: (...a: unknown[]) => mockUserFind(...a),
+  },
+}));
+
+// REQ-131 — the Admin WhatsApp send is its own unit under test elsewhere.
+vi.mock('@/services/staff-notification-service', () => ({
+  StaffNotificationService: {
+    sendAdminWhatsApp: vi.fn(async () => 0),
+    runEscalation: vi.fn(),
   },
 }));
 

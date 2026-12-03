@@ -267,7 +267,7 @@ export class OrderService {
     }
 
     const order = await Order.findById(orderId)
-      .populate('userId', 'name email phone')
+      .populate('userId', 'name email phone role roles')
       .lean();
     return order;
   }

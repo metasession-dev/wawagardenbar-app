@@ -5,6 +5,7 @@ import { useCartStore } from '@/stores/cart-store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { freeDeliveryMessage } from '@/lib/free-delivery-message';
 import { Badge } from '@/components/ui/badge';
 import { RewardsSection } from './rewards-section';
 import { calculateCartTotals } from '@/app/actions/cart/cart-actions';
@@ -43,6 +44,14 @@ export function OrderSummary({
     tax: 0,
   });
   const [serviceFeePercentage, setServiceFeePercentage] = useState(0);
+  // #1052: the free-delivery threshold comes from settings, not a fixed number.
+  const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState<
+    number | null
+  >(null);
+  // #976 review: the fee charged above the threshold, which may not be 0.
+  const [deliveryFeeReduced, setDeliveryFeeReduced] = useState<number | null>(
+    null
+  );
 
   const subtotal = getTotalPrice();
   const totalItems = getTotalItems();
@@ -60,6 +69,8 @@ export function OrderSummary({
           deliveryFee: result.data.deliveryFee,
           tax: result.data.tax,
         });
+        setFreeDeliveryThreshold(result.data.freeDeliveryThreshold);
+        setDeliveryFeeReduced(result.data.deliveryFeeReduced);
         // Calculate percentage for display
         if (subtotal > 0 && result.data.serviceFee > 0) {
           setServiceFeePercentage((result.data.serviceFee / subtotal) * 100);
@@ -72,6 +83,12 @@ export function OrderSummary({
   }, [subtotal, orderType]);
 
   const { serviceFee, deliveryFee, tax } = fees;
+  const deliveryMessage = freeDeliveryMessage({
+    orderType,
+    subtotal,
+    threshold: freeDeliveryThreshold,
+    reducedFee: deliveryFeeReduced,
+  });
 
   // Apply discounts
   const rewardDiscount = appliedReward?.discount || 0;
@@ -260,18 +277,25 @@ export function OrderSummary({
           <span>{formatPrice(total)}</span>
         </div>
 
-        {/* Free Delivery Badge */}
-        {orderType === 'delivery' && subtotal >= 2000 && (
+        {/* Free-delivery message (#1052): it matches the fee actually charged */}
+        {deliveryMessage?.kind === 'free' && (
           <Badge variant="secondary" className="w-full justify-center">
             🎉 Free Delivery!
           </Badge>
         )}
-
-        {/* Minimum Order Warning */}
-        {orderType === 'delivery' && subtotal < 2000 && (
+        {deliveryMessage?.kind === 'reduced' && (
+          <Badge variant="secondary" className="w-full justify-center">
+            Reduced fee applied
+          </Badge>
+        )}
+        {(deliveryMessage?.kind === 'add-for-free' ||
+          deliveryMessage?.kind === 'add-for-reduced') && (
           <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm dark:border-yellow-900 dark:bg-yellow-950">
             <p className="font-medium text-yellow-900 dark:text-yellow-100">
-              Add {formatPrice(2000 - subtotal)} more for free delivery
+              Add {formatPrice(deliveryMessage.amount)} more for{' '}
+              {deliveryMessage.kind === 'add-for-free'
+                ? 'free delivery'
+                : 'the reduced fee'}
             </p>
           </div>
         )}

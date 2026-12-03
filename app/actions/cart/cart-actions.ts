@@ -15,6 +15,10 @@ export interface CartTotalsResult {
     deliveryFee: number;
     tax: number;
     total: number;
+    /** The configured free-delivery threshold (#1052). */
+    freeDeliveryThreshold: number;
+    /** The fee charged at or above the threshold (#976 review). */
+    deliveryFeeReduced: number;
   };
 }
 
@@ -29,11 +33,15 @@ export async function validateCartItem(
   try {
     const { InventoryService } = await import('@/services');
     const { connectDB } = await import('@/lib/mongodb');
-    
+
     await connectDB();
-    
+
     // Use InventoryService.checkAvailability with portion size support
-    const availability = await InventoryService.checkAvailability(itemId, quantity, portionSize);
+    const availability = await InventoryService.checkAvailability(
+      itemId,
+      quantity,
+      portionSize
+    );
 
     if (!availability.available) {
       return {
@@ -58,7 +66,9 @@ export async function validateCartItem(
 /**
  * Validate entire cart before checkout
  */
-export async function validateCart(items: Array<{ id: string; quantity: number }>): Promise<CartActionResult> {
+export async function validateCart(
+  items: Array<{ id: string; quantity: number }>
+): Promise<CartActionResult> {
   try {
     const validationResults = await Promise.all(
       items.map(async (item) => {
@@ -103,13 +113,21 @@ export async function calculateCartTotals(
 ): Promise<CartTotalsResult> {
   try {
     const { SettingsService } = await import('@/services');
-    
+
     // Calculate all fees using SettingsService
-    const totals = await SettingsService.calculateOrderTotals(subtotal, orderType);
+    const totals = await SettingsService.calculateOrderTotals(
+      subtotal,
+      orderType
+    );
+    const settings = await SettingsService.getSettings();
 
     return {
       success: true,
-      data: totals,
+      data: {
+        ...totals,
+        freeDeliveryThreshold: settings.freeDeliveryThreshold,
+        deliveryFeeReduced: settings.deliveryFeeReduced,
+      },
     };
   } catch (error) {
     console.error('Error calculating cart totals:', error);

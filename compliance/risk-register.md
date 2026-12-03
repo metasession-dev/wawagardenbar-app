@@ -2015,3 +2015,213 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-129 implementation plan](plans/REQ-129/implementation-plan.md); REQ-BOOK-002, REQ-BOOK-003, REQ-WA-020.
 
 ---
+
+### R-88 — Deletion or export is incomplete or over-broad (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** Approved deletion leaves a customer's personal data behind (messages, tickets, bookings, guest contact details on orders), or removes accounting records that must be kept, or, because rows are also matched by verified phone, touches another customer's data. The export has the mirror-image fault: it omits data or includes someone else's.
+
+**Mitigations planned in REQ-131:**
+
+1. One shared definition of a customer's data (`lib/customer-data-scope.ts`) used by both export and deletion, so they cannot drift (AC1, ADR-016).
+2. Matching uses only the verified phone and id of the user concerned; cross-user negative tests for export and deletion (AC1).
+3. Financial records are anonymised, not deleted; the user record is deleted last; the action is idempotent and audit-logged with counts, no personal data (AC1).
+4. Deletion stays a per-request super-admin action (existing).
+
+**Residual likelihood × impact:** low × high (draft; operator signs off)
+
+**Framework cross-references:** GDPR Art. 5(1)(e), 15, 17, 32; ISO 27001 A.5.34, A.8.10; SOC 2 C1.2, P4.3.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); ADR-016; REQ-PRIVACY-004, REQ-PRIVACY-005.
+
+---
+
+### R-89 — The retention job purges the wrong rows, or silently stops running (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** The 12-month purge clears content it should keep, or never runs so message content is kept past the stated period. A purge cannot be undone.
+
+**Mitigations planned in REQ-131:**
+
+1. Content only is cleared; rows, statuses, template keys and timestamps stay (AC2, ADR-016).
+2. Idempotent, batched, selected on the indexed date field; boundary tests at 11 and 13 months (AC2).
+3. Off by default behind `ENABLE_RETENTION_PURGE` until the operator turns it on after UAT (AC2).
+4. The run logs counts, and the messaging-health page shows the last run (AC3).
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** GDPR Art. 5(1)(e), 25; ISO 27001 A.8.10, A.8.13; SOC 2 C1.2.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); ADR-016; REQ-PRIVACY-006.
+
+---
+
+### R-90 — A failing token or rejected template goes unnoticed, or alerts are ignored as noise (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** An expired token, a rising failure rate or a rejected or paused template stops customer messages and nobody learns of it until customers complain. The opposite fault, a stream of duplicate or false alerts, trains staff to ignore them.
+
+**Mitigations planned in REQ-131:**
+
+1. Token expiry (7 days) and validity, failure rate (over 10% with at least 10 sends in an hour) and template-status events each raise one Incident and one admin alert per breach (AC4).
+2. Alerts de-duplicated per condition; the check never blocks the webhook or scheduler (AC4).
+3. The health page shows the same conditions and Meta status on demand (AC3); the runbook says what to do for each (AC6).
+4. The token expiry check needs `WHATSAPP_APP_ID`; without it the page says expiry is unknown (D5, operator action).
+
+**Residual likelihood × impact:** medium × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.30, A.8.16; SOC 2 A1.2, CC7.2.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); REQ-WA-021, REQ-WA-022.
+
+---
+
+### R-91 — The health page or alerts expose message content or secrets (REQ-131)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-131, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** The messaging-health page, an alert or a log line shows a customer's message text, a phone number beyond what staff need, or the Meta access token or app secret.
+
+**Mitigations planned in REQ-131:**
+
+1. The page and alerts show counts and template names only, never bodies or parameters (AC3, AC4).
+2. The token and app secret are read from the environment and never logged or returned; the page shows only "valid", "expires in N days" or "unknown" (AC3).
+3. The page and its actions are admin and super-admin only, with negative tests for other roles (AC3).
+4. The template-status webhook keeps the existing HMAC signature check (AC4).
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.15, A.8.12, A.8.24; SOC 2 CC6.1, C1.1; GDPR Art. 32.
+
+**Cross-links:** [REQ-131 implementation plan](plans/REQ-131/implementation-plan.md); REQ-WA-021, REQ-WA-022.
+
+---
+
+### R-92 — A routine action rewrites the payment record of a refunded order (REQ-132)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-132, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** "Complete Order" marked any order that was not `paid` as a new cash payment, including partially refunded ones. It overwrote the payment status, method, Paystack reference, paid time and business date, so the order and the refund ledger disagreed and the sale was re-booked on the completion day. Orders already completed after a refund in production carry this damage.
+
+**Mitigations planned in REQ-132:**
+
+1. The cash mark applies only to `pending` and `failed` orders; every refunded, written-off, mismatched, cancelled or paid order keeps its payment fields (AC1 to AC4, unit and e2e tests for each status).
+2. A read-only script lists orders that read `paid` with a cash reference although the refund ledger shows a processed refund, so existing damage can be found (AC5).
+3. Repair of existing rows is an operator action guided by the script's ledger totals (D3).
+
+**Residual likelihood × impact:** low × high (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25, A.5.37; SOC 2 CC8.1, PI1.2 (processing integrity); GDPR Art. 5(1)(d).
+
+**Cross-links:** [REQ-132 implementation plan](plans/REQ-132/implementation-plan.md); REQ-ORDMGT-017, ADR-015, R-81 to R-83 (REQ-128 refund risks).
+
+---
+
+### R-93 — Older menu items missing show and happy hour prices break saves and switches (REQ-133)
+
+**Status:** OPEN
+**Opened:** 2026-11-30 (REQ-133, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2026-12-30
+
+**The risk:** Menu items created before `showPrice` and `happyHourPrice` existed have neither stored. Any save that validates the whole item fails, so an admin could not mark items unavailable (Fearless, Chi Orange and Canned Maltina on production) and customers kept seeing items that were out of stock.
+
+**Mitigations planned in REQ-133:**
+
+1. The availability switch changes only `isAvailable` (AC1).
+2. The item edit form stores the two prices, defaulted to the item's price, and never overwrites a stored one (AC2, AC3).
+3. A backfill script, dry run by default and operator-run, repairs existing items (AC4).
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC8.1, PI1.2.
+
+**Cross-links:** [REQ-133 implementation plan](plans/REQ-133/implementation-plan.md); REQ-MENUMGT-012.
+
+---
+
+### R-94 — A signed-in customer session reaches public API routes that need staff scopes (REQ-136)
+
+**Status:** OPEN
+**Opened:** 2026-12-01 (REQ-136, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-01
+
+**The risk:** `authenticateRequest` accepted any signed-in session on any scope, so a customer could call routes such as `PATCH /api/public/settings`.
+
+**Mitigations planned in REQ-136:**
+
+1. A session holds only the scopes of its role (same table as API keys); unknown roles hold none (AC1, AC2).
+2. Customer sessions keep their own scopes (AC3).
+3. Unit tests for each write scope and an e2e that a customer gets 403.
+
+**Residual likelihood × impact:** low × high (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.15, A.8.3; SOC 2 CC6.1, CC6.3.
+
+**Cross-links:** [REQ-136 implementation plan](plans/REQ-136/implementation-plan.md); REQ-API-008.
+
+---
+
+### R-95 — The sign-in rate limit can be dodged by a client-set header, or locks out shared addresses (REQ-137)
+
+**Status:** OPEN
+**Opened:** 2026-12-01 (REQ-137, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-01
+
+**The risk:** The limiter keyed on `x-real-ip` or the first `x-forwarded-for` entry, both set by the client, at 5 a minute per address.
+
+**Mitigations planned in REQ-137:**
+
+1. Key on the last `x-forwarded-for` entry the proxy appends; ignore `x-real-ip` (AC1).
+2. Allow 30 a minute per address (AC2); per-phone PIN limits are unchanged.
+3. Operator sets `TRUSTED_PROXY_HOPS` if more than one proxy appends.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.5, A.8.20; SOC 2 CC6.1, CC6.6.
+
+**Cross-links:** [REQ-137 implementation plan](plans/REQ-137/implementation-plan.md); REQ-SEC-004.
+
+---
+
+### R-96 — Staff personal data shown as a customer's on the order detail (REQ-138)
+
+**Status:** OPEN
+**Opened:** 2026-12-01 (REQ-138, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-01
+
+**The risk:** Order detail read the customer from the linked user, which for staff-rung orders is the staff member's account, showing their name, email and phone.
+
+**Mitigations planned in REQ-138:**
+
+1. One helper decides who the customer is and ignores staff accounts (AC1, AC2).
+2. Table label or Guest is shown when no customer is known.
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** GDPR Art. 5(1)(c), Art. 25; ISO 27001 A.5.34; SOC 2 P4.1.
+
+**Cross-links:** [REQ-138 implementation plan](plans/REQ-138/implementation-plan.md); REQ-ORDMGT-021.
+
+---

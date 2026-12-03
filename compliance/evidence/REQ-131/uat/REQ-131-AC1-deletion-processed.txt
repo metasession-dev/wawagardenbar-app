@@ -1,0 +1,5 @@
+Settings, Data Management (super-admin): the deletion request submitted by the UAT customer.
+Approved with Delete Data, then Delete Account.
+Row status after reload: Processed (the customer account no longer exists).
+The row shows the customer identifier, so it is not stored here.
+Re-run on the build with the change-request fixes (2026-12-01).

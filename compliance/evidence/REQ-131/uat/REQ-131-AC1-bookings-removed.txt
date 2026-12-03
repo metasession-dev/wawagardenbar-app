@@ -1,0 +1,5 @@
+Bookings page (super-admin) after the deletion was approved.
+Booking numbers the customer had before (from the export): BK-0006
+Still listed: none
+(The list shows other customers, so no screenshot is stored.)
+Re-run on the build with the change-request fixes (2026-12-01).

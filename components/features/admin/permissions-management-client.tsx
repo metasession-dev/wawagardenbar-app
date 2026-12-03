@@ -17,7 +17,7 @@ import { MainCategoryReportAccessEditor } from './main-category-report-access-ed
 import { updateAdminPermissionsAction } from '@/app/actions/admin/admin-management-actions';
 import { IAdminPermissions, DEFAULT_ADMIN_PERMISSIONS } from '@/interfaces';
 import { Loader2, Save, RotateCcw, AlertCircle } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/admin-toast';
 
 interface Admin {
   id: string;

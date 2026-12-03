@@ -18,6 +18,7 @@ import { AuditLogService } from '@/services/audit-log-service';
 import { SystemSettingsService } from '@/services/system-settings-service';
 import { SettingsService } from '@/services/settings-service';
 import { PriceHistoryService } from '@/services/price-history-service';
+import { priceDefaults } from '@/lib/menu-price-defaults';
 import { Types } from 'mongoose';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
@@ -536,6 +537,17 @@ export async function updateMenuItemAction(
       }
     }
 
+    // REQ-133 (#1119) — an older item may have no stored show or happy hour
+    // price, which fails validation; store the item's own price for any that
+    // is missing (a stored price is never replaced).
+    const priceFill = priceDefaults(menuItem);
+    if (priceFill.showPrice !== undefined) {
+      menuItem.showPrice = priceFill.showPrice;
+    }
+    if (priceFill.happyHourPrice !== undefined) {
+      menuItem.happyHourPrice = priceFill.happyHourPrice;
+    }
+
     await menuItem.save();
 
     // Create audit log
@@ -746,13 +758,18 @@ export async function toggleMenuItemAvailabilityAction(
       return { success: false, error: 'Invalid menu item ID' };
     }
 
-    const menuItem = await MenuItemModel.findById(id);
-    if (!menuItem) {
+    // REQ-133 (#1119) — change ONLY the availability flag. A full-document
+    // `save()` re-validates every required field, which older items (no stored
+    // show or happy hour price) fail, so the switch did nothing for them.
+    const current = await MenuItemModel.findById(id)
+      .select('name isAvailable')
+      .lean<{ name: string; isAvailable: boolean } | null>();
+    if (!current) {
       return { success: false, error: 'Menu item not found' };
     }
 
-    menuItem.isAvailable = !menuItem.isAvailable;
-    await menuItem.save();
+    const isAvailable = !current.isAvailable;
+    await MenuItemModel.findByIdAndUpdate(id, { $set: { isAvailable } });
 
     // Create audit log
     await AuditLogService.createLog({
@@ -763,8 +780,8 @@ export async function toggleMenuItemAvailabilityAction(
       resource: 'menu-item',
       resourceId: id,
       details: {
-        name: menuItem.name,
-        isAvailable: menuItem.isAvailable,
+        name: current.name,
+        isAvailable,
       },
     });
 
@@ -772,7 +789,7 @@ export async function toggleMenuItemAvailabilityAction(
 
     return {
       success: true,
-      message: `Menu item ${menuItem.isAvailable ? 'enabled' : 'disabled'}`,
+      message: `Menu item ${isAvailable ? 'enabled' : 'disabled'}`,
     };
   } catch (error) {
     console.error('Error toggling menu item availability:', error);

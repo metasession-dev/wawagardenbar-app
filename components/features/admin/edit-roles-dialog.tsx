@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/admin-toast';
 import { Loader2 } from 'lucide-react';
 import { updateAdminRolesAction } from '@/app/actions/admin/admin-management-actions';
 import { Alert, AlertDescription } from '@/components/ui/alert';

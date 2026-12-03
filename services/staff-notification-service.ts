@@ -9,6 +9,7 @@
  * Money and customer flows must never fail because an alert failed: `raise`
  * and the escalation run swallow and log their own errors.
  */
+import { holdsAnyRoleFilter } from '@/lib/roles';
 import { Types } from 'mongoose';
 import { connectDB } from '@/lib/mongodb';
 import StaffNotificationModel, {
@@ -396,16 +397,68 @@ export class StaffNotificationService {
       minutesWaiting: minutes,
       path: staffAlertPath(n.type, n.refId),
     });
+    return this.deliver(recipient.id, recipient.alertPhone as string, params);
+  }
+
+  /**
+   * REQ-131 (REQ-SETTINGS-008) — send one `staff_alert` straight away to every
+   * admin and super-admin who verified an alert number, when the "Admin
+   * WhatsApp" notification setting is on. Used for incidents and the daily
+   * incident summary. Off (the default) sends nothing. Never throws; returns
+   * how many messages were sent.
+   */
+  static async sendAdminWhatsApp(input: {
+    label: string;
+    reference: string;
+    path: string;
+  }): Promise<number> {
+    try {
+      await connectDB();
+      const setting = await SystemSettingsModel.findOne({
+        key: 'notification-preferences',
+      }).lean<{ value?: { adminWhatsapp?: boolean } } | null>();
+      if (setting?.value?.adminWhatsapp !== true) return 0;
+
+      const admins = await UserModel.find({
+        ...holdsAnyRoleFilter(['admin', 'super-admin']),
+        alertPhoneVerified: true,
+        alertPhone: { $exists: true, $ne: '' },
+        alertsEnabled: { $ne: false },
+      })
+        .select('alertPhone')
+        .lean<Array<{ _id: unknown; alertPhone?: string }>>();
+
+      const params = staffAlertParams({ ...input, minutesWaiting: 0 });
+      let sent = 0;
+      for (const admin of admins) {
+        if (!admin.alertPhone) continue;
+        if (await this.deliver(String(admin._id), admin.alertPhone, params)) {
+          sent += 1;
+        }
+      }
+      return sent;
+    } catch (error) {
+      console.error('[StaffNotification] admin WhatsApp send failed:', error);
+      return 0;
+    }
+  }
+
+  /** Send the `staff_alert` template to one number and record the attempt. */
+  private static async deliver(
+    userId: string,
+    phone: string,
+    params: ReturnType<typeof staffAlertParams>
+  ): Promise<boolean> {
     const started = Date.now();
     try {
       const result = await WhatsAppService.sendMessage(
-        recipient.alertPhone as string,
+        phone,
         'staff_alert',
         params
       );
       await NotificationLogService.recordAttempt({
         templateKey: 'staff_alert',
-        userId: recipient.id,
+        userId,
         channel: 'whatsapp',
         success: result.success,
         messageId: result.messageId ?? null,

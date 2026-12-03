@@ -46,6 +46,8 @@ export interface PickupSlotOption {
 }
 
 interface OrderTypeFieldsProps {
+  /** Called when the customer picks an order type (not for the preselection). */
+  onOrderTypeChosen?: () => void;
   form: UseFormReturn<any>;
   /** Types enabled in Settings; null while loading (all are shown). */
   enabledTypes: readonly CheckoutOrderType[] | null;
@@ -77,6 +79,7 @@ export function OrderTypeFields({
   savedAddress,
   useSavedAddress,
   onUseSavedAddressChange,
+  onOrderTypeChosen,
 }: OrderTypeFieldsProps) {
   const orderType = form.watch('orderType') as CheckoutOrderType;
   const pickupMode = form.watch('pickupMode') as 'asap' | 'later';
@@ -92,7 +95,11 @@ export function OrderTypeFields({
             <FormLabel>Order type</FormLabel>
             <FormControl>
               <RadioGroup
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  // REQ-CHECKOUT-017: a choice the customer made is never replaced by the preselection.
+                  onOrderTypeChosen?.();
+                  field.onChange(value);
+                }}
                 value={field.value}
                 className="grid gap-3 sm:grid-cols-3"
               >

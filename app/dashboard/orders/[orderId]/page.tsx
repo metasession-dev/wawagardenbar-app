@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { resolveOrderCustomer } from '@/lib/order-customer';
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
 import { notFound } from 'next/navigation';
@@ -67,17 +68,12 @@ export default async function OrderDetailsPage({
       : null;
 
   // Serialize order for client components with proper customer data
-  const populatedUser = orderData.userId as any;
   const serializedOrder = JSON.parse(JSON.stringify(orderData));
 
   // Add customer object with user profile data or guest data
   const order = {
     ...serializedOrder,
-    customer: {
-      name: orderData.guestName || populatedUser?.name || 'Guest',
-      email: orderData.guestEmail || populatedUser?.email,
-      phone: orderData.guestPhone || populatedUser?.phone,
-    },
+    customer: resolveOrderCustomer(orderData as any),
   };
 
   return (

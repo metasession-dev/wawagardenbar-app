@@ -183,7 +183,7 @@
       "section": "2f"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "6aea5b0e9c0fa8306329e297f511fb706a1dce27c0209b351951c9da41f4a939",
+      "sha256": "27420dc576cd8a221c95fec237e75ce4464d3d70c13ce87c1f21fb14ba8b7f20",
       "section": "2f"
     },
     ".github/workflows/close-out-completion.yml": {

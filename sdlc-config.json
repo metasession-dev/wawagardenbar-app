@@ -106,5 +106,6 @@
     "iso-27001",
     "gdpr",
     "eu-ai-act"
-  ]
+  ],
+  "report_only_e2e_enabled": false
 }

@@ -1,17 +1,33 @@
 {
   "version": 1,
-  "cli_version": "1.16.0",
+  "cli_version": "2.0.0",
   "files": {
     ".claude/skills/adr-author/SKILL.md": {
-      "sha256": "dcf28d8126daa6485fa5d174d9ef09531fa9a05c7adeb69611c92f228dbcceb7",
+      "sha256": "c836aa127166951844c5554e23aefebe35abdca803c5707180b0bdd07ff31811",
+      "section": "2e-ii"
+    },
+    ".claude/skills/ci-cycle-time/SKILL.md": {
+      "sha256": "345ac7e401a03ffd8ec2aab415a3274a6a19fa5c3b139a893a8743b4acf901ae",
+      "section": "2e-ii"
+    },
+    ".claude/skills/ci-cycle-time/references/metrics.md": {
+      "sha256": "9afc70cd9c63609c99f3e6079e2601445fa54a151a2e8caee3657fcf58a98ba3",
+      "section": "2e-ii"
+    },
+    ".claude/skills/ci-cycle-time/references/practices.md": {
+      "sha256": "0ede043d93b693773e026b7d593d765255899e729eed237989c50f1a16bc65db",
+      "section": "2e-ii"
+    },
+    ".claude/skills/ci-cycle-time/references/report-template.md": {
+      "sha256": "06c1eae8a95505534fb1321dbbbfe447a7bdb880fef643903494092f835a60f8",
       "section": "2e-ii"
     },
     ".claude/skills/devaudit-configure/SKILL.md": {
-      "sha256": "b82049c7e9537ae7a9201fd77e9ce20235d249f77ebb294922b8399a145b7751",
+      "sha256": "0cd99bf1e0bcc9f9ab8a673d23808c2fd42032dc55de9f321a2cc297bd7218e6",
       "section": "2e-ii"
     },
     ".claude/skills/e2e-ci-reliability/SKILL.md": {
-      "sha256": "05c94a91da6f4e319c06876feceab4cbe7968a8a67ff2d46bdac37e01a2b9b8f",
+      "sha256": "68d98a850c15f8904c42ce882f2ba3bfb38c45cb8f66060568c062e36a3a4c79",
       "section": "2e-ii"
     },
     ".claude/skills/e2e-ci-reliability/references/diagnostic-playbook.md": {
@@ -20,6 +36,10 @@
     },
     ".claude/skills/e2e-ci-reliability/references/reliability-fixes.md": {
       "sha256": "a94094b95a03ce3ed09c805ff1df85d71ae8ae0b51c92a16ae7c80ee1e7c033e",
+      "section": "2e-ii"
+    },
+    ".claude/skills/e2e-ci-reliability/references/worker-counts.md": {
+      "sha256": "93c5cbaeb276433b2abb67b155e5cb85960316dc20ab34d8b57a9073d711a70b",
       "section": "2e-ii"
     },
     ".claude/skills/e2e-test-data/SKILL.md": {
@@ -35,7 +55,7 @@
       "section": "2e-ii"
     },
     ".claude/skills/e2e-test-engineer/SKILL.md": {
-      "sha256": "8ec1dae08ae3496b0b46164434b4aa70f9f1baf4dce3601ba2a9e333cd180fc1",
+      "sha256": "7078704b40be2d75e8514a3eeca222fdd69aafbf89ea1d8424726ba2d5d9aedd",
       "section": "2e-ii"
     },
     ".claude/skills/e2e-test-engineer/references/bidirectional-cross-feature-example.md": {
@@ -51,7 +71,7 @@
       "section": "2e-ii"
     },
     ".claude/skills/e2e-test-engineer/references/e2e-regression-3-tier.yml": {
-      "sha256": "dfbe65213567ffd1e291d0010846d648097fb3d456a251fd2e60b8e5da17a2dd",
+      "sha256": "5f7468f48d1e21f08e959192b3c45b7c53e885d882c4db7a9e4079a2c51e9407",
       "section": "2e-ii"
     },
     ".claude/skills/e2e-test-engineer/references/evidence-shot-core.ts": {
@@ -67,7 +87,7 @@
       "section": "2e-ii"
     },
     ".claude/skills/e2e-test-engineer/references/tiers-per-runner.md": {
-      "sha256": "07ba350b876402ad4199323dac371978bf22ee076683a2327f07eed937d9efed",
+      "sha256": "c91f29826b46eec58feaff0e6e65e07f5575d4478f0dcc08bc3c1448c788762f",
       "section": "2e-ii"
     },
     ".claude/skills/governance-doc-author/SKILL.md": {
@@ -79,19 +99,19 @@
       "section": "2e-ii"
     },
     ".claude/skills/requirements-aligner/SKILL.md": {
-      "sha256": "2d7d7569fae8e86a656eee98c2a50cff3a66244bfbb9c95a319073570e830744",
+      "sha256": "aa190d88dda94991cc9e8e758e95c5b9abc7141aaeb25526d3cac03155383191",
       "section": "2e-ii"
     },
     ".claude/skills/risk-register-keeper/SKILL.md": {
-      "sha256": "5c8008138001c254e6e7a7e24a77a06a1673197d6d642cf7d30542a1765b7d9c",
+      "sha256": "7248850654b5ccda8dfc4dbcd6f59a0194ba7295ed03817aa03bd283285e6337",
       "section": "2e-ii"
     },
     ".claude/skills/sdlc-implementer/SKILL.md": {
-      "sha256": "b45840e5b405f69ba60a2e07e13be212eacf8dfbf62f067d2800a322b0a7b77a",
+      "sha256": "14901c124ad2191c26c2caa265e1cbc9b3c239edd27abf67b1524860d153b51f",
       "section": "2e-ii"
     },
     ".claude/skills/sdlc-implementer/references/call-graph.md": {
-      "sha256": "c59ded718d914ad20fdb6263aab305abf94890cb61256b20543d9b00ec673b25",
+      "sha256": "df8cf73ef078819194f0651931db76099edd3102d9526301a3f5c844abe530a7",
       "section": "2e-ii"
     },
     ".claude/skills/sdlc-implementer/references/change-request-loop.md": {
@@ -135,19 +155,19 @@
       "section": "2b"
     },
     ".devin/workflows/devaudit-update-install.md": {
-      "sha256": "093023e22af3dd22cca26da9ae98edc90ebb836a8c965b9e61756aa1c97f12e6",
+      "sha256": "2802bacc06c91280750583c6bc50f4ab16f788df9d31e935b781c2c94971dd39",
       "section": "2i"
     },
     ".github/ISSUE_TEMPLATE/bug.yml": {
-      "sha256": "d0f7907b166da79aaf7b12a41b235a659af3191209ed5afe2a3d55f180fafbfa",
+      "sha256": "7b5cc7e6e66feddd7e15214614b8fcd9fe6894a1b4f8f607cacdf417bfd01d6f",
       "section": "2e"
     },
     ".github/ISSUE_TEMPLATE/config.yml": {
-      "sha256": "8127b2c6bb792621dac53316ea0004dc491e09d2d58d6b72331b05a7880888e6",
+      "sha256": "2c8df89cf7634af5f30b3f4a38e98b71039f071eafcd5e37709e726ce18eba81",
       "section": "2e"
     },
     ".github/ISSUE_TEMPLATE/requirement.yml": {
-      "sha256": "c81743a51388b312b9aef0328571be997d549536785f469b87207ce2d0f07259",
+      "sha256": "c192bd4e09b5ad06ef68d42d8358ccc5c307c2d78668acdf2353f12fa722870c",
       "section": "2e"
     },
     ".github/ISSUE_TEMPLATE/srs-bootstrap.yml": {
@@ -155,19 +175,15 @@
       "section": "2e"
     },
     ".github/ISSUE_TEMPLATE/task.yml": {
-      "sha256": "a6e233ae0dff91a866c49582a7cd742b6a3d54be42dfa01f61a8b89cb9d0a2c8",
+      "sha256": "c16355490796b9888656a98fb870c990c141442967d40e6e0ee12ab83f9769b7",
       "section": "2e"
     },
     ".github/workflows/check-release-approval.yml": {
-      "sha256": "8a2ebed42179aa7bab664a786d36ea0cc487c18cd565af8f0999499d4b15756c",
-      "section": "2f"
-    },
-    ".github/workflows/ci-status-fallback.yml": {
-      "sha256": "5a5a8905f84d4cbe0d69c52b6e92070d8d963a06e20f36fde133be8372b2efc0",
+      "sha256": "6d3d2cbf3a7b880c9920c7aadda6bcb12d5cb222d414e3de5c43d986906a4905",
       "section": "2f"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "4eedeb4767e28e7d3cfd85fc96a30bcbc6ebcd4a08b2aa346ce9ff0e2f9247bc",
+      "sha256": "6aea5b0e9c0fa8306329e297f511fb706a1dce27c0209b351951c9da41f4a939",
       "section": "2f"
     },
     ".github/workflows/close-out-completion.yml": {
@@ -175,11 +191,11 @@
       "section": "2f"
     },
     ".github/workflows/close-out-reconcile.yml": {
-      "sha256": "f588488f7d686d008157524804cb24f3c1ce8142c57b145b9de96c40a887aead",
+      "sha256": "75972029424c13d3b8067d882102c343e5b33cf2996cb60cecc7306810ae237a",
       "section": "2f"
     },
     ".github/workflows/close-out-release.yml": {
-      "sha256": "1f6707ba5ad16155caed5ca68feb8ae96e505ba95935e033f39bdc8a96f0c320",
+      "sha256": "d79c2684196c00b0c84ca773b0468ba5126927bd3ceb2fd25642f66e633b147a",
       "section": "2f"
     },
     ".github/workflows/compliance-evidence.yml": {
@@ -194,12 +210,8 @@
       "sha256": "530ce84b9e9d2d8106d11180c225db5344e949d25747f14d10e61a65b5480e12",
       "section": "2f"
     },
-    ".github/workflows/feature-e2e.yml": {
-      "sha256": "fb4199b349dde80adedaaaacd7cdb79b0e66f4fd20d4de54e6fd0570759f19ae",
-      "section": "2f"
-    },
     ".github/workflows/incident-export.yml": {
-      "sha256": "e35846d8ba6f4f2c1fcf9d15b449625f0d2c9a6abc6df18ad3b1a5bb7eb08d6f",
+      "sha256": "4b2d04415045d28ebe7c08e68d0d1566d63adb25fa0fa4acd2318af4c11c57d0",
       "section": "2f"
     },
     ".github/workflows/label-retention.yml": {
@@ -207,15 +219,11 @@
       "section": "2f"
     },
     ".github/workflows/periodic-review.yml": {
-      "sha256": "7ed1372fafa10115fd64cc4f641689bb3aefed3870b3f35f49560d4ab144af76",
+      "sha256": "d47e560ea3be4916504bdbdce602657e45c183a8c6ac1e6130503ed1554db10a",
       "section": "2f"
     },
     ".github/workflows/post-deploy-prod.yml": {
       "sha256": "01bbff24e53abdcc39f0373c88c05c2a053d0f08cfd5df18d5c44738064cc342",
-      "section": "2f"
-    },
-    ".github/workflows/quality-gates-provenance.yml": {
-      "sha256": "88a3eb4ab0e21208fddacc973abaf9d2ba3990b11a2297777db72d133dfffd1a",
       "section": "2f"
     },
     ".github/workflows/reconcile-deployment.yml": {
@@ -231,7 +239,7 @@
       "section": "2c"
     },
     ".husky/pre-push": {
-      "sha256": "84a8a218788c5e1eb880e972c6a103788b39904acf2d706dc18988b73e463173",
+      "sha256": "98b714731c9a6e90770341993fe30857ac3e8fdf49b65ef94fa2d8c908080acf",
       "section": "2c"
     },
     ".husky/prepare-commit-msg": {
@@ -255,7 +263,7 @@
       "section": "2b"
     },
     "SDLC/0-project-setup.md": {
-      "sha256": "8edb362ab129308ebdac5ee64e8ea859d4819b2f4a8714b1cc23c4e18fe3e6d6",
+      "sha256": "568c0fdb04555f080ab4176ad965d8bc11d1bea7fa8720a9e9f6cb4caa9c538f",
       "section": "2a"
     },
     "SDLC/1-plan-requirement.md": {
@@ -279,7 +287,7 @@
       "section": "2a"
     },
     "SDLC/Implementation_Plan_TEMPLATE.md": {
-      "sha256": "45e9a28dfcb33b7d99e44579dc075fa1e765ac8407ddd4334ebc5c12dd780404",
+      "sha256": "15c529efea340ba82b51b020fad0345b3bfadaf2f92b77ea7b3bd0140ebdd506",
       "section": "2a"
     },
     "SDLC/Periodic_Security_Review_Schedule.md": {
@@ -287,7 +295,7 @@
       "section": "2a"
     },
     "SDLC/README_TEMPLATE.md": {
-      "sha256": "6e75f4374d927f26b2a58688c20da6867ce7cb2ee2ff98aedd86781f5a6d9803",
+      "sha256": "222128d0999ecd6080fa4540ccec89296422b827c67150d98e2e2d2043455cac",
       "section": "2a"
     },
     "SDLC/SRS_TEMPLATE.md": {
@@ -311,7 +319,7 @@
       "section": "2a"
     },
     "SDLC/bin/devaudit-sdlc.cjs": {
-      "sha256": "6c944cb88ba77e21abc6970942ae4eb30c0b0e67045e0225cc65146f035444a2",
+      "sha256": "a28201dca397fa4406fb70e23eb873c72667339451cbf36985312bcba402ed36",
       "section": "2h"
     },
     "SDLC/blueprints/1-plan-requirement.raw.md": {
@@ -335,7 +343,7 @@
       "section": "2h"
     },
     "SDLC/blueprints/implementing-an-sdlc-issue.raw.md": {
-      "sha256": "4615d8ef77060b8fba7cbaf3356cbc9fc6d3ddf4209b4397d24c19e46756e334",
+      "sha256": "0d221246e4e94599fedec7bee387f15f76dcccaadd0d66b16e3fb702a360d865",
       "section": "2h"
     },
     "SDLC/implementing-an-sdlc-issue.md": {
@@ -343,7 +351,7 @@
       "section": "2a"
     },
     "SDLC/joining-an-existing-project.md": {
-      "sha256": "c75c4d1daaeca5658c526c2442b6c720e5c486695de01f8eab2e790d30e0159e",
+      "sha256": "32fc8221b6c63c7c780679742764cb8e8e9174ec7b94cf26be4fc50d51048ca1",
       "section": "2a"
     },
     "commitlint.config.mjs": {
@@ -363,7 +371,7 @@
       "section": "2e-iii"
     },
     "lint-staged.config.mjs": {
-      "sha256": "f917a5f819f9cfe4fefc8fe597502f627b641c1e2eac03b9a90a7fd8501ff635",
+      "sha256": "319c80cde87eae1e364bfe0b9bb900403ac06bc045c82b7989ddaf41c1001a7f",
       "section": "2c"
     },
     "scripts/check-config-values.sh": {
@@ -372,6 +380,10 @@
     },
     "scripts/check-deferred-reqs-in-range.sh": {
       "sha256": "8ded129d5a2ae7dec6e756fe0f2dd0dd7419a58834b8e1f021591bc4e1b0c17d",
+      "section": "2d"
+    },
+    "scripts/check-entitlement.sh": {
+      "sha256": "82b2bd09fef9a47a6d7d063ab1f1590ef39cc21c4c9352e5e5ed0e38330c7703",
       "section": "2d"
     },
     "scripts/check-host-deployment.sh": {
@@ -398,6 +410,22 @@
       "sha256": "2d6068e2768f6d10b04fb3109362f868792f280f21980f86dd643024cf443bb1",
       "section": "2d"
     },
+    "scripts/ci-cycle-report.sh": {
+      "sha256": "0fdbb03a8c5abf05c95a91d7143dbc8ce984ecd4e3c798912796c76113e56ceb",
+      "section": "2d"
+    },
+    "scripts/ci-plan.sh": {
+      "sha256": "0b3a3278bbae689a59e925164d4ab272360a9bafb6632832c3d4eeb17b880765",
+      "section": "2d"
+    },
+    "scripts/ci-required-check.sh": {
+      "sha256": "f4b367181b0d361470ab259090b22498f6b27b6e8c5fa9d6d98b97039150c884",
+      "section": "2d"
+    },
+    "scripts/ci-rerun-release-checks.sh": {
+      "sha256": "aad66e1ff81d3823d5f06505c34257536b6c52d73fcdaa563ac0e535b7fe622b",
+      "section": "2d"
+    },
     "scripts/classify-pr-attribution.sh": {
       "sha256": "af0e548e313bfd5de5336a68fa85881f399aae121303a5550dae8dea5697bb17",
       "section": "2d"
@@ -412,6 +440,10 @@
     },
     "scripts/close-out-release.sh": {
       "sha256": "6403e1d23dfcf391f714405da09837f64c433f396d542970b1d94d3ff2380e58",
+      "section": "2d"
+    },
+    "scripts/close-out-report-merged.sh": {
+      "sha256": "0fa3b2e01f8897a215a16429bbce81e22189b55b74833f706e8b0c3553ab3dae",
       "section": "2d"
     },
     "scripts/delivery-gh.sh": {
@@ -447,7 +479,7 @@
       "section": "2d"
     },
     "scripts/find-tested-run.sh": {
-      "sha256": "afc7ec5af5dc98aab687c10e7fa40735f89b4502794bafeb219ec3d19290b776",
+      "sha256": "fca1135e80dae01ed6254bee7a61c8de4bf6995c401296d7dbe1e35a0f9e93fe",
       "section": "2d"
     },
     "scripts/generate-bundled-changes.sh": {
@@ -467,7 +499,7 @@
       "section": "2d"
     },
     "scripts/is-transport-layer-req.sh": {
-      "sha256": "35d3c5b8434dd1a3e34c5b250c1114a94df648a808df91affd1739712c8837de",
+      "sha256": "09c66f03ea8bdc487c4c516ecf2dfe909f924fb4ff714bccd17ebb424f6fdf4c",
       "section": "2d"
     },
     "scripts/list-reqs-in-range.sh": {
@@ -495,7 +527,7 @@
       "section": "2d"
     },
     "scripts/provenance-gated-commit.sh": {
-      "sha256": "ce8403a7996e6ef146a5a65dccaf569f4d942d3e4c47c05268783e2ee33b5079",
+      "sha256": "77e00ddf89a9104dbe01c12f0b630b8da6f2d910d3907458489d1c7e380f0120",
       "section": "2d"
     },
     "scripts/reconcile-deployment.sh": {
@@ -567,7 +599,7 @@
       "section": "2d"
     },
     "scripts/upload-evidence.sh": {
-      "sha256": "04e5e1b38b2f92580e71ec634431d83572aa1731995e6a05e8a3c09f04819070",
+      "sha256": "efbd8bb4f77597df52dd51e15eaabc8731348200df5ff20663601248c7a694ac",
       "section": "2d"
     },
     "scripts/validate-commits.sh": {

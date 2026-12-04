@@ -67,7 +67,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.2",
     "lucide-react": "^0.451.0",
-    "mongoose": "^8.24.8",
+    "mongoose": "^8.24.12",
     "next": "^16.4.6",
     "nodemailer": "^10.1.2",
     "nuqs": "^2.2.0",
@@ -120,8 +120,8 @@
   },
   "overrides": {
     "form-data": ">=4.0.4",
-    "ws": ">=8.20.2",
-    "dompurify": "3.4.17",
+    "ws": "^8.23.1",
+    "dompurify": "3.5.1",
     "minimatch@3.1.5": {
       "brace-expansion": "1.1.21"
     },

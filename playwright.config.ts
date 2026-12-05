@@ -111,6 +111,10 @@ const REGRESSION_SERIAL_FILES = [
   // Second run: reads the newest expense-linked row, which may be another
   // worker's.
   'kitchen/expense-link',
+  // Third run: flaked twice at 2 workers, never at 1 (restore round-trip on
+  // the kitchen inventory list; multi-line expense toast).
+  'kitchen/inventory-crud',
+  'pending-expenses',
 ];
 const REGRESSION_SERIAL = REGRESSION_SERIAL_FILES.map(
   (file) => new RegExp(`e2e/${file.replace(/\./g, '\\.')}\\.spec\\.ts$`)

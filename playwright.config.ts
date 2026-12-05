@@ -58,6 +58,12 @@ const AGGREGATE_SPECS = [
   'checkout-closed-hours',
   // REQ-134: rewrites the free-delivery threshold and delivery fees.
   'checkout-free-delivery-threshold',
+  // #1145: rewrite shop-wide notification settings (systemsettings). At 2
+  // workers they switched WhatsApp off under booking-dashboard and overwrote
+  // each other's saves.
+  'whatsapp-notification-settings',
+  'staff-alert-rules',
+  'whatsapp-template-status',
 ];
 const aggregateProjects = AGGREGATE_SPECS.map((name, i) => ({
   name: `critical-aggregate-${name}`,

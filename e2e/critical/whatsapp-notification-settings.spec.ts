@@ -147,6 +147,8 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
   });
 
   test.afterAll(async () => {
+    // Hooks have their own 30 s limit; the cache wait below needs more.
+    test.setTimeout(90_000);
     for (const id of orders) await cleanupOrderAndAlerts(id);
     await cleanupNotificationRows(customer._id);
     await cleanupMenuItem(itemId);

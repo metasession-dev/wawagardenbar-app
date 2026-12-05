@@ -61,7 +61,11 @@ export async function seedUnpaidOrder(opts: {
 }): Promise<{ _id: ObjectId; orderNumber: string; total: number }> {
   const _id = new ObjectId();
   const total = opts.total ?? 5000;
-  const orderNumber = `WG${String(Date.now()).slice(-10)}`;
+  // WG + 10 digits (the app's format). 7 digits of the clock plus 3 random
+  // digits, so two workers seeding in the same millisecond don't collide.
+  const orderNumber = `WG${String(Date.now()).slice(-7)}${String(
+    Math.floor(Math.random() * 1000)
+  ).padStart(3, '0')}`;
   await withMongo(async (db) => {
     await db.collection('orders').insertOne({
       _id,

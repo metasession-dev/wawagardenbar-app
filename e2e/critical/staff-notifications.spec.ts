@@ -115,6 +115,9 @@ function orderLink(page: Page, orderNumber: string) {
 }
 
 test.describe('[REQ-122] staff notifications', () => {
+  // One worker, in order (#1145): "Acknowledge all" (AC2, below) clears every
+  // open csr alert, including one another test in this file is waiting on.
+  test.describe.configure({ mode: 'default' });
   test('[REQ-122][AC1][AC2] [US-B5.3] a paid customer order raises one alert: the csr bell count rises live, a toast shows and the item links to the order', async ({
     browser,
   }) => {

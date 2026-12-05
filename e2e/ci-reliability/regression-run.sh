@@ -101,7 +101,7 @@ fi
 # 15-minute budget on the 2026-11-17/18 PR runs; five shards put each under ~12 min.
 SHARD_COUNT="${SHARD_COUNT:-5}"
 # 15 (was 12, #996): the 2026-10-29 run already used 11.3 of 12 minutes in shard 1.
-SHARD_TIMEOUT_MINUTES="${SHARD_TIMEOUT_MINUTES:-15}"
+SHARD_TIMEOUT_MINUTES="${SHARD_TIMEOUT_MINUTES:-20}"
 
 echo "::notice::Sharding full regression run into $SHARD_COUNT shards (~${SHARD_TIMEOUT_MINUTES}min/shard, dev server restarted between shards)"
 

@@ -601,6 +601,9 @@ test.describe('REQ-084 — Express create order order type selector', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('REQ-084 — Admin tab checkout (manual payment)', () => {
+  // One worker, in order (#1145): each worker would otherwise seed its own
+  // open tab on table T-084, and AC11 closes a tab while AC7 holds another.
+  test.describe.configure({ mode: 'default' });
   let tabId: string;
 
   superAdminTest.beforeAll(async () => {

@@ -2,7 +2,7 @@
   "config": {
     "configFile": "/srv/ostendo/projects/wawagardenbar-app/playwright.config.ts",
     "rootDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
-    "forbidOnly": false,
+    "forbidOnly": true,
     "fullyParallel": true,
     "globalSetup": null,
     "globalTeardown": null,
@@ -36,7 +36,7 @@
       {
         "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
         "repeatEach": 1,
-        "retries": 0,
+        "retries": 2,
         "metadata": {},
         "id": "auth-setup",
         "name": "auth-setup",
@@ -128,6 +128,98 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {},
+        "id": "critical-aggregate-customer-order-journey",
+        "name": "critical-aggregate-customer-order-journey",
+        "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
+        "testIgnore": [],
+        "testMatch": ["/e2e\\/critical\\/customer-order-journey\\.spec\\.ts$/"],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "critical-aggregate-customer-ordering-options-ui",
+        "name": "critical-aggregate-customer-ordering-options-ui",
+        "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/e2e\\/critical\\/customer-ordering-options-ui\\.spec\\.ts$/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "critical-aggregate-checkout-closed-hours",
+        "name": "critical-aggregate-checkout-closed-hours",
+        "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
+        "testIgnore": [],
+        "testMatch": ["/e2e\\/critical\\/checkout-closed-hours\\.spec\\.ts$/"],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "critical-aggregate-checkout-free-delivery-threshold",
+        "name": "critical-aggregate-checkout-free-delivery-threshold",
+        "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/e2e\\/critical\\/checkout-free-delivery-threshold\\.spec\\.ts$/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "critical-aggregate-whatsapp-notification-settings",
+        "name": "critical-aggregate-whatsapp-notification-settings",
+        "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/e2e\\/critical\\/whatsapp-notification-settings\\.spec\\.ts$/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "critical-aggregate-staff-alert-rules",
+        "name": "critical-aggregate-staff-alert-rules",
+        "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
+        "testIgnore": [],
+        "testMatch": ["/e2e\\/critical\\/staff-alert-rules\\.spec\\.ts$/"],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "critical-aggregate-whatsapp-template-status",
+        "name": "critical-aggregate-whatsapp-template-status",
+        "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/e2e\\/critical\\/whatsapp-template-status\\.spec\\.ts$/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
+        "repeatEach": 1,
+        "retries": 2,
+        "metadata": {},
         "id": "smoke",
         "name": "smoke",
         "testDir": "/srv/ostendo/projects/wawagardenbar-app/e2e",
@@ -153,7 +245,14 @@
           "/e2e\\/critical\\/dashboard-revenue\\.spec\\.ts$/",
           "/e2e\\/critical\\/express-order-report\\.spec\\.ts$/",
           "/e2e\\/critical\\/daily-report-payments\\.spec\\.ts$/",
-          "/e2e\\/critical\\/customer-order-validation\\.spec\\.ts$/"
+          "/e2e\\/critical\\/customer-order-validation\\.spec\\.ts$/",
+          "/e2e\\/critical\\/customer-order-journey\\.spec\\.ts$/",
+          "/e2e\\/critical\\/customer-ordering-options-ui\\.spec\\.ts$/",
+          "/e2e\\/critical\\/checkout-closed-hours\\.spec\\.ts$/",
+          "/e2e\\/critical\\/checkout-free-delivery-threshold\\.spec\\.ts$/",
+          "/e2e\\/critical\\/whatsapp-notification-settings\\.spec\\.ts$/",
+          "/e2e\\/critical\\/staff-alert-rules\\.spec\\.ts$/",
+          "/e2e\\/critical\\/whatsapp-template-status\\.spec\\.ts$/"
         ],
         "testMatch": [
           "/e2e\\/smoke\\/.*\\.spec\\.ts$/",
@@ -166,7 +265,7 @@
       {
         "outputDir": "/srv/ostendo/projects/wawagardenbar-app/test-results",
         "repeatEach": 1,
-        "retries": 0,
+        "retries": 2,
         "metadata": {},
         "id": "regression",
         "name": "regression",
@@ -181,7 +280,7 @@
     "updateSnapshots": "missing",
     "updateSourceMethod": "patch",
     "version": "1.57.0",
-    "workers": 4,
+    "workers": 2,
     "webServer": {
       "command": "npm run dev",
       "url": "http://localhost:3000",
@@ -190,1268 +289,6 @@
     }
   },
   "suites": [
-    {
-      "title": "critical/admin-order-inventory-delta.over-sell.spec.ts",
-      "file": "critical/admin-order-inventory-delta.over-sell.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "REQ-066 AC9 — over-sell at sale-point surfaces as IncidentEvent @smoke",
-          "file": "critical/admin-order-inventory-delta.over-sell.spec.ts",
-          "line": 284,
-          "column": 16,
-          "specs": [
-            {
-              "title": "AC9 — sale-point insufficient: chokepoint throws, status flips, IncidentEvent written, no over-deduction",
-              "ok": true,
-              "tags": ["smoke"],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-admin-order-inventory-delta.over-sell",
-                  "projectName": "critical-aggregate-admin-order-inventory-delta.over-sell",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "58c0d3fdc72a86f8754b-ef06d0d7d42025508d2b",
-              "file": "critical/admin-order-inventory-delta.over-sell.spec.ts",
-              "line": 296,
-              "column": 19
-            },
-            {
-              "title": "AC10 — operator-initiated Retry now on /dashboard/incidents resolves the stuck deduction after stock transfer",
-              "ok": true,
-              "tags": ["smoke"],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-admin-order-inventory-delta.over-sell",
-                  "projectName": "critical-aggregate-admin-order-inventory-delta.over-sell",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "58c0d3fdc72a86f8754b-6f286e5d3f1869ce4dea",
-              "file": "critical/admin-order-inventory-delta.over-sell.spec.ts",
-              "line": 431,
-              "column": 19
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "critical/admin-order-inventory-delta.sale-point.spec.ts",
-      "file": "critical/admin-order-inventory-delta.sale-point.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "REQ-066 AC8 — deduction routes to defaultSalesLocation @smoke",
-          "file": "critical/admin-order-inventory-delta.sale-point.spec.ts",
-          "line": 288,
-          "column": 16,
-          "specs": [
-            {
-              "title": "AC8 — locations[0] empty, defaultSalesLocation set: deduction lands on sale-point not on empty location",
-              "ok": true,
-              "tags": ["smoke"],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-admin-order-inventory-delta.sale-point",
-                  "projectName": "critical-aggregate-admin-order-inventory-delta.sale-point",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "d033946e3a084b561a4a-becb2da9e0c18eae1adb",
-              "file": "critical/admin-order-inventory-delta.sale-point.spec.ts",
-              "line": 300,
-              "column": 19
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "critical/dashboard-revenue.spec.ts",
-      "file": "critical/dashboard-revenue.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Dashboard revenue — baseline consistency",
-          "file": "critical/dashboard-revenue.spec.ts",
-          "line": 100,
-          "column": 16,
-          "specs": [
-            {
-              "title": "Dashboard Today's Revenue card renders with a value",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-27df6ad6acc523227452",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 107,
-              "column": 3
-            },
-            {
-              "title": "Dashboard Today's Orders card renders",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-b035946b0ff679adbd2c",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 128,
-              "column": 3
-            },
-            {
-              "title": "Dashboard Monthly Revenue card renders",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-46bdf3ea46ad54211db4",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 137,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Dashboard vs Daily Report — revenue after express order",
-          "file": "critical/dashboard-revenue.spec.ts",
-          "line": 151,
-          "column": 20,
-          "specs": [
-            {
-              "title": "capture dashboard and report baselines",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-a0cd5a7378ecfa50f31d",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 163,
-              "column": 5
-            },
-            {
-              "title": "create express order paid with cash",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-cbadfa7223e750ac42c3",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 177,
-              "column": 5
-            },
-            {
-              "title": "daily report revenue increased by the order amount",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-110665939b3f09d6ef87",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 201,
-              "column": 5
-            }
-          ]
-        },
-        {
-          "title": "Daily Report — payment method cards render",
-          "file": "critical/dashboard-revenue.spec.ts",
-          "line": 227,
-          "column": 11,
-          "specs": [
-            {
-              "title": "payment method section renders with correct labels",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-0cb96805ca12424e3aa4",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 234,
-              "column": 3
-            },
-            {
-              "title": "report export buttons are present",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-2881660f3500c892e289",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 274,
-              "column": 3
-            },
-            {
-              "title": "profit and loss statement renders",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-dashboard-revenue",
-                  "projectName": "critical-aggregate-dashboard-revenue",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "745eb3a06bf99fed4237-d72350aaeee634f727f9",
-              "file": "critical/dashboard-revenue.spec.ts",
-              "line": 293,
-              "column": 3
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "critical/express-order-report.spec.ts",
-      "file": "critical/express-order-report.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Express standalone order — Cash payment",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 138,
-          "column": 15,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-fd83718dc9c61eb62f7e",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 148,
-              "column": 3
-            },
-            {
-              "title": "create express order paid with cash",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-e4a114f62531f99f362d",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 153,
-              "column": 3
-            },
-            {
-              "title": "daily report reflects cash payment",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-1630c0212d5448415d24",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 192,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Express standalone order — POS payment",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 210,
-          "column": 15,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-fbbe0f3d4ee85ed63021",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 220,
-              "column": 3
-            },
-            {
-              "title": "create express order paid with POS",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-acde818d0713464a4982",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 225,
-              "column": 3
-            },
-            {
-              "title": "daily report reflects POS payment",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-642249197a8d636a93c2",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 259,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Express standalone order — Transfer payment",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 275,
-          "column": 15,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-bc87e85d8541c1d50c14",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 285,
-              "column": 3
-            },
-            {
-              "title": "create express order paid with transfer",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-5283b94fa78c7f4d3ba3",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 290,
-              "column": 3
-            },
-            {
-              "title": "daily report reflects transfer payment",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-5e9abb3ae2f119532620",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 328,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Express tab lifecycle — Cash close",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 534,
-          "column": 15,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-faec3b4673bf566215b2",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 544,
-              "column": 3
-            },
-            {
-              "title": "create tab and add order",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-63a052a6bc84e417d98e",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 549,
-              "column": 3
-            },
-            {
-              "title": "close tab with cash",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-82902f0f1bcc8bb3cba2",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 558,
-              "column": 3
-            },
-            {
-              "title": "daily report shows cash payment for closed tab",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-bdfbabadc78b4f1b91cf",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 563,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Express tab lifecycle — POS close",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 581,
-          "column": 15,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-f2a304e40d38efcd6208",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 591,
-              "column": 3
-            },
-            {
-              "title": "create tab and add order",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-c8dbea2354100d66509d",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 596,
-              "column": 3
-            },
-            {
-              "title": "close tab with POS",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-7864e408350722d30e44",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 602,
-              "column": 3
-            },
-            {
-              "title": "daily report shows POS payment for closed tab",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-f9cb80395deb75b135e5",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 612,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Express tab lifecycle — Transfer close",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 630,
-          "column": 15,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-066bee6e3db59b7a6960",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 640,
-              "column": 3
-            },
-            {
-              "title": "create tab and add order",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-1d71965da55e0d0cb17b",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 645,
-              "column": 3
-            },
-            {
-              "title": "close tab with transfer",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-dc79d189f72dc20f3686",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 651,
-              "column": 3
-            },
-            {
-              "title": "daily report shows transfer payment for closed tab",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-69dac1351eab7609b390",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 661,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Express tab with multiple orders — single close",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 683,
-          "column": 15,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-1cddda88db25f523fe9c",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 694,
-              "column": 3
-            },
-            {
-              "title": "create tab and add two orders",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-a865f9df44007879bd95",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 699,
-              "column": 3
-            },
-            {
-              "title": "close multi-order tab with POS",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-10230674393210024d7f",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 762,
-              "column": 3
-            },
-            {
-              "title": "daily report shows full tab total under POS",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-d9e69df18e6097bb0191",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 772,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "Express orders appear on orders page",
-          "file": "critical/express-order-report.spec.ts",
-          "line": 794,
-          "column": 6,
-          "specs": [
-            {
-              "title": "express order shows success toast with Order Created & Paid",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-23e9faeafb583f66f0d7",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 801,
-              "column": 3
-            },
-            {
-              "title": "tabs page shows closed tabs from test runs",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-express-order-report",
-                  "projectName": "critical-aggregate-express-order-report",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "87aecbc74804d9f179a2-2c8dedf65327c8ec1eb9",
-              "file": "critical/express-order-report.spec.ts",
-              "line": 829,
-              "column": 3
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "critical/daily-report-payments.spec.ts",
-      "file": "critical/daily-report-payments.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "REQ-013: Daily Report — Partial Payment & Tab Payment Accuracy",
-          "file": "critical/daily-report-payments.spec.ts",
-          "line": 123,
-          "column": 4,
-          "specs": [
-            {
-              "title": "capture baseline daily report totals",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-135d8add81d895babb03",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 135,
-              "column": 3
-            },
-            {
-              "title": "create tab and add order",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-57479bc823a45a7f257a",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 141,
-              "column": 3
-            },
-            {
-              "title": "record partial payment (cash)",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-55c6256c37d8ce68ce1a",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 212,
-              "column": 3
-            },
-            {
-              "title": "close tab with final payment (card)",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-3c7e6fa9fc80e63d2bef",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 250,
-              "column": 3
-            },
-            {
-              "title": "daily report reflects both payment methods with no double-counting",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-3820b1139756c603fe32",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 271,
-              "column": 3
-            }
-          ]
-        },
-        {
-          "title": "REQ-013: Partial payment on open tab appears in daily report",
-          "file": "critical/daily-report-payments.spec.ts",
-          "line": 340,
-          "column": 4,
-          "specs": [
-            {
-              "title": "capture baseline",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-58229550ec72bfda6592",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 352,
-              "column": 3
-            },
-            {
-              "title": "create tab, add order, record partial payment",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-2b25326fff69028e209b",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 358,
-              "column": 3
-            },
-            {
-              "title": "daily report shows partial payment even though tab is still open",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-daily-report-payments",
-                  "projectName": "critical-aggregate-daily-report-payments",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "c1b096e5264fd2201dcf-bab3c6bdcf33da5df04d",
-              "file": "critical/daily-report-payments.spec.ts",
-              "line": 444,
-              "column": 3
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "critical/customer-order-validation.spec.ts",
-      "file": "critical/customer-order-validation.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "[REQ-120] customer order validation",
-          "file": "critical/customer-order-validation.spec.ts",
-          "line": 97,
-          "column": 6,
-          "specs": [
-            {
-              "title": "[REQ-120][AC2] [US-A2.6] outside business hours the order is refused with OUT_OF_HOURS and none is created",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-customer-order-validation",
-                  "projectName": "critical-aggregate-customer-order-validation",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "2e024ffbda6e04bde362-59380a3d02180c13ad0c",
-              "file": "critical/customer-order-validation.spec.ts",
-              "line": 98,
-              "column": 7
-            },
-            {
-              "title": "[REQ-120][AC2] [US-A2.7] a cart below the minimum is refused with BELOW_MINIMUM",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-customer-order-validation",
-                  "projectName": "critical-aggregate-customer-order-validation",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "2e024ffbda6e04bde362-3b21237f1ca25856847f",
-              "file": "critical/customer-order-validation.spec.ts",
-              "line": 112,
-              "column": 7
-            },
-            {
-              "title": "[REQ-120][AC2] [US-A2.8] a delivery address beyond the radius is refused with OUT_OF_RADIUS",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-customer-order-validation",
-                  "projectName": "critical-aggregate-customer-order-validation",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "2e024ffbda6e04bde362-51976ed8e3496f9f9e46",
-              "file": "critical/customer-order-validation.spec.ts",
-              "line": 126,
-              "column": 7
-            },
-            {
-              "title": "[REQ-120][AC3] [US-A2.9] the same idempotency key twice creates one order",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-customer-order-validation",
-                  "projectName": "critical-aggregate-customer-order-validation",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "2e024ffbda6e04bde362-bfc8154a271cc140400f",
-              "file": "critical/customer-order-validation.spec.ts",
-              "line": 155,
-              "column": 7
-            },
-            {
-              "title": "[REQ-120][AC2][AC4] client totals are ignored: the stored order carries the server total and a WG order number",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-customer-order-validation",
-                  "projectName": "critical-aggregate-customer-order-validation",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "2e024ffbda6e04bde362-8a2fe7601fef3bc6b823",
-              "file": "critical/customer-order-validation.spec.ts",
-              "line": 174,
-              "column": 7
-            },
-            {
-              "title": "[REQ-120][AC2] the hourly cap refuses with RATE_LIMITED",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-customer-order-validation",
-                  "projectName": "critical-aggregate-customer-order-validation",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "2e024ffbda6e04bde362-15f9ed559b69b25e01be",
-              "file": "critical/customer-order-validation.spec.ts",
-              "line": 192,
-              "column": 7
-            },
-            {
-              "title": "[REQ-120][AC1] a staff-only shape is refused: pay-now and tabs",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical-aggregate-customer-order-validation",
-                  "projectName": "critical-aggregate-customer-order-validation",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "2e024ffbda6e04bde362-155e7ff0dd7360f635f4",
-              "file": "critical/customer-order-validation.spec.ts",
-              "line": 209,
-              "column": 7
-            }
-          ]
-        }
-      ]
-    },
     {
       "title": "auth.setup.ts",
       "file": "auth.setup.ts",
@@ -1521,20 +358,20 @@
       ]
     },
     {
-      "title": "critical/customer-cannot-use-tabs.spec.ts",
-      "file": "critical/customer-cannot-use-tabs.spec.ts",
+      "title": "smoke/req-084-checkout-separation.spec.ts",
+      "file": "smoke/req-084-checkout-separation.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [],
       "suites": [
         {
-          "title": "[REQ-120] customers cannot use tabs",
-          "file": "critical/customer-cannot-use-tabs.spec.ts",
-          "line": 50,
+          "title": "REQ-084 — Customer checkout (sign-in required, REQ-117)",
+          "file": "smoke/req-084-checkout-separation.spec.ts",
+          "line": 242,
           "column": 6,
           "specs": [
             {
-              "title": "[REQ-120][AC6] [US-B2.4] /orders/tabs is gone",
+              "title": "AC1: Unauthenticated visitor is sent to the WhatsApp sign-in at checkout (REQ-117 retired the guest banner)",
               "ok": true,
               "tags": [],
               "tests": [
@@ -1542,19 +379,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "critical",
-                  "projectName": "critical",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
                   "results": [],
                   "status": "skipped"
                 }
               ],
-              "id": "dfc1c913b924a5933de3-05c454d62d094abea7a6",
-              "file": "critical/customer-cannot-use-tabs.spec.ts",
-              "line": 51,
+              "id": "f9637575cf8dd706ddbb-20d7e80cf52d816b1208",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 243,
               "column": 7
             },
             {
-              "title": "[REQ-120][AC6] [US-B2.4] the orders page lists orders only, with no tabs section",
+              "title": "AC12: Anonymous user can add item to cart; checkout then asks for the WhatsApp sign-in",
               "ok": true,
               "tags": [],
               "tests": [
@@ -1562,19 +399,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "critical",
-                  "projectName": "critical",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
                   "results": [],
                   "status": "skipped"
                 }
               ],
-              "id": "dfc1c913b924a5933de3-7183853924f0e1c94b19",
-              "file": "critical/customer-cannot-use-tabs.spec.ts",
-              "line": 59,
+              "id": "f9637575cf8dd706ddbb-6176cdb7e17cfd35e454",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 259,
               "column": 7
             },
             {
-              "title": "[REQ-120][AC6] [US-B2.4] the checkout offers no tab options",
+              "title": "AC2: Customer checkout submission creates an order (signed-in; guest checkout retired)",
               "ok": true,
               "tags": [],
               "tests": [
@@ -1582,19 +419,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "critical",
-                  "projectName": "critical",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
                   "results": [],
                   "status": "skipped"
                 }
               ],
-              "id": "dfc1c913b924a5933de3-54968ec98e6961fb1766",
-              "file": "critical/customer-cannot-use-tabs.spec.ts",
-              "line": 70,
+              "id": "f9637575cf8dd706ddbb-b65dbaff28164bf69143",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 310,
               "column": 7
             },
             {
-              "title": "[REQ-120][AC6] [US-B2.4] the public API refuses a tab on a customer order",
+              "title": "AC3: Customer checkout offers no manual or admin payment options; Pay starts the gateway",
               "ok": true,
               "tags": [],
               "tests": [
@@ -1602,84 +439,155 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "critical",
-                  "projectName": "critical",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
                   "results": [],
                   "status": "skipped"
                 }
               ],
-              "id": "dfc1c913b924a5933de3-f203831d0635047f2d88",
-              "file": "critical/customer-cannot-use-tabs.spec.ts",
-              "line": 123,
-              "column": 7
-            },
-            {
-              "title": "[REQ-120][AC6] [US-B2.4] the public tab routes refuse a customer",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical",
-                  "projectName": "critical",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "dfc1c913b924a5933de3-e241c63466311aa5b2f9",
-              "file": "critical/customer-cannot-use-tabs.spec.ts",
-              "line": 141,
-              "column": 7
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "requirements-verification.spec.ts",
-      "file": "requirements-verification.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Section 5.5: Orders Page",
-          "file": "requirements-verification.spec.ts",
-          "line": 357,
-          "column": 6,
-          "specs": [
-            {
-              "title": "REQ-120: customer orders/tabs page is gone (tabs are staff-only)",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "critical",
-                  "projectName": "critical",
-                  "results": [],
-                  "status": "skipped"
-                }
-              ],
-              "id": "bffb09ad17d216fc77a3-3e1e895e485c12cb106a",
-              "file": "requirements-verification.spec.ts",
-              "line": 364,
+              "id": "f9637575cf8dd706ddbb-a970cbe68519f1b933c1",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 381,
               "column": 7
             }
           ]
         },
         {
-          "title": "Section 8: Tab System",
-          "file": "requirements-verification.spec.ts",
-          "line": 1111,
+          "title": "REQ-084 — Express create order order type selector",
+          "file": "smoke/req-084-checkout-separation.spec.ts",
+          "line": 440,
           "column": 6,
           "specs": [
             {
-              "title": "REQ-120: customer tabs page no longer exists",
+              "title": "AC4: Pickup time field appears when Pickup selected",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9637575cf8dd706ddbb-8ffba80f3159368ab910",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 453,
+              "column": 17
+            },
+            {
+              "title": "AC5: Delivery address fields appear when Delivery selected",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9637575cf8dd706ddbb-7d680cf9fbde0e527789",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 472,
+              "column": 17
+            },
+            {
+              "title": "[REQ-084][AC10] Customer info fields appear for pickup/delivery",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9637575cf8dd706ddbb-07f23c9a9b2c9bc2138a",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 492,
+              "column": 17
+            },
+            {
+              "title": "AC4: Pickup time is required before submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9637575cf8dd706ddbb-45f6176d2129b86b4072",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 512,
+              "column": 17
+            },
+            {
+              "title": "AC5: Delivery address fields are required before submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9637575cf8dd706ddbb-e865dbdaf10f1e9145cc",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 540,
+              "column": 17
+            },
+            {
+              "title": "AC10: Customer info fields are required before submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9637575cf8dd706ddbb-9bc4ed8ec876f2380711",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 570,
+              "column": 17
+            }
+          ]
+        },
+        {
+          "title": "REQ-084 — Admin tab checkout (manual payment)",
+          "file": "smoke/req-084-checkout-separation.spec.ts",
+          "line": 603,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[REQ-084][AC7] AdminTabCheckoutForm renders — no redirect",
               "ok": true,
               "tags": [],
               "tests": [
@@ -1687,16 +595,36 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "critical",
-                  "projectName": "critical",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
                   "results": [],
                   "status": "skipped"
                 }
               ],
-              "id": "bffb09ad17d216fc77a3-d147a072808f362c8448",
-              "file": "requirements-verification.spec.ts",
-              "line": 1112,
-              "column": 7
+              "id": "f9637575cf8dd706ddbb-b89efd24f8964da7a614",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 617,
+              "column": 17
+            },
+            {
+              "title": "[REQ-084][AC11] No Monnify checkout URL — manual payment only",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9637575cf8dd706ddbb-11658d808af52970f6c6",
+              "file": "smoke/req-084-checkout-separation.spec.ts",
+              "line": 636,
+              "column": 17
             }
           ]
         }
@@ -1705,10 +633,10 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-10T21:14:45.219Z",
-    "duration": 1324.3310000000001,
+    "startTime": "2026-12-05T09:40:29.500Z",
+    "duration": 574.3129999999996,
     "expected": 0,
-    "skipped": 64,
+    "skipped": 15,
     "unexpected": 0,
     "flaky": 0
   }

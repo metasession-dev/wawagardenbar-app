@@ -147,6 +147,8 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
   });
 
   test.afterAll(async () => {
+    // Hooks have their own 30 s limit; the cache wait below needs more.
+    test.setTimeout(90_000);
     for (const id of orders) await cleanupOrderAndAlerts(id);
     await cleanupNotificationRows(customer._id);
     await cleanupMenuItem(itemId);
@@ -156,6 +158,11 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
       if (original) await col.replaceOne({ key: KEY }, original as any);
       else await col.deleteOne({ key: KEY });
     });
+    // The server keeps the switches in memory for 30 s (lib/whatsapp-send-gate
+    // CACHE_TTL_MS) and a direct database restore cannot clear that, so wait it
+    // out: otherwise the next spec runs with WhatsApp still switched off
+    // (#1145: booking-dashboard AC4, staff-notifications AC2).
+    await new Promise((resolve) => setTimeout(resolve, 31_000));
   });
 
   test.beforeEach(async () => {

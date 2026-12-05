@@ -58,6 +58,12 @@ const AGGREGATE_SPECS = [
   'checkout-closed-hours',
   // REQ-134: rewrites the free-delivery threshold and delivery fees.
   'checkout-free-delivery-threshold',
+  // #1145: rewrite shop-wide notification settings (systemsettings). At 2
+  // workers they switched WhatsApp off under booking-dashboard and overwrote
+  // each other's saves.
+  'whatsapp-notification-settings',
+  'staff-alert-rules',
+  'whatsapp-template-status',
 ];
 const aggregateProjects = AGGREGATE_SPECS.map((name, i) => ({
   name: `critical-aggregate-${name}`,
@@ -66,6 +72,10 @@ const aggregateProjects = AGGREGATE_SPECS.map((name, i) => ({
     `e2e/critical/${name.replace(/\./g, '\\.')}\\.spec\\.ts$`
   ),
   retries: 0,
+  // One at a time inside each spec too: fullyParallel would otherwise split a
+  // spec's tests across workers, and several of these rewrite shop-wide
+  // settings per test without a serial describe (#1145).
+  workers: 1,
   dependencies:
     i === 0 ? ['auth-setup'] : [`critical-aggregate-${AGGREGATE_SPECS[i - 1]}`],
 }));
@@ -75,12 +85,34 @@ const AGGREGATE_IGNORE = AGGREGATE_SPECS.map(
     new RegExp(`e2e/critical/${name.replace(/\./g, '\\.')}\\.spec\\.ts$`)
 );
 
+/**
+ * CI worker count (#1145). Only `smoke` and `critical` are built to run in
+ * parallel: `critical` runs the shared-row specs one at a time through the
+ * aggregate chain above, and smoke's specs also run inside `critical`.
+ * `regression` includes the aggregate specs directly (#996) and a run with no
+ * --project (the feature job's `--grep "$REQ_ID"`) runs the `regression` copy
+ * of a spec beside the chain's copy, so every other run keeps one worker.
+ * E2E_WORKERS overrides the parallel count; set it to 1 to roll back.
+ */
+const PARALLEL_SAFE_PROJECTS = ['smoke', 'critical'];
+const requestedProjects = process.argv.flatMap((arg, i, argv) => {
+  if (arg.startsWith('--project=')) return [arg.slice('--project='.length)];
+  if (arg === '--project' && argv[i + 1]) return [argv[i + 1]];
+  return [];
+});
+const parallelSafeRun =
+  requestedProjects.length > 0 &&
+  requestedProjects.every((p) => PARALLEL_SAFE_PROJECTS.includes(p));
+const CI_WORKERS = parallelSafeRun
+  ? Math.max(1, Number(process.env.E2E_WORKERS ?? 2) || 1)
+  : 1;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? CI_WORKERS : undefined,
   reporter: [
     ['html', { outputFolder: 'playwright-report' }],
     // CI keeps writing the tracked REQ-007 evidence file; a local run writes to

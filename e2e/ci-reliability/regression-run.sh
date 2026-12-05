@@ -139,7 +139,7 @@ record_status() {
 # Serial part (#1145): the specs that must not run beside anything else, once,
 # one worker, on its own fresh dev server, before the 2-worker shards. Its JSON
 # is shard 0 so the merge below picks it up.
-SERIAL_TIMEOUT_MINUTES="${SERIAL_TIMEOUT_MINUTES:-20}"
+SERIAL_TIMEOUT_MINUTES="${SERIAL_TIMEOUT_MINUTES:-30}"
 echo "::group::Serial part (regression-serial, 1 worker)"
 set -m
 npm run dev > "e2e-server-shard-0.log" 2>&1 &

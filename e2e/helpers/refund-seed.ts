@@ -53,13 +53,19 @@ export async function refundsFor(orderId: ObjectId): Promise<any[]> {
 export async function waitForRefunds(
   orderId: ObjectId,
   count: number,
-  timeoutMs = 15_000
+  timeoutMs = 15_000,
+  opts: { withRefundId?: boolean } = {}
 ): Promise<any[]> {
   const deadline = Date.now() + timeoutMs;
   let rows: any[] = [];
   while (Date.now() < deadline) {
     rows = await refundsFor(orderId);
-    if (rows.length >= count) return rows;
+    // withRefundId: the row is inserted before Paystack's refund id is saved
+    // on it; a webhook built from the earlier read has no id and answers 404.
+    const ready =
+      !opts.withRefundId ||
+      rows.slice(0, count).every((r) => r.paystackRefundId);
+    if (rows.length >= count && ready) return rows;
     await new Promise((r) => setTimeout(r, 300));
   }
   return rows;

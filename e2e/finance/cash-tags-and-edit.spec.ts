@@ -269,6 +269,9 @@ adminTest.describe('REQ-106: Current Cash Position section', () => {
         return closing.textContent();
       };
 
+      // The section shows "not tracked" until its own request returns, and
+      // that request starts after the report's; read only once both settled.
+      await page.waitForLoadState('networkidle');
       const beforeSwitch = await readClosing();
 
       // Switch to the "Date Range" tab — the report content changes, but
@@ -277,8 +280,8 @@ adminTest.describe('REQ-106: Current Cash Position section', () => {
       const last7 = page.locator('button', { hasText: /Last 7 Days/i });
       if (await last7.count()) {
         await last7.click();
-        await page.waitForTimeout(500);
       }
+      await page.waitForLoadState('networkidle');
 
       const afterSwitch = await readClosing();
       expect(afterSwitch).toBe(beforeSwitch);
@@ -528,8 +531,13 @@ superAdminTest.describe('REQ-106: Cash Position adjustment', () => {
       await evidenceShot(page, 'REQ-106', 6, 'adjustment-dialog-filled');
       await dialog.locator('button', { hasText: /^Save$/ }).click();
 
+      // Scope to the visible toast: the bare text also matches Radix's
+      // screen-reader copy of it (strict-mode violation) when the
+      // "Position corrected" branch runs, i.e. a balance already exists.
       await expect(
-        page.getByText(/Opening balance set|Position corrected/i)
+        page
+          .getByRole('region', { name: /Notifications/i })
+          .locator('li', { hasText: /Opening balance set|Position corrected/i })
       ).toBeVisible({ timeout: 10000 });
 
       const summary = page.locator('[data-testid="cash-position-summary"]');

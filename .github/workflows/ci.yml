@@ -1483,6 +1483,10 @@ jobs:
             - 'scripts/validate-compliance-artifacts.sh'
             - 'scripts/validate-commits.sh'
             - 'scripts/check-requirement-jsdoc.sh'
+            - 'docs/**'
+            - '.devaudit/**'
+            - '.github/ISSUE_TEMPLATE/**'
+            - '**/*.md'
         run: bash scripts/ci-plan.sh
 
   # Fragment of ci.yml (DevAudit-Installer#1335): the feature E2E jobs, Playwright.
@@ -1969,6 +1973,10 @@ jobs:
             - 'scripts/validate-compliance-artifacts.sh'
             - 'scripts/validate-commits.sh'
             - 'scripts/check-requirement-jsdoc.sh'
+            - 'docs/**'
+            - '.devaudit/**'
+            - '.github/ISSUE_TEMPLATE/**'
+            - '**/*.md'
         run: |
           git fetch --no-tags origin "${RELEASE_BRANCH}:refs/remotes/origin/${RELEASE_BRANCH}" 2>/dev/null || true
           read -r GATED_SHA GATED_KIND < <(bash scripts/provenance-gated-commit.sh gated-commit "origin/${RELEASE_BRANCH}" "$HEAD_SHA")

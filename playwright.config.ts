@@ -102,6 +102,12 @@ const REGRESSION_SERIAL_FILES = [
   'orders/admin-pay-tab-tip-method',
   'admin/by-main-category-report-export',
   'reports/profitability-attribution',
+  // Found by the first 2-worker regression run (#1145): shop-wide counts,
+  // the cash position, and the shared menu admin pages.
+  'kitchen/inventory-tabs',
+  'finance/cash-tags-and-edit',
+  'admin/menu-edit-all',
+  'admin/price-management-triple-price',
 ];
 const REGRESSION_SERIAL = REGRESSION_SERIAL_FILES.map(
   (file) => new RegExp(`e2e/${file.replace(/\./g, '\\.')}\\.spec\\.ts$`)

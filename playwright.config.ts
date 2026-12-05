@@ -86,6 +86,28 @@ const AGGREGATE_IGNORE = AGGREGATE_SPECS.map(
 );
 
 /**
+ * Specs the full regression run executes one at a time (#1145), once, before
+ * the parallel shards: the aggregate chain above plus the feature specs outside
+ * e2e/critical that rewrite shop-wide settings or a shared inventory row, or
+ * read shop-wide report totals. `regression` ignores them and runs 2-wide.
+ */
+const REGRESSION_SERIAL_FILES = [
+  ...AGGREGATE_SPECS.map((name) => `critical/${name}`),
+  'admin/main-categories-config',
+  'admin/pricing-windows',
+  'customer/menu-price-window-display',
+  'admin-order-inventory-delta.kitchen-display',
+  'admin-order-inventory-delta.orders-page',
+  'kitchen/daily-report-regression',
+  'orders/admin-pay-tab-tip-method',
+  'admin/by-main-category-report-export',
+  'reports/profitability-attribution',
+];
+const REGRESSION_SERIAL = REGRESSION_SERIAL_FILES.map(
+  (file) => new RegExp(`e2e/${file.replace(/\./g, '\\.')}\\.spec\\.ts$`)
+);
+
+/**
  * CI worker count (#1145). Only `smoke` and `critical` are built to run in
  * parallel: `critical` runs the shared-row specs one at a time through the
  * aggregate chain above, and smoke's specs also run inside `critical`.
@@ -94,7 +116,7 @@ const AGGREGATE_IGNORE = AGGREGATE_SPECS.map(
  * of a spec beside the chain's copy, so every other run keeps one worker.
  * E2E_WORKERS overrides the parallel count; set it to 1 to roll back.
  */
-const PARALLEL_SAFE_PROJECTS = ['smoke', 'critical'];
+const PARALLEL_SAFE_PROJECTS = ['smoke', 'critical', 'regression'];
 const requestedProjects = process.argv.flatMap((arg, i, argv) => {
   if (arg.startsWith('--project=')) return [arg.slice('--project='.length)];
   if (arg === '--project' && argv[i + 1]) return [argv[i + 1]];
@@ -190,6 +212,16 @@ export default defineConfig({
       name: 'regression',
       use: { ...devices['Desktop Chrome'] },
       testMatch: /\.spec\.ts$/,
+      testIgnore: REGRESSION_SERIAL,
+      dependencies: ['auth-setup'],
+    },
+    // The regression run's one-at-a-time part (#1145). regression-run.sh runs
+    // it once before the shards; a scoped run asks for both projects.
+    {
+      name: 'regression-serial',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: REGRESSION_SERIAL,
+      workers: 1,
       dependencies: ['auth-setup'],
     },
   ],

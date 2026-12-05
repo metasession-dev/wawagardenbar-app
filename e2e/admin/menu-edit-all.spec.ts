@@ -246,15 +246,25 @@ superAdminTest.describe('REQ-102: Bulk "Edit All" menu page', () => {
       await expect(availabilitySwitch).toBeVisible();
       const wasChecked =
         (await availabilitySwitch.getAttribute('data-state')) === 'checked';
+      // The switch saves through a server action and is disabled while it
+      // runs; reloading before the action returns can cancel the save.
+      const saved = page.waitForResponse(
+        (r) =>
+          r.request().method() === 'POST' &&
+          !!r.request().headers()['next-action']
+      );
       await availabilitySwitch.click();
+      await saved;
+      await expect(availabilitySwitch).toBeEnabled();
 
       await page.reload({ waitUntil: 'domcontentloaded' });
       const reloadedSwitch = page.locator(
         `[data-testid="edit-all-available-${handle!.itemId}"]`
       );
-      const isCheckedNow =
-        (await reloadedSwitch.getAttribute('data-state')) === 'checked';
-      expect(isCheckedNow).toBe(!wasChecked);
+      await expect(reloadedSwitch).toHaveAttribute(
+        'data-state',
+        wasChecked ? 'unchecked' : 'checked'
+      );
     }
   );
 });

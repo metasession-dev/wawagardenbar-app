@@ -66,6 +66,10 @@ const aggregateProjects = AGGREGATE_SPECS.map((name, i) => ({
     `e2e/critical/${name.replace(/\./g, '\\.')}\\.spec\\.ts$`
   ),
   retries: 0,
+  // One at a time inside each spec too: fullyParallel would otherwise split a
+  // spec's tests across workers, and several of these rewrite shop-wide
+  // settings per test without a serial describe (#1145).
+  workers: 1,
   dependencies:
     i === 0 ? ['auth-setup'] : [`critical-aggregate-${AGGREGATE_SPECS[i - 1]}`],
 }));

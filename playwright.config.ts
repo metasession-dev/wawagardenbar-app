@@ -108,6 +108,9 @@ const REGRESSION_SERIAL_FILES = [
   'finance/cash-tags-and-edit',
   'admin/menu-edit-all',
   'admin/price-management-triple-price',
+  // Second run: reads the newest expense-linked row, which may be another
+  // worker's.
+  'kitchen/expense-link',
 ];
 const REGRESSION_SERIAL = REGRESSION_SERIAL_FILES.map(
   (file) => new RegExp(`e2e/${file.replace(/\./g, '\\.')}\\.spec\\.ts$`)

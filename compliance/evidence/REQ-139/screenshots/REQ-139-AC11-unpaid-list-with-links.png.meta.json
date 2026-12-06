@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-139",
+  "ac": 11,
+  "slug": "unpaid-list-with-links",
+  "specFile": "e2e/critical/daily-report-unpaid-and-prior-days.spec.ts",
+  "capturedAt": "2026-12-06T09:58:48.434Z"
+}

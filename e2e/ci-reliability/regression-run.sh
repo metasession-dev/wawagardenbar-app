@@ -69,13 +69,23 @@ stop_server() {
   kill -9 "$pid" 2>/dev/null || true
 }
 
+# #1153: `next dev` compiles a route on its first request, and a connection
+# can reset while it does. Warm the page routes tests navigate to AND the API
+# routes they call directly. A GET is enough to compile a route, even one that
+# only handles POST (it answers 405). The webhook routes are called through
+# helpers, so the grep for `request.<method>('/api/...')` does not see them.
 warm_routes() {
-  grep -ohrE "page\.goto\('/[^']*'\)" e2e/ \
-    | sed -E "s/page\.goto\('(.*)'\)/\1/" \
+  {
+    grep -ohrE "page\.goto\('/[^']*'\)" e2e/ \
+      | sed -E "s/page\.goto\('(.*)'\)/\1/"
+    grep -ohrE "request\.(get|post|put|patch|delete)\(\s*['\"\`]/api/[^'\"\`?\$]*" e2e/ \
+      | sed -E "s/.*['\"\`]//"
+    printf '%s\n' /api/webhooks/paystack /api/webhooks/monnify /api/webhooks/whatsapp
+  } \
     | sed -E 's/\?.*//' \
     | sort -u \
     | while read -r route; do
-        curl -sf -o /dev/null --max-time 20 "http://localhost:3000$route" || true
+        curl -s -o /dev/null --max-time 20 "http://localhost:3000$route" || true
       done
 }
 

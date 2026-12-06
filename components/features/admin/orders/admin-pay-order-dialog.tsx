@@ -460,10 +460,7 @@ export function AdminPayOrderDialog({
               {isProcessing ? 'Processing...' : 'Complete Payment'}
             </Button>
           ) : paymentMethod === 'partial' ? (
-            <Button
-              onClick={handlePartialPayment}
-              disabled={isProcessing || selectedKeys.length === 0}
-            >
+            <Button onClick={handlePartialPayment} disabled={isProcessing}>
               {isProcessing ? 'Processing...' : 'Record Partial Payment'}
             </Button>
           ) : (

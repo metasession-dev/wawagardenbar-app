@@ -644,11 +644,7 @@ export function AdminPayTabDialog({
               <Button
                 className="w-full"
                 onClick={handlePartialPayment}
-                disabled={
-                  isSubmitting ||
-                  !partialNote.trim() ||
-                  selectedKeys.length === 0
-                }
+                disabled={isSubmitting || !partialNote.trim()}
               >
                 {isSubmitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

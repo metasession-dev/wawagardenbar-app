@@ -35,20 +35,20 @@ Wawa Garden Bar is a restaurant and bar. Staff take orders at tables, keep tabs 
 
 ## 4. Environment
 
-| Item             | Value                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------------------- |
-| URL              | https://wawagardenbar-uat.ostendo.io/                                                                 |
-| Environment name | UAT                                                                                                   |
-| Browser / device | Current Chrome on a laptop; one pass on a phone-sized window for the payment dialogs                  |
-| Data state       | UAT holds test orders and tabs; create your own tab and order for these steps and do not touch others |
+| Item             | Value                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| URL              | https://wawagardenbar-uat.ostendo.io/                                                                                                        |
+| Environment name | UAT                                                                                                                                          |
+| Browser / device | Current Chrome on a laptop; one pass on a phone-sized window for the payment dialogs                                                         |
+| Data state       | UAT holds test orders and tabs; create your own tab for steps 1 to 5, use the seeded `UAT139-` records for the rest, and do not touch others |
 
 ## 5. Accounts and prerequisites
 
-| Role  | Account               | What it can do                       | How credentials are delivered |
-| ----- | --------------------- | ------------------------------------ | ----------------------------- |
-| Admin | the UAT admin account | take payments, open the Daily Report | out of band, by the operator  |
+| Role  | Account               | What it can do                       | How credentials are delivered                                                                                          |
+| ----- | --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Admin | the UAT admin account | take payments, open the Daily Report | environment variables `UAT_TEST_ADMIN_USERNAME` and `UAT_TEST_ADMIN_PASSWORD` (from `.env.uat.local`; names only here) |
 
-**Prerequisites the operator completes first** (initial each in the execution record): the build is deployed to UAT; the admin account works; at least three menu items are available for ordering.
+**Prerequisites** (initial each in the execution record): the build is deployed to UAT; the admin account works; at least three menu items are available for ordering. **Fixtures:** the data for steps 6, 9, 10, 11, 12 and 14 is created by `./scripts/seed-uat-req139.sh` (see the Preparation section of the procedure). The operator authorises the agent to run that script against the UAT database in an agent-executed run (REQ-139, 2026-12-06); it touches only `UAT139-` records.
 
 ## 6. Tester rules
 

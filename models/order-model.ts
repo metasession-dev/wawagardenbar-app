@@ -49,6 +49,8 @@ const orderItemSchema = new Schema<IOrderItem>(
     specialInstructions: { type: String },
     subtotal: { type: Number, required: true, min: 0 },
     costPerUnit: { type: Number, required: true, min: 0, default: 0 },
+    // REQ-139: 'portion' = costPerUnit already scaled to this line's portion.
+    costBasis: { type: String, enum: ['portion'] },
     totalCost: { type: Number, required: true, min: 0, default: 0 },
     grossProfit: { type: Number, required: true, default: 0 },
     profitMargin: { type: Number, required: true, default: 0 },

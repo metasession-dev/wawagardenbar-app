@@ -16,6 +16,7 @@ import {
   watCalendarDateKey,
 } from '@/lib/business-date';
 import { SystemSettingsService } from '@/services/system-settings-service';
+import { reportLineCostPerUnit, scaledPortionCost } from '@/lib/portion-cost';
 
 /**
  * WAT (West Africa Time) is UTC+1.
@@ -251,6 +252,8 @@ export class FinancialReportService {
           menuItemId?: { toString(): string } | string;
           quantity: number;
           costPerUnit?: number;
+          costBasis?: string;
+          portionSize?: string;
         }>;
       }>
     >();
@@ -264,7 +267,8 @@ export class FinancialReportService {
     let totalCost = 0;
     for (const order of writtenOffOrders) {
       for (const item of order.items ?? []) {
-        let costPerUnit = item.costPerUnit || 0;
+        // REQ-139 AC13: scale legacy full-portion costs to the sold portion.
+        let costPerUnit = item.costPerUnit ? reportLineCostPerUnit(item) : 0;
         if (!costPerUnit && item.menuItemId) {
           const itemId = item.menuItemId.toString();
           if (!costPerUnitCache.has(itemId)) {
@@ -273,7 +277,10 @@ export class FinancialReportService {
             } | null>();
             costPerUnitCache.set(itemId, menuItem?.costPerUnit ?? 0);
           }
-          costPerUnit = costPerUnitCache.get(itemId) ?? 0;
+          costPerUnit = scaledPortionCost(
+            costPerUnitCache.get(itemId) ?? 0,
+            item.portionSize
+          );
         }
         totalCost += costPerUnit * (item.quantity ?? 0);
       }
@@ -399,6 +406,7 @@ export class FinancialReportService {
         costPerUnit?: number;
         mainCategoryAtSale?: string;
         portionSize?: string;
+        costBasis?: string;
       }>;
     }>
   ): Promise<void> {
@@ -425,8 +433,10 @@ export class FinancialReportService {
         const existing = itemMap.get(itemId);
 
         if (existing) {
-          const lineCostPerUnit =
-            item.costPerUnit || existing.resolvedCostPerUnit || 0;
+          // REQ-139 AC13: legacy stored cost is a full-portion cost — scale it.
+          const lineCostPerUnit = item.costPerUnit
+            ? reportLineCostPerUnit(item)
+            : existing.resolvedCostPerUnit || 0;
           const lineRevenue = item.subtotal ?? item.price * item.quantity;
           const lineCost = lineCostPerUnit * item.quantity;
           existing.quantity += item.quantity;
@@ -440,8 +450,10 @@ export class FinancialReportService {
             item.mainCategoryAtSale ?? menuItem?.mainCategory;
           if (!mainCategoryAtSale) continue;
 
-          const resolvedCostPerUnit =
-            item.costPerUnit || menuItem?.costPerUnit || 0;
+          const resolvedCostPerUnit = reportLineCostPerUnit({
+            ...item,
+            menuCostPerUnit: menuItem?.costPerUnit,
+          });
           const lineRevenue = item.subtotal ?? item.price * item.quantity;
           const lineCost = resolvedCostPerUnit * item.quantity;
           itemMap.set(itemId, {
@@ -1164,8 +1176,10 @@ export class FinancialReportService {
         const existing = itemMap.get(itemId);
 
         if (existing) {
-          const lineCostPerUnit =
-            item.costPerUnit || existing.resolvedCostPerUnit || 0;
+          // REQ-139 AC13: legacy stored cost is a full-portion cost — scale it.
+          const lineCostPerUnit = item.costPerUnit
+            ? reportLineCostPerUnit(item)
+            : existing.resolvedCostPerUnit || 0;
           const lineRevenue = item.subtotal ?? item.price * item.quantity;
           const lineCost = lineCostPerUnit * item.quantity;
           existing.quantity += item.quantity;
@@ -1183,8 +1197,10 @@ export class FinancialReportService {
           const mainCategory =
             item.mainCategoryAtSale ?? menuItem?.mainCategory;
           if (!category || !mainCategory) continue;
-          const resolvedCostPerUnit =
-            item.costPerUnit || menuItem?.costPerUnit || 0;
+          const resolvedCostPerUnit = reportLineCostPerUnit({
+            ...item,
+            menuCostPerUnit: menuItem?.costPerUnit,
+          });
           const lineRevenue = item.subtotal ?? item.price * item.quantity;
           const lineCost = resolvedCostPerUnit * item.quantity;
           itemMap.set(itemId, {

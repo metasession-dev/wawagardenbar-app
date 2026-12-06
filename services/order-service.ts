@@ -8,6 +8,7 @@ import { deriveBusinessDate } from '@/lib/business-date';
 import { SystemSettingsService } from './system-settings-service';
 import MenuItemModel from '@/models/menu-item-model';
 import { LIVE_QUEUE_GATE } from '@/lib/order-queue-gate';
+import { scaledPortionCost } from '@/lib/portion-cost';
 import { StaffNotificationService } from '@/services/staff-notification-service';
 
 /**
@@ -102,7 +103,12 @@ export class OrderService {
           item.menuItemId.toString()
         );
 
-        const costPerUnit = pricing?.costPerUnit || 0;
+        // REQ-139 AC13: pricing.costPerUnit is the FULL-portion cost; scale it
+        // to the sold portion (half 0.5, quarter 0.25).
+        const costPerUnit = scaledPortionCost(
+          pricing?.costPerUnit || 0,
+          item.portionSize
+        );
         const totalCost = costPerUnit * item.quantity;
         const grossProfit = item.subtotal - totalCost;
         const profitMargin =
@@ -115,6 +121,7 @@ export class OrderService {
         return {
           ...item,
           costPerUnit,
+          costBasis: 'portion' as const,
           totalCost,
           grossProfit,
           profitMargin,

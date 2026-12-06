@@ -44,6 +44,8 @@ export interface IOrderItem {
   specialInstructions?: string;
   subtotal: number;
   costPerUnit: number;
+  /** REQ-139: 'portion' = costPerUnit already scaled to this line's portion; absent = legacy full-portion cost. */
+  costBasis?: 'portion';
   totalCost: number;
   grossProfit: number;
   profitMargin: number;

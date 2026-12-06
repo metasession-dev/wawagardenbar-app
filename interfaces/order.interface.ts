@@ -1,5 +1,6 @@
 import { Types } from 'mongoose';
 import type { PaymentMethod } from './payment-method.interface';
+import type { IPartialPayment } from './tab.interface';
 
 /**
  * @requirement REQ-087 — Per-item inventory deduction tracking types
@@ -60,6 +61,10 @@ export interface IOrderItem {
   priceOverrideReason?: string;
   priceOverriddenBy?: Types.ObjectId;
   priceOverriddenAt?: Date;
+  /** REQ-139: set when a partial payment covers this line; absent = unpaid. */
+  paidAt?: Date;
+  /** REQ-139: the partial-payment row (on the tab or order) that paid this line. */
+  paidViaPaymentId?: Types.ObjectId;
 }
 
 export interface IDeliveryDetails {
@@ -181,6 +186,8 @@ export interface IOrder {
   paymentLinkSentAt?: Date;
   cancelReason?: string;
   paidAt?: Date;
+  /** REQ-139: partial payments on a single order (same row shape as a tab's). */
+  partialPayments?: IPartialPayment[];
   businessDate?: Date;
   deliveryDetails?: IDeliveryDetails;
   pickupDetails?: IPickupDetails;

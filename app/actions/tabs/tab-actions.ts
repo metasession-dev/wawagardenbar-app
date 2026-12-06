@@ -419,12 +419,45 @@ export async function getDashboardFilteredTabsAction(filters: {
 }
 
 /**
+ * @requirement REQ-139 AC1 — payable item lines (with paid state) for the
+ * partial-payment dialog. Staff only.
+ */
+export async function getTabPaymentLinesAction(tabId: string): Promise<
+  ActionResult<{
+    lines: Awaited<ReturnType<typeof TabService.getPaymentLines>>;
+  }>
+> {
+  try {
+    const cookieStore = await cookies();
+    const session = await getIronSession<SessionData>(
+      cookieStore,
+      sessionOptions
+    );
+    if (
+      !session.userId ||
+      !hasAnyRole(session, ['csr', 'manager', 'admin', 'super-admin'])
+    ) {
+      return { success: false, error: 'Unauthorized' };
+    }
+    const lines = await TabService.getPaymentLines(tabId);
+    return { success: true, data: { lines } };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to load items',
+    };
+  }
+}
+
+/**
  * @requirement REQ-012 - Record a partial payment on an open tab
  * @requirement REQ-035 - optional tipAmount on the partial-payment row
  * @requirement REQ-036 - optional tipPaymentMethod independent of paymentType
  */
 export async function recordPartialPaymentAction(params: {
   tabId: string;
+  /** REQ-139 — the order lines this payment covers; required. */
+  selectedLines: Array<{ orderId: string; lineIndex: number }>;
   amount: number;
   note: string;
   paymentType: 'cash' | 'transfer' | 'card';
@@ -453,6 +486,18 @@ export async function recordPartialPaymentAction(params: {
       return { success: false, error: 'Tab ID is required' };
     }
 
+    // REQ-139 AC4 — a partial payment must name the items it covers.
+    if (
+      !Array.isArray(params.selectedLines) ||
+      params.selectedLines.length === 0
+    ) {
+      return {
+        success: false,
+        error:
+          'Partial payment selected: tick every menu item this payment is for.',
+      };
+    }
+
     if (!params.amount || params.amount <= 0) {
       return { success: false, error: 'A valid payment amount is required' };
     }
@@ -466,6 +511,7 @@ export async function recordPartialPaymentAction(params: {
 
     const tab = await TabService.recordPartialPayment({
       tabId: params.tabId,
+      selectedLines: params.selectedLines,
       amount: params.amount,
       note: params.note,
       paymentType: params.paymentType,

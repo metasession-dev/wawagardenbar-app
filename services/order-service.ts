@@ -1464,7 +1464,7 @@ export class OrderService {
 
     // REQ-139 — a full payment settles every line still unpaid after any
     // earlier partial payments.
-    for (const line of order.items) {
+    for (const line of order.items ?? []) {
       if (!line.paidAt) line.paidAt = order.paidAt;
     }
 

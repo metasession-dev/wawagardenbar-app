@@ -17,6 +17,13 @@ import {
 } from '@/lib/business-date';
 import { SystemSettingsService } from '@/services/system-settings-service';
 import { reportLineCostPerUnit, scaledPortionCost } from '@/lib/portion-cost';
+import { loadItemBuckets } from '@/services/report-item-bucket-service';
+import {
+  groupByCategory,
+  groupByDocument,
+  type BucketLine,
+  type DocumentTotal,
+} from '@/lib/report-item-buckets';
 
 /**
  * WAT (West Africa Time) is UTC+1.
@@ -64,8 +71,66 @@ export interface ReportCategoryBreakdown {
   label: string;
   unmapped?: boolean;
   revenue: { items: ReportRevenueItem[]; totalRevenue: number };
-  costs: { items: ReportCostItem[]; totalCost: number };
+  /**
+   * `totalCost` includes `unpaidCost` (REQ-139 AC7): food and drink already
+   * consumed but not yet paid is cost of goods sold.
+   */
+  costs: { items: ReportCostItem[]; totalCost: number; unpaidCost?: number };
   grossProfit: number;
+}
+
+/**
+ * @requirement REQ-139 AC7–AC12 — items by payment state (ADR-017). Each item
+ * appears once: sold-and-paid (in `categories`), sold-unpaid, or
+ * paid-for-earlier-sale (`priorDays`).
+ */
+export interface ReportItemBuckets {
+  unpaid: {
+    totalRevenue: number;
+    totalCost: number;
+    categories: Array<{
+      slug: string;
+      label: string;
+      totalRevenue: number;
+      totalCost: number;
+    }>;
+    lines: Array<{
+      orderNumber: string;
+      orderId: string;
+      tabNumber?: string;
+      tabId?: string;
+      name: string;
+      quantity: number;
+      amount: number;
+      mainCategory: string;
+    }>;
+  };
+  priorDays: {
+    /** One entry per tab, or per order not on a tab (no individual items). */
+    documents: DocumentTotal[];
+    subtotal: number;
+    categories: Array<{
+      slug: string;
+      label: string;
+      total: number;
+      items: Array<{
+        name: string;
+        price: number;
+        quantity: number;
+        total: number;
+      }>;
+    }>;
+  };
+  /** Payments recorded before item allocation existed. */
+  unallocatedPayments: { total: number; documents: DocumentTotal[] };
+  reconciliation: {
+    /** Money received (headline Total Revenue). */
+    received: number;
+    /** Sold-and-paid items + prior-day receipts + unallocated payments. */
+    accounted: number;
+    /** received − accounted: fees, tax, discounts or rounding. */
+    difference: number;
+  };
 }
 
 export interface DailySummaryReport {
@@ -143,6 +208,8 @@ export interface DailySummaryReport {
     total: number;
   };
   netProfit: number;
+  /** REQ-139 — unpaid items, prior-day receipts, unallocated payments. */
+  itemBuckets?: ReportItemBuckets;
   metrics: {
     grossProfitMargin: number;
     netProfitMargin: number;
@@ -570,7 +637,169 @@ export class FinancialReportService {
       }
     }
 
+    // REQ-139 — partial payments taken on single (non-tab) orders count as
+    // money received on the day they were taken (same rules as tab rows).
+    const ordersWithPartials = (await OrderModel.find({
+      'partialPayments.paidAt': { $gte: legacyStartDate, $lte: legacyEndDate },
+    }).lean()) as unknown as Array<{
+      partialPayments?: Array<{
+        amount?: number;
+        paymentType?: string;
+        paidAt?: Date;
+        tipAmount?: number;
+        tipPaymentMethod?: string;
+      }>;
+    }>;
+    for (const order of ordersWithPartials) {
+      for (const pp of order.partialPayments ?? []) {
+        const paidAt = pp.paidAt ? new Date(pp.paidAt) : null;
+        if (!paidAt || paidAt < legacyStartDate || paidAt > legacyEndDate) {
+          continue;
+        }
+        const method = pp.paymentType as string;
+        const amount = pp.amount || 0;
+        const tip = pp.tipAmount || 0;
+        if (method && validMethods.includes(method)) {
+          paymentBreakdown[method] += amount;
+        } else {
+          paymentBreakdown.unspecified += amount;
+        }
+        paymentBreakdown.total += amount;
+        totalPartialPayments += amount;
+        if (tipsBreakdown && tip > 0) {
+          const tipMethod = pp.tipPaymentMethod ?? method;
+          if (tipMethod && validMethods.includes(tipMethod)) {
+            tipsBreakdown[tipMethod] += tip;
+          } else {
+            tipsBreakdown.unspecified += tip;
+          }
+          tipsBreakdown.total += tip;
+        }
+      }
+    }
+
     return { tabPartialTotals, totalPartialPayments };
+  }
+
+  /**
+   * @requirement REQ-139 AC7–AC11 — fill categories from sold-and-paid lines,
+   * add the cost of unpaid items to Cost of Goods Sold, and describe the
+   * unpaid / prior-day / unallocated buckets.
+   */
+  private static async applyItemBuckets(
+    report: DailySummaryReport,
+    params: {
+      startLabel: string;
+      endLabel: string;
+      cutoff: string;
+      legacyStart: Date;
+      legacyEnd: Date;
+      paidOrders: Parameters<typeof loadItemBuckets>[0]['paidOrders'];
+    }
+  ): Promise<void> {
+    const data = await loadItemBuckets(params);
+
+    // Sold-and-paid lines feed the existing category aggregation unchanged
+    // (the line cost is already scaled to its portion).
+    const asOrders = [
+      {
+        items: data.soldPaid.map((l: BucketLine) => ({
+          menuItemId: l.menuItemId,
+          name: l.name,
+          price: l.price,
+          quantity: l.quantity,
+          subtotal: l.amount,
+          costPerUnit: l.costPerUnit,
+          costBasis: 'portion',
+          portionSize: l.portionSize,
+          mainCategoryAtSale: l.mainCategory,
+        })),
+      },
+    ];
+    await FinancialReportService.aggregateItemsIntoCategories(report, asOrders);
+
+    const labelOf = (slug: string) =>
+      report.categories.find((c) => c.slug === slug)?.label ?? slug;
+
+    // Unpaid items: revenue stays apart; cost is cost of goods sold.
+    const unpaidByCat = groupByCategory(data.soldUnpaid);
+    for (const cat of unpaidByCat) {
+      let entry = report.categories.find((c) => c.slug === cat.mainCategory);
+      if (!entry) {
+        entry = {
+          slug: cat.mainCategory,
+          label: `Unmapped historical data (${cat.mainCategory})`,
+          unmapped: true,
+          revenue: { items: [], totalRevenue: 0 },
+          costs: { items: [], totalCost: 0 },
+          grossProfit: 0,
+        };
+        report.categories.push(entry);
+      }
+      entry.costs.unpaidCost = (entry.costs.unpaidCost ?? 0) + cat.cost;
+      entry.costs.totalCost += cat.cost;
+    }
+
+    const prior = groupByDocument(data.priorPaid);
+    const priorByCat = groupByCategory(data.priorPaid);
+
+    report.itemBuckets = {
+      unpaid: {
+        totalRevenue: unpaidByCat.reduce((s, c) => s + c.total, 0),
+        totalCost: unpaidByCat.reduce((s, c) => s + c.cost, 0),
+        categories: unpaidByCat.map((c) => ({
+          slug: c.mainCategory,
+          label: labelOf(c.mainCategory),
+          totalRevenue: c.total,
+          totalCost: c.cost,
+        })),
+        lines: data.soldUnpaid.map((l: BucketLine) => ({
+          orderNumber: l.orderNumber,
+          orderId: l.orderId,
+          tabNumber: l.tabNumber,
+          tabId: l.tabId,
+          name: l.name,
+          quantity: l.quantity,
+          amount: l.amount,
+          mainCategory: l.mainCategory,
+        })),
+      },
+      priorDays: {
+        documents: prior.documents,
+        subtotal: prior.subtotal,
+        categories: priorByCat.map((c) => ({
+          slug: c.mainCategory,
+          label: labelOf(c.mainCategory),
+          total: c.total,
+          items: c.items.map(({ name, price, quantity, total }) => ({
+            name,
+            price,
+            quantity,
+            total,
+          })),
+        })),
+      },
+      unallocatedPayments: data.unallocated,
+      // Filled in once headline Total Revenue is known (calculateCategoryTotals).
+      reconciliation: { received: 0, accounted: 0, difference: 0 },
+    };
+  }
+
+  /** @requirement REQ-139 — reconcile the headline to the buckets. */
+  private static reconcileItemBuckets(report: DailySummaryReport) {
+    const b = report.itemBuckets;
+    if (!b) return;
+    const paidItems = report.categories.reduce(
+      (t, c) => t + c.revenue.totalRevenue,
+      0
+    );
+    const accounted =
+      paidItems + b.priorDays.subtotal + b.unallocatedPayments.total;
+    b.reconciliation = {
+      received: report.revenue.totalRevenue,
+      accounted,
+      difference: report.revenue.totalRevenue - accounted,
+    };
   }
 
   /**
@@ -722,6 +951,15 @@ export class FinancialReportService {
     const validMethods = ['cash', 'card', 'transfer', 'ussd', 'phone'];
     for (const order of orders) {
       let amount = order.total || 0;
+      // REQ-139 — a standalone order's earlier partial payments were already
+      // counted when they were taken; only the remainder is new money.
+      if (!order.tabId && order.partialPayments?.length) {
+        const paidEarlier = order.partialPayments.reduce(
+          (sum: number, pp: { amount?: number }) => sum + (pp.amount || 0),
+          0
+        );
+        amount = Math.max(0, amount - paidEarlier);
+      }
       const method = order.paymentMethod as string | undefined;
 
       // Bucket order by orderType BEFORE the partial-payment subtraction.
@@ -788,12 +1026,20 @@ export class FinancialReportService {
 
     // Aggregate items by menu item into report.categories (REQ-100 follow-up:
     // shared with generateDateRangeReport — see aggregateItemsIntoCategories).
-    await FinancialReportService.aggregateItemsIntoCategories(report, orders);
+    await FinancialReportService.applyItemBuckets(report, {
+      startLabel: label,
+      endLabel: label,
+      cutoff,
+      legacyStart,
+      legacyEnd,
+      paidOrders: orders as never,
+    });
 
     // Calculate totals
     // totalRevenue = money actually received (payment breakdown total)
     // food/drink totals remain item-based for the detailed breakdown
     FinancialReportService.calculateCategoryTotals(report);
+    FinancialReportService.reconcileItemBuckets(report);
 
     // Fetch expenses for the date
     const expenses = await ExpenseModel.find({
@@ -988,6 +1234,15 @@ export class FinancialReportService {
     const validMethods = ['cash', 'card', 'transfer', 'ussd', 'phone'];
     for (const order of orders) {
       let amount = order.total || 0;
+      // REQ-139 — a standalone order's earlier partial payments were already
+      // counted when they were taken; only the remainder is new money.
+      if (!order.tabId && order.partialPayments?.length) {
+        const paidEarlier = order.partialPayments.reduce(
+          (sum: number, pp: { amount?: number }) => sum + (pp.amount || 0),
+          0
+        );
+        amount = Math.max(0, amount - paidEarlier);
+      }
       const method = order.paymentMethod as string | undefined;
 
       // Bucket by orderType BEFORE the partial-payment subtraction — see
@@ -1037,9 +1292,17 @@ export class FinancialReportService {
 
     // Aggregate items into report.categories (REQ-100 follow-up: shared with
     // generateDailySummary — see aggregateItemsIntoCategories).
-    await FinancialReportService.aggregateItemsIntoCategories(report, orders);
+    await FinancialReportService.applyItemBuckets(report, {
+      startLabel,
+      endLabel,
+      cutoff,
+      legacyStart,
+      legacyEnd,
+      paidOrders: orders as never,
+    });
 
     FinancialReportService.calculateCategoryTotals(report);
+    FinancialReportService.reconcileItemBuckets(report);
 
     // Fetch expenses
     const expenses = await ExpenseModel.find({

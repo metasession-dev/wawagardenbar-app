@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Dialog,
@@ -18,7 +18,13 @@ import { useToast } from '@/hooks/use-toast';
 import {
   completeTabPaymentManuallyAction,
   recordPartialPaymentAction,
+  getTabPaymentLinesAction,
 } from '@/app/actions/tabs/tab-actions';
+import {
+  PaymentItemPicker,
+  selectionTotal,
+  type PaymentLineView,
+} from '@/components/features/admin/payments/payment-item-picker';
 import { BusinessDayCheckbox } from '@/components/features/admin/business-day-checkbox';
 import { TipInputRow } from '@/components/features/orders/tip-input-row';
 import {
@@ -62,7 +68,13 @@ export function AdminPayTabDialog({
   );
   const [paymentReference, setPaymentReference] = useState('');
   const [comments, setComments] = useState('');
-  const [partialAmount, setPartialAmount] = useState('');
+  // REQ-139 — items this partial payment covers. Unchecked by default; the
+  // payment amount is calculated from them, not typed.
+  const [paymentLines, setPaymentLines] = useState<PaymentLineView[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  const [itemError, setItemError] = useState<string | null>(null);
+  const partialTotal = selectionTotal(paymentLines, selectedKeys);
+  const partialAmount = partialTotal > 0 ? String(partialTotal) : '';
   const [partialNote, setPartialNote] = useState('');
   const [partialPaymentType, setPartialPaymentType] = useState<
     'cash' | 'transfer' | 'card'
@@ -99,6 +111,25 @@ export function AdminPayTabDialog({
   const router = useRouter();
 
   const hasPartialPayments = outstandingBalance < total;
+
+  useEffect(() => {
+    if (!open || paymentMethod !== 'partial') return;
+    let cancelled = false;
+    (async () => {
+      const res = await getTabPaymentLinesAction(tabId);
+      if (cancelled) return;
+      if (res.success && res.data) {
+        setPaymentLines(res.data.lines);
+        setSelectedKeys([]);
+        setItemError(null);
+      } else {
+        setItemError(res.error || 'Could not load the items on this tab');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, paymentMethod, tabId]);
 
   async function handleManualPayment() {
     if (!paymentReference.trim()) {
@@ -158,21 +189,30 @@ export function AdminPayTabDialog({
   async function handlePartialPayment() {
     const amount = parseFloat(partialAmount);
 
-    if (!amount || amount <= 0) {
+    // REQ-139 AC4 — at least one item must be ticked; inline error.
+    if (selectedKeys.length === 0) {
+      setItemError(
+        'Partial payment selected: tick every menu item this payment is for.'
+      );
+      return;
+    }
+    setItemError(null);
+
+    // REQ-139 AC5 — ticking every unpaid item settles the tab: take the
+    // full-payment route instead of a partial payment.
+    const unpaidKeys = paymentLines.filter((l) => !l.paid).map((l) => l.key);
+    if (unpaidKeys.every((k) => selectedKeys.includes(k))) {
+      setPaymentMethod('manual');
       toast({
-        title: 'Error',
-        description: 'Please enter a valid payment amount',
-        variant: 'destructive',
+        title: 'This settles the whole tab',
+        description:
+          'Every unpaid item is ticked, so use Pay in full to close the tab.',
       });
       return;
     }
 
-    if (amount >= outstandingBalance) {
-      toast({
-        title: 'Error',
-        description: `Partial payment must be less than the outstanding balance (₦${outstandingBalance.toLocaleString()}). Use full payment to close the tab.`,
-        variant: 'destructive',
-      });
+    if (!amount || amount <= 0) {
+      setItemError('The selected items have no amount to pay.');
       return;
     }
 
@@ -187,8 +227,17 @@ export function AdminPayTabDialog({
 
     setIsSubmitting(true);
     try {
+      const keyToRef = new Map(
+        paymentLines.map((l) => [
+          l.key,
+          { orderId: l.orderId, lineIndex: l.lineIndex },
+        ])
+      );
       const result = await recordPartialPaymentAction({
         tabId,
+        selectedLines: selectedKeys.map(
+          (k) => keyToRef.get(k) as { orderId: string; lineIndex: number }
+        ),
         amount,
         note: partialNote.trim(),
         paymentType: partialPaymentType,
@@ -213,6 +262,8 @@ export function AdminPayTabDialog({
         }
         router.refresh();
       } else {
+        // REQ-139 — show validation problems next to the item list.
+        setItemError(result.error || 'Failed to record partial payment');
         toast({
           title: 'Error',
           description: result.error || 'Failed to record partial payment',
@@ -238,7 +289,8 @@ export function AdminPayTabDialog({
   function resetForm() {
     setPaymentReference('');
     setComments('');
-    setPartialAmount('');
+    setSelectedKeys([]);
+    setItemError(null);
     setPartialNote('');
     setPartialPaymentReference('');
     setTipAmount(0);
@@ -464,29 +516,20 @@ export function AdminPayTabDialog({
           {/* Partial Payment Form */}
           {paymentMethod === 'partial' && (
             <div className="space-y-4 p-4 border rounded-lg bg-muted/50">
-              <div className="space-y-2">
-                <Label htmlFor="partialAmount">Payment Amount *</Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                    ₦
-                  </span>
-                  <Input
-                    id="partialAmount"
-                    type="number"
-                    min="1"
-                    max={outstandingBalance - 1}
-                    step="any"
-                    placeholder="0.00"
-                    className="pl-7"
-                    value={partialAmount}
-                    onChange={(e) => setPartialAmount(e.target.value)}
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Outstanding balance: ₦{outstandingBalance.toLocaleString()}
-                </p>
-              </div>
+              <PaymentItemPicker
+                lines={paymentLines}
+                selected={selectedKeys}
+                onChange={(k) => {
+                  setSelectedKeys(k);
+                  setItemError(null);
+                }}
+                error={itemError}
+                disabled={isSubmitting}
+                idPrefix="tab-pay-item"
+              />
+              <p className="text-xs text-muted-foreground">
+                Outstanding balance: ₦{outstandingBalance.toLocaleString()}
+              </p>
 
               <div className="space-y-2">
                 <Label htmlFor="partialNote">
@@ -574,42 +617,34 @@ export function AdminPayTabDialog({
                 id="tab-partial-tip"
               />
 
-              {partialAmount &&
-                parseFloat(partialAmount) > 0 &&
-                parseFloat(partialAmount) < outstandingBalance && (
-                  <div className="p-3 bg-background rounded-md border text-sm space-y-1">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">
-                        Payment amount:
-                      </span>
-                      <span className="font-medium">
-                        ₦{parseFloat(partialAmount).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">
-                        Remaining after payment:
-                      </span>
-                      <span className="font-semibold">
-                        ₦
-                        {(
-                          outstandingBalance - parseFloat(partialAmount)
-                        ).toLocaleString()}
-                      </span>
-                    </div>
+              {partialAmount && parseFloat(partialAmount) > 0 && (
+                <div className="p-3 bg-background rounded-md border text-sm space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      Payment amount:
+                    </span>
+                    <span className="font-medium">
+                      ₦{parseFloat(partialAmount).toLocaleString()}
+                    </span>
                   </div>
-                )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      Remaining after payment:
+                    </span>
+                    <span className="font-semibold">
+                      ₦
+                      {(
+                        outstandingBalance - parseFloat(partialAmount)
+                      ).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               <Button
                 className="w-full"
                 onClick={handlePartialPayment}
-                disabled={
-                  isSubmitting ||
-                  !partialNote.trim() ||
-                  !partialAmount ||
-                  parseFloat(partialAmount) <= 0 ||
-                  parseFloat(partialAmount) >= outstandingBalance
-                }
+                disabled={isSubmitting || !partialNote.trim()}
               >
                 {isSubmitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

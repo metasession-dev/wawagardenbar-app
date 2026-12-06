@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-139",
+  "ac": 6,
+  "slug": "tab-already-paid-locked",
+  "specFile": "e2e/critical/partial-payment-item-selection.spec.ts",
+  "capturedAt": "2026-12-06T10:00:21.305Z"
+}

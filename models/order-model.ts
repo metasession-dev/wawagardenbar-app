@@ -49,6 +49,8 @@ const orderItemSchema = new Schema<IOrderItem>(
     specialInstructions: { type: String },
     subtotal: { type: Number, required: true, min: 0 },
     costPerUnit: { type: Number, required: true, min: 0, default: 0 },
+    // REQ-139: 'portion' = costPerUnit already scaled to this line's portion.
+    costBasis: { type: String, enum: ['portion'] },
     totalCost: { type: Number, required: true, min: 0, default: 0 },
     grossProfit: { type: Number, required: true, default: 0 },
     profitMargin: { type: Number, required: true, default: 0 },
@@ -69,6 +71,9 @@ const orderItemSchema = new Schema<IOrderItem>(
       required: false,
     },
     priceOverriddenAt: { type: Date, required: false },
+    // REQ-139: item-level paid state, set by a partial payment (ADR-017).
+    paidAt: { type: Date },
+    paidViaPaymentId: { type: Schema.Types.ObjectId },
   },
   { _id: false }
 );
@@ -256,6 +261,51 @@ const orderSchema = new Schema<IOrder>(
     paymentLinkSentAt: { type: Date },
     cancelReason: { type: String },
     paidAt: { type: Date },
+    // REQ-139 — partial payments on a single (non-tab) order; same row shape
+    // as TabModel.partialPayments, incl. the item allocation.
+    partialPayments: {
+      type: [
+        {
+          amount: { type: Number, required: true, min: 0 },
+          note: { type: String, required: true },
+          paymentType: {
+            type: String,
+            enum: ['cash', 'transfer', 'card'],
+            required: true,
+          },
+          paymentReference: { type: String },
+          processedBy: {
+            type: Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+          },
+          paidAt: { type: Date, default: Date.now },
+          tipAmount: { type: Number, default: 0, min: 0 },
+          tipPaymentMethod: {
+            type: String,
+            enum: ['cash', 'transfer', 'card'],
+          },
+          allocation: {
+            type: [
+              {
+                orderId: {
+                  type: Schema.Types.ObjectId,
+                  ref: 'Order',
+                  required: true,
+                },
+                lineIndex: { type: Number, required: true, min: 0 },
+                name: { type: String, required: true },
+                quantity: { type: Number, required: true, min: 1 },
+                amount: { type: Number, required: true, min: 0 },
+                _id: false,
+              },
+            ],
+            default: undefined,
+          },
+        },
+      ],
+      default: undefined,
+    },
     businessDate: { type: Date },
     deliveryDetails: { type: deliveryDetailsSchema },
     pickupDetails: { type: pickupDetailsSchema },

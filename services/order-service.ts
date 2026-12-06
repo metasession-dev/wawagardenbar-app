@@ -8,6 +8,19 @@ import { deriveBusinessDate } from '@/lib/business-date';
 import { SystemSettingsService } from './system-settings-service';
 import MenuItemModel from '@/models/menu-item-model';
 import { LIVE_QUEUE_GATE } from '@/lib/order-queue-gate';
+import { scaledPortionCost } from '@/lib/portion-cost';
+import {
+  buildPayableLines,
+  lineKey,
+  toKobo,
+  validatePartialSelection,
+  type LineRef,
+  type PayableLine,
+} from '@/lib/payment-allocation';
+import {
+  markLinesPaid,
+  unmarkLinesPaid,
+} from '@/services/payment-allocation-service';
 import { StaffNotificationService } from '@/services/staff-notification-service';
 
 /**
@@ -102,7 +115,12 @@ export class OrderService {
           item.menuItemId.toString()
         );
 
-        const costPerUnit = pricing?.costPerUnit || 0;
+        // REQ-139 AC13: pricing.costPerUnit is the FULL-portion cost; scale it
+        // to the sold portion (half 0.5, quarter 0.25).
+        const costPerUnit = scaledPortionCost(
+          pricing?.costPerUnit || 0,
+          item.portionSize
+        );
         const totalCost = costPerUnit * item.quantity;
         const grossProfit = item.subtotal - totalCost;
         const profitMargin =
@@ -115,6 +133,7 @@ export class OrderService {
         return {
           ...item,
           costPerUnit,
+          costBasis: 'portion' as const,
           totalCost,
           grossProfit,
           profitMargin,
@@ -1145,6 +1164,203 @@ export class OrderService {
   }
 
   /**
+   * @requirement REQ-139 — the bill of a single order excluding tip:
+   * subtotal + serviceFee + tax + deliveryFee − discount.
+   */
+  private static orderBillNaira(order: {
+    subtotal: number;
+    serviceFee?: number;
+    tax?: number;
+    deliveryFee?: number;
+    discount?: number;
+  }): number {
+    return (
+      (order.subtotal ?? 0) +
+      (order.serviceFee ?? 0) +
+      (order.tax ?? 0) +
+      (order.deliveryFee ?? 0) -
+      (order.discount ?? 0)
+    );
+  }
+
+  private static payableLinesOf(order: {
+    _id: unknown;
+    orderNumber?: string;
+    items: IOrder['items'];
+    subtotal: number;
+    serviceFee?: number;
+    tax?: number;
+    deliveryFee?: number;
+    discount?: number;
+  }): PayableLine[] {
+    return buildPayableLines(
+      [
+        {
+          id: String(order._id),
+          orderNumber: order.orderNumber,
+          items: order.items,
+        },
+      ],
+      toKobo(OrderService.orderBillNaira(order))
+    );
+  }
+
+  /**
+   * @requirement REQ-139 AC2 — payable item lines of a single order, for the
+   * partial-payment dialog.
+   */
+  static async getPaymentLines(
+    orderId: string
+  ): Promise<Array<Omit<PayableLine, 'amountKobo'> & { amount: number }>> {
+    await connectDB();
+    const order = await Order.findById(orderId).lean();
+    if (!order) throw new Error('Order not found');
+    return OrderService.payableLinesOf(order as never).map(
+      ({ amountKobo, ...rest }) => ({ ...rest, amount: amountKobo / 100 })
+    );
+  }
+
+  /**
+   * @requirement REQ-139 AC2, AC3–AC6 — partial payment on a single (non-tab)
+   * order, covering the selected item lines (ADR-017).
+   */
+  static async recordPartialOrderPayment(params: {
+    orderId: string;
+    selectedLines: LineRef[];
+    amount: number;
+    note: string;
+    paymentType: 'cash' | 'transfer' | 'card';
+    paymentReference?: string;
+    processedBy: string;
+    tipAmount?: number;
+    tipPaymentMethod?: 'cash' | 'transfer' | 'card';
+  }): Promise<IOrder> {
+    await connectDB();
+
+    if (!Types.ObjectId.isValid(params.orderId)) {
+      throw new Error('Invalid order ID');
+    }
+    const order = await Order.findById(params.orderId);
+    if (!order) throw new Error('Order not found');
+    if (order.tabId) {
+      throw new Error(
+        'This order is on a tab. Take the partial payment from the tab.'
+      );
+    }
+    if (order.status === 'cancelled') {
+      throw new Error('Cannot process payment for cancelled orders');
+    }
+    if (order.paymentStatus === 'paid') {
+      throw new Error('This order has already been paid');
+    }
+    if (!params.note || !params.note.trim()) {
+      throw new Error('A note is required for partial payments');
+    }
+    const tipAmount = params.tipAmount ?? 0;
+    if (!Number.isFinite(tipAmount) || tipAmount < 0) {
+      throw new Error('tipAmount must be a non-negative number');
+    }
+    if (tipAmount > 0 && !params.tipPaymentMethod) {
+      throw new Error('tipPaymentMethod is required when tipAmount > 0');
+    }
+
+    const lines = OrderService.payableLinesOf(order as never);
+    const byKey = new Map(lines.map((l) => [l.key, l]));
+    const verdict = validatePartialSelection({
+      lines: lines.map((l) => ({
+        key: l.key,
+        amountKobo: l.amountKobo,
+        paid: l.paid,
+      })),
+      selected: params.selectedLines.map(lineKey),
+      amountNaira: params.amount,
+    });
+    if (!verdict.ok) throw new Error(verdict.message);
+    if (verdict.settlesAll) {
+      throw new Error(
+        'These items are everything still unpaid, so this settles the order. Use Complete Payment instead.'
+      );
+    }
+
+    const allocation = params.selectedLines.map((ref) => {
+      const l = byKey.get(lineKey(ref)) as PayableLine;
+      return {
+        orderId: new Types.ObjectId(ref.orderId),
+        lineIndex: ref.lineIndex,
+        name: l.name,
+        quantity: l.quantity,
+        amount: l.amountKobo / 100,
+      };
+    });
+    const refs = allocation.map((a) => ({
+      orderId: a.orderId.toString(),
+      lineIndex: a.lineIndex,
+    }));
+
+    const paymentId = new Types.ObjectId();
+    const paidAt = new Date();
+    await markLinesPaid(refs, paymentId, paidAt);
+
+    try {
+      const res = await Order.updateOne(
+        { _id: order._id, paymentStatus: { $ne: 'paid' } },
+        {
+          $push: {
+            partialPayments: {
+              _id: paymentId,
+              amount: params.amount,
+              note: params.note.trim(),
+              paymentType: params.paymentType,
+              paymentReference: params.paymentReference,
+              processedBy: new Types.ObjectId(params.processedBy),
+              paidAt,
+              tipAmount,
+              ...(params.tipPaymentMethod
+                ? { tipPaymentMethod: params.tipPaymentMethod }
+                : {}),
+              allocation,
+            },
+          },
+        }
+      );
+      if (res.modifiedCount !== 1) {
+        throw new Error('This order was paid in the meantime. Reload it.');
+      }
+    } catch (err) {
+      await unmarkLinesPaid(refs, paymentId);
+      throw err;
+    }
+
+    try {
+      const { AuditLogService } = await import('./audit-log-service');
+      await AuditLogService.createLog({
+        userId: params.processedBy,
+        userEmail: 'unknown',
+        userRole: 'admin',
+        action: 'order.partial_payment',
+        resource: 'order',
+        resourceId: params.orderId,
+        details: {
+          orderNumber: order.orderNumber,
+          amount: params.amount,
+          paymentType: params.paymentType,
+          items: allocation.map((a) => ({
+            lineIndex: a.lineIndex,
+            name: a.name,
+            quantity: a.quantity,
+            amount: a.amount,
+          })),
+        },
+      });
+    } catch (error) {
+      console.error('Error creating audit log:', error);
+    }
+
+    const updated = await Order.findById(params.orderId).lean();
+    return JSON.parse(JSON.stringify(updated));
+  }
+
+  /**
    * Complete order payment manually (admin)
    * For cash, transfer, or POS card payments.
    *
@@ -1244,6 +1460,12 @@ export class OrderService {
         timestamp: new Date(),
         note: `Payment confirmed manually by admin (${params.paymentType})`,
       });
+    }
+
+    // REQ-139 — a full payment settles every line still unpaid after any
+    // earlier partial payments.
+    for (const line of order.items ?? []) {
+      if (!line.paidAt) line.paidAt = order.paidAt;
     }
 
     await order.save();

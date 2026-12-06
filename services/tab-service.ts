@@ -10,6 +10,15 @@ import SettingsService from './settings-service';
 import { deriveBusinessDate } from '@/lib/business-date';
 import { SystemSettingsService } from './system-settings-service';
 import { RewardsService } from './rewards-service';
+import {
+  buildPayableLines,
+  lineKey,
+  toKobo,
+  validatePartialSelection,
+  type LineRef,
+  type PayableLine,
+} from '@/lib/payment-allocation';
+import { markLinesPaid, unmarkLinesPaid } from './payment-allocation-service';
 
 /**
  * Tab Service
@@ -628,6 +637,66 @@ export class TabService {
   }
 
   /**
+   * @requirement REQ-139 — the tab's payable item lines. The bill (excluding
+   * tip) is subtotal + serviceFee + tax − discountTotal, spread over every
+   * non-cancelled order line so item amounts sum exactly to it.
+   */
+  private static async loadPayableLines(tab: {
+    _id: unknown;
+    orders: unknown[];
+    subtotal: number;
+    serviceFee: number;
+    tax: number;
+    discountTotal: number;
+  }): Promise<{
+    lines: PayableLine[];
+    orders: Array<Record<string, unknown>>;
+  }> {
+    const orders = await OrderModel.find({
+      $or: [
+        { _id: { $in: tab.orders } },
+        { tabId: new Types.ObjectId(String(tab._id)) },
+      ],
+      status: { $ne: 'cancelled' },
+    })
+      .sort({ createdAt: 1, _id: 1 })
+      .lean();
+    const bill =
+      (tab.subtotal ?? 0) +
+      (tab.serviceFee ?? 0) +
+      (tab.tax ?? 0) -
+      (tab.discountTotal ?? 0);
+    const lines = buildPayableLines(
+      orders.map((o) => ({
+        id: String(o._id),
+        orderNumber: o.orderNumber,
+        items: o.items,
+      })),
+      toKobo(bill)
+    );
+    return {
+      lines,
+      orders: orders as unknown as Array<Record<string, unknown>>,
+    };
+  }
+
+  /**
+   * @requirement REQ-139 — payable item lines for the partial-payment dialog.
+   */
+  static async getPaymentLines(
+    tabId: string
+  ): Promise<Array<Omit<PayableLine, 'amountKobo'> & { amount: number }>> {
+    await connectDB();
+    const tab = await TabModel.findById(tabId).lean();
+    if (!tab) throw new Error('Tab not found');
+    const { lines } = await TabService.loadPayableLines(tab);
+    return lines.map(({ amountKobo, ...rest }) => ({
+      ...rest,
+      amount: amountKobo / 100,
+    }));
+  }
+
+  /**
    * @requirement REQ-012 - Record a partial payment on an open tab
    * @requirement REQ-035 - optional tipAmount captured on the row.
    * @requirement REQ-036 - independent tipPaymentMethod captured on the
@@ -642,6 +711,13 @@ export class TabService {
     processedBy: string;
     tipAmount?: number;
     tipPaymentMethod?: 'cash' | 'transfer' | 'card';
+    /**
+     * REQ-139 — the order lines this payment covers. When given, the amount
+     * is validated against them and they are marked paid. When omitted
+     * (legacy callers) the payment is stored with no allocation and is
+     * reported as "unallocated".
+     */
+    selectedLines?: LineRef[];
   }): Promise<ITab> {
     await connectDB();
 
@@ -652,6 +728,51 @@ export class TabService {
 
     if (tab.status === 'closed') {
       throw new Error('Cannot make a partial payment on a closed tab');
+    }
+
+    // REQ-139 — item allocation: validate the selection and amount server-side.
+    let allocation:
+      | Array<{
+          orderId: Types.ObjectId;
+          lineIndex: number;
+          name: string;
+          quantity: number;
+          amount: number;
+        }>
+      | undefined;
+    if (params.selectedLines) {
+      if (tab.paymentStatus === 'paid') {
+        throw new Error('Tab is already fully paid');
+      }
+      const { lines } = await TabService.loadPayableLines(tab);
+      const byKey = new Map(lines.map((l) => [l.key, l]));
+      const verdict = validatePartialSelection({
+        lines: lines.map((l) => ({
+          key: l.key,
+          amountKobo: l.amountKobo,
+          paid: l.paid,
+        })),
+        selected: params.selectedLines.map(lineKey),
+        amountNaira: params.amount,
+      });
+      if (!verdict.ok) {
+        throw new Error(verdict.message);
+      }
+      if (verdict.settlesAll) {
+        throw new Error(
+          'These items are everything still unpaid, so this settles the tab. Use Pay in full to close it.'
+        );
+      }
+      allocation = params.selectedLines.map((ref) => {
+        const l = byKey.get(lineKey(ref)) as PayableLine;
+        return {
+          orderId: new Types.ObjectId(ref.orderId),
+          lineIndex: ref.lineIndex,
+          name: l.name,
+          quantity: l.quantity,
+          amount: l.amountKobo / 100,
+        };
+      });
     }
 
     if (tab.paymentStatus === 'paid') {
@@ -669,7 +790,7 @@ export class TabService {
       throw new Error('Partial payment amount must be greater than zero');
     }
 
-    if (params.amount >= outstandingBalance) {
+    if (!allocation && params.amount >= outstandingBalance) {
       throw new Error(
         `Partial payment amount (₦${params.amount.toLocaleString()}) must be less than the outstanding balance (₦${outstandingBalance.toLocaleString()}). Use full payment to close the tab.`
       );
@@ -696,13 +817,27 @@ export class TabService {
     }
 
     // Record the partial payment
+    const paymentId = new Types.ObjectId();
+    const paidAtNow = new Date();
+    if (allocation) {
+      await markLinesPaid(
+        allocation.map((a) => ({
+          orderId: a.orderId.toString(),
+          lineIndex: a.lineIndex,
+        })),
+        paymentId,
+        paidAtNow
+      );
+    }
     tab.partialPayments.push({
+      _id: paymentId,
+      ...(allocation ? { allocation } : {}),
       amount: params.amount,
       note: params.note.trim(),
       paymentType: params.paymentType,
       paymentReference: params.paymentReference,
       processedBy: new Types.ObjectId(params.processedBy),
-      paidAt: new Date(),
+      paidAt: paidAtNow,
       tipAmount,
       // REQ-036 — only persist tipPaymentMethod when explicitly supplied;
       // omitting it is the signal to the daily-report aggregator to fall
@@ -712,7 +847,20 @@ export class TabService {
         : {}),
     });
 
-    await tab.save();
+    try {
+      await tab.save();
+    } catch (err) {
+      if (allocation) {
+        await unmarkLinesPaid(
+          allocation.map((a) => ({
+            orderId: a.orderId.toString(),
+            lineIndex: a.lineIndex,
+          })),
+          paymentId
+        );
+      }
+      throw err;
+    }
 
     // Create audit log
     const AuditLogService = (await import('./audit-log-service'))
@@ -732,6 +880,18 @@ export class TabService {
         outstandingBalanceAfter: outstandingBalance - params.amount,
         totalPartialPayments: totalPartialPayments + params.amount,
         tabTotal: tab.total,
+        // REQ-139 — which items this payment covered.
+        ...(allocation
+          ? {
+              items: allocation.map((a) => ({
+                orderId: a.orderId.toString(),
+                lineIndex: a.lineIndex,
+                name: a.name,
+                quantity: a.quantity,
+                amount: a.amount,
+              })),
+            }
+          : {}),
       },
     });
 

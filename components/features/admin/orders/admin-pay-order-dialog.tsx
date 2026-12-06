@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Dialog,
@@ -24,7 +24,16 @@ import {
   Info,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { completeOrderPaymentManuallyAction } from '@/app/actions/admin/order-payment-actions';
+import {
+  completeOrderPaymentManuallyAction,
+  getOrderPaymentLinesAction,
+  recordPartialOrderPaymentAction,
+} from '@/app/actions/admin/order-payment-actions';
+import {
+  PaymentItemPicker,
+  selectionTotal,
+  type PaymentLineView,
+} from '@/components/features/admin/payments/payment-item-picker';
 import { BusinessDayCheckbox } from '@/components/features/admin/business-day-checkbox';
 
 interface AdminPayOrderDialogProps {
@@ -44,9 +53,13 @@ export function AdminPayOrderDialog({
   onOpenChange,
   onSuccess,
 }: AdminPayOrderDialogProps) {
-  const [paymentMethod, setPaymentMethod] = useState<'manual' | 'checkout'>(
-    'manual'
-  );
+  const [paymentMethod, setPaymentMethod] = useState<
+    'manual' | 'partial' | 'checkout'
+  >('manual');
+  // REQ-139 AC2 — items a partial payment covers; unchecked by default.
+  const [paymentLines, setPaymentLines] = useState<PaymentLineView[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  const [itemError, setItemError] = useState<string | null>(null);
   const [paymentType, setPaymentType] = useState<'cash' | 'transfer' | 'card'>(
     'cash'
   );
@@ -56,6 +69,104 @@ export function AdminPayOrderDialog({
   const [businessDate, setBusinessDate] = useState<Date | undefined>(undefined);
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!open || paymentMethod !== 'partial') return;
+    let cancelled = false;
+    (async () => {
+      const res = await getOrderPaymentLinesAction(orderId);
+      if (cancelled) return;
+      if (res.success) {
+        setPaymentLines(res.lines);
+        setSelectedKeys([]);
+        setItemError(null);
+      } else {
+        setItemError(res.message);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, paymentMethod, orderId]);
+
+  async function handlePartialPayment() {
+    if (selectedKeys.length === 0) {
+      setItemError(
+        'Partial payment selected: tick every menu item this payment is for.'
+      );
+      return;
+    }
+    // Every unpaid item ticked = the order is settled: use full payment.
+    const unpaid = paymentLines.filter((l) => !l.paid).map((l) => l.key);
+    if (unpaid.every((k) => selectedKeys.includes(k))) {
+      setPaymentMethod('manual');
+      toast({
+        title: 'This settles the whole order',
+        description:
+          'Every unpaid item is ticked, so use Complete Payment for the full amount.',
+      });
+      return;
+    }
+    if (!paymentReference.trim() || paymentReference.trim().length < 3) {
+      toast({
+        title: 'Validation Error',
+        description: 'Payment reference must be at least 3 characters',
+        variant: 'destructive',
+      });
+      return;
+    }
+    if (!comments.trim()) {
+      toast({
+        title: 'Validation Error',
+        description: 'A note is required for partial payments',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setIsProcessing(true);
+    try {
+      const refs = new Map(
+        paymentLines.map((l) => [
+          l.key,
+          { orderId: l.orderId, lineIndex: l.lineIndex },
+        ])
+      );
+      const result = await recordPartialOrderPaymentAction({
+        orderId,
+        selectedLines: selectedKeys.map(
+          (k) => refs.get(k) as { orderId: string; lineIndex: number }
+        ),
+        amount: selectionTotal(paymentLines, selectedKeys),
+        note: comments.trim(),
+        paymentType,
+        paymentReference: paymentReference.trim(),
+      });
+      if (result.success) {
+        toast({
+          title: 'Partial Payment Recorded',
+          description: `Order ${orderNumber}: ${formatPrice(selectionTotal(paymentLines, selectedKeys))} recorded`,
+        });
+        handleClose();
+        onSuccess?.();
+        router.refresh();
+      } else {
+        setItemError(result.message);
+        toast({
+          title: 'Payment Failed',
+          description: result.message,
+          variant: 'destructive',
+        });
+      }
+    } catch {
+      toast({
+        title: 'Error',
+        description: 'An unexpected error occurred',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  }
 
   function formatPrice(price: number): string {
     return new Intl.NumberFormat('en-NG', {
@@ -71,6 +182,8 @@ export function AdminPayOrderDialog({
       setPaymentType('cash');
       setPaymentReference('');
       setComments('');
+      setSelectedKeys([]);
+      setItemError(null);
       onOpenChange(false);
     }
   }
@@ -153,7 +266,7 @@ export function AdminPayOrderDialog({
             <RadioGroup
               value={paymentMethod}
               onValueChange={(value) =>
-                setPaymentMethod(value as 'manual' | 'checkout')
+                setPaymentMethod(value as 'manual' | 'partial' | 'checkout')
               }
             >
               <div className="flex items-start space-x-3 rounded-lg border p-4">
@@ -169,6 +282,23 @@ export function AdminPayOrderDialog({
                   <p className="text-sm text-muted-foreground">
                     Enter payment details for cash, bank transfer, or POS card
                     payments.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3 rounded-lg border p-4">
+                <RadioGroupItem value="partial" id="partial" className="mt-1" />
+                <div className="flex-1 space-y-1">
+                  <Label
+                    htmlFor="partial"
+                    className="flex items-center gap-2 font-medium cursor-pointer"
+                  >
+                    <Banknote className="h-4 w-4" />
+                    Partial Payment
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Take payment for some of the items now and leave the rest
+                    unpaid.
                   </p>
                 </div>
               </div>
@@ -197,8 +327,21 @@ export function AdminPayOrderDialog({
           </div>
 
           {/* Manual Payment Form */}
-          {paymentMethod === 'manual' && (
+          {(paymentMethod === 'manual' || paymentMethod === 'partial') && (
             <>
+              {paymentMethod === 'partial' && (
+                <PaymentItemPicker
+                  lines={paymentLines}
+                  selected={selectedKeys}
+                  onChange={(k) => {
+                    setSelectedKeys(k);
+                    setItemError(null);
+                  }}
+                  error={itemError}
+                  disabled={isProcessing}
+                  idPrefix="order-pay-item"
+                />
+              )}
               <div className="space-y-3">
                 <Label>Payment Type *</Label>
                 <RadioGroup
@@ -258,7 +401,11 @@ export function AdminPayOrderDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="comments">Comments (Optional)</Label>
+                <Label htmlFor="comments">
+                  {paymentMethod === 'partial'
+                    ? 'Note * (mandatory)'
+                    : 'Comments (Optional)'}
+                </Label>
                 <Textarea
                   id="comments"
                   placeholder="Add any additional notes about this payment..."
@@ -273,13 +420,16 @@ export function AdminPayOrderDialog({
                 </p>
               </div>
 
-              <BusinessDayCheckbox onBusinessDateChange={setBusinessDate} />
+              {paymentMethod === 'manual' && (
+                <BusinessDayCheckbox onBusinessDateChange={setBusinessDate} />
+              )}
 
               <Alert>
                 <Info className="h-4 w-4" />
                 <AlertDescription>
-                  This will mark the order as paid and trigger inventory
-                  deduction and reward calculation.
+                  {paymentMethod === 'partial'
+                    ? 'The order stays open; only the ticked items are marked paid.'
+                    : 'This will mark the order as paid and trigger inventory deduction and reward calculation.'}
                 </AlertDescription>
               </Alert>
             </>
@@ -308,6 +458,13 @@ export function AdminPayOrderDialog({
           {paymentMethod === 'manual' ? (
             <Button onClick={handleManualPayment} disabled={isProcessing}>
               {isProcessing ? 'Processing...' : 'Complete Payment'}
+            </Button>
+          ) : paymentMethod === 'partial' ? (
+            <Button
+              onClick={handlePartialPayment}
+              disabled={isProcessing || selectedKeys.length === 0}
+            >
+              {isProcessing ? 'Processing...' : 'Record Partial Payment'}
             </Button>
           ) : (
             <Button onClick={handleFullCheckout}>Proceed to Checkout</Button>

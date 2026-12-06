@@ -29,6 +29,7 @@ const auditLogSchema = new Schema<IAuditLog>(
         'order.cancel',
         'order.delete',
         'order.manual_payment',
+        'order.partial_payment',
         'reward.create',
         'reward.update',
         'reward.delete',

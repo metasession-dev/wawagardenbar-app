@@ -1,0 +1,41 @@
+Wawa Garden Bar - Daily Financial Report
+December 06, 2026
+
+Financial Summary
+Metric,Value
+Total Revenue,8500
+Cost of Goods Sold,9490
+Gross Profit,-990
+Gross Profit Margin,-11.6%
+Operating Overhead,0
+Net Profit/Loss,-990
+Net Profit Margin,-11.6%
+Orders Processed,2
+
+Revenue Breakdown
+Item,Category,Quantity,Price,Total
+"Heineken","Drinks",2,2000,4000
+"Desperados","Drinks",3,1500,4500
+Total Revenue,,,8500
+
+Unpaid menu items (not included in revenue)
+Order,Tab,Item,Quantity,Amount,Category
+WG2612060002,TAB-7797-000725,Heineken,1,2000,drinks
+WG2612060002,TAB-7797-000725,Tiger,1,1300,drinks
+WG2612060003,TAB-7861-065151,Heineken,1,2000,drinks
+WG2612060003,TAB-7861-065151,Tiger,1,1300,drinks
+Total unpaid,,,,6600,
+
+Cost of Goods Sold
+Item,Category,Quantity,Cost/Unit,Total Cost
+"Heineken","Drinks",2,1200,2400
+"Desperados","Drinks",3,1080,3240
+Total COGS,,,,9490
+
+Expenses Breakdown (Cash Flow)
+Category,Description,Type,Amount
+Total Cash Outflow,,,0
+
+Written Off (Bad Debt)
+Orders written off,Total amount,Cost of goods
+0,0,0

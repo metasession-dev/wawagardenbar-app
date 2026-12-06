@@ -116,6 +116,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-ORDER-006    | Time-window price resolution at order creation (happy-hour > show > default; override wins)                                                        | Must     | regression | `lib/order-line-totals.ts`; `services/settings-service.ts`; REQ-102                                                                                      |
 | REQ-ORDER-007    | Customer WhatsApp status notifications (once per status, customer orders only)                                                                     | Must     | regression | `services/order-status-notifier.ts`, `order-management-actions.ts`; REQ-124                                                                              |
 | REQ-ORDER-008    | Order tracking page and socket room require owner or signed token                                                                                  | Must     | critical   | `lib/order-tracking-token.ts`, `app/(customer)/orders/[orderId]`, `lib/socket-server.ts`; REQ-124                                                        |
+| REQ-ORDER-009    | Half and quarter portion cost is proportional to full cost                                                                                         | Must     | critical   | REQ-139                                                                                                                                                  |
 | REQ-PROFILE-001  | View/edit personal info                                                                                                                            | Should   | regression | `app/(customer)/profile/page.tsx`, `personal-info-tab.tsx`                                                                                               |
 | REQ-PROFILE-002  | Address CRUD + default address                                                                                                                     | Could    | extended   | `addresses-tab.tsx`                                                                                                                                      |
 | REQ-REWARDC-001  | Rewards page shows active rewards, codes, expiry                                                                                                   | Should   | regression | `app/(customer)/profile/rewards/page.tsx`                                                                                                                |
@@ -232,6 +233,8 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-REPORT-005   | Dashboard ↔ daily report revenue consistency                                                                                                      | Should   | regression | `dashboard-revenue.spec.ts`                                                                                                                              |
 | REQ-REPORT-006   | Written-off (bad debt) report section                                                                                                              | Should   | regression | `services/financial-report-service.ts`; REQ-098                                                                                                          |
 | REQ-REPORT-007   | Daily report: Current Cash Position section + super-admin adjustment                                                                               | Should   | regression | `services/cash-position-service.ts`; `components/features/reports/cash-position-section.tsx`; REQ-FIN-003/REQ-FIN-008                                    |
+| REQ-REPORT-008   | Daily report: unpaid items and unallocated payments by main category                                                                               | Must     | critical   | REQ-139                                                                                                                                                  |
+| REQ-REPORT-009   | Daily report: revenue from prior days, one line per tab/order                                                                                      | Must     | critical   | REQ-139                                                                                                                                                  |
 | REQ-REWMGT-001   | Reward rule CRUD (+ probability, campaign)                                                                                                         | Should   | regression | `app/actions/admin/reward-rules-actions.ts:95`                                                                                                           |
 | REQ-REWMGT-002   | Social (Instagram) rule config                                                                                                                     | Could    | extended   | `reward-rules-actions.ts:42`; REQ-046                                                                                                                    |
 | REQ-REWMGT-003   | Issued rewards: filter, manual issue/expire, export                                                                                                | Could    | extended   | `issued-rewards-actions.ts`                                                                                                                              |
@@ -270,6 +273,9 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-PAY-012      | Customer cancel before preparation: cancellation, reversal and automatic full refund, once                                                         | Must     | critical   | `services/refund-service.ts`, `services/order-service.ts`; REQ-128                                                                                       |
 | REQ-PAY-013      | Cancel after preparation becomes a refund request that a manager approves (full or partial) or rejects                                             | Must     | critical   | `services/refund-service.ts`, `models/support-ticket-model.ts`; REQ-128                                                                                  |
 | REQ-PAY-014      | Refunds are staff-gated: only manager, admin and super-admin refund; customers never refund partially                                              | Must     | critical   | `app/actions/admin/refund-actions.ts`, `lib/roles.ts`; REQ-128                                                                                           |
+| REQ-PAY-015      | Partial payments select the items they cover; amount auto-calculated and validated; already-paid items locked                                      | Must     | critical   | REQ-139                                                                                                                                                  |
+| REQ-PAY-016      | Partial payments on a single order                                                                                                                 | Must     | critical   | REQ-139                                                                                                                                                  |
+| REQ-PAY-017      | Payment item allocation persisted; legacy payments shown unallocated                                                                               | Must     | critical   | REQ-139                                                                                                                                                  |
 | REQ-SEC-001      | Security headers present                                                                                                                           | Must     | smoke      | `next.config.ts:5`                                                                                                                                       |
 | REQ-SEC-002      | Session cookie httpOnly/secure/sameSite                                                                                                            | Should   | regression | `lib/session.ts:18`                                                                                                                                      |
 | REQ-SEC-003      | CORS: no wildcard origin with credentials                                                                                                          | Should   | regression | `lib/cors.ts`; REQ-047                                                                                                                                   |
@@ -626,6 +632,12 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 - **Given** an order id with no token and no login, **When** the tracking page is opened, **Then** 404.
 - **Given** a valid token for that order, **When** the page is opened, **Then** it renders; **Given** a token for another order, or an expired or altered token, **Then** 404.
 - **Given** a socket without owner session or valid token, **When** it emits `join-order`, **Then** it receives no updates for the order.
+
+#### REQ-ORDER-009 — Half and quarter portion cost is proportional · **Must** · critical
+
+**Source:** `services/order-service.ts` (`enrichOrderItemsWithCosts`), `services/financial-report-service.ts` (`aggregateItemsIntoCategories`); cross-ref REQ-139 (#990)
+
+- **Given** an order line sold as a half or quarter portion, **When** its cost is recorded or reported, **Then** the cost is the full-portion `costPerUnit` × 0.5 or × 0.25 (no separate setting), and existing half/quarter lines are reported at the corrected cost.
 
 ---
 
@@ -1656,6 +1668,23 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 - **Given** the need to verify how the current figure was derived, **When** an admin/super-admin opens the dedicated Cash Position page, **Then** they see the live balance, total cash sales in since opening, and a reverse-chronological, itemized list of every transferred cash-method expense, transferred cash deposit, and manual adjustment composing it (cash sales are shown as a single rolled-up total, not itemized per sale — that detail belongs to the Daily/Range Report's own revenue breakdown).
 - **Given** the Cash Position page's ledger contains more entries than fit on one page, **When** it renders, **Then** the entries are paginated with Previous/Next controls and a "Page X of Y (N total)" indicator; the controls never render when there are zero entries, and navigating pages never errors (amended post-UAT — see `compliance/plans/REQ-106/implementation-plan.md` § "Requirements gap accepted (amended post-UAT, iteration 3)").
 
+#### REQ-REPORT-008 — Daily report: unpaid items and unallocated payments · **Must** · critical
+
+**Source:** `services/financial-report-service.ts`, `components/features/reports/profit-section.tsx`; cross-ref REQ-139 (#990)
+
+- **Given** items consumed but not yet paid (on open tabs or standalone orders), **When** the Daily Report renders, **Then** under Total Revenue "Unpaid menu items" appear as separate lines by main category, not added into received revenue, and their cost is in Cost of Goods Sold in the "– X Costs" lines with unpaid cost distinguishable.
+- **Given** unpaid items exist, **Then** an unpaid list shows order number, tab (blank for standalone orders), item, quantity, amount and main category, each linking to its order/tab, and Net profit shows a note of how much relates to unpaid items.
+- **Given** payments with no item allocation, **Then** they appear on a separate "Unallocated payments" line with a link, so the report reconciles to Total Revenue.
+
+#### REQ-REPORT-009 — Daily report: revenue from prior days · **Must** · critical
+
+**Source:** `services/financial-report-service.ts`, `components/features/reports/revenue-section.tsx`; cross-ref REQ-139 (#990)
+
+- **Given** items sold on an earlier business day and paid by a partial payment on the report's day, **When** the Daily Report renders, **Then** the P&L shows one line per tab (or per order not on a tab) with a link and the amount, no individual items, a sub-total, and the sub-total is added into that day's Total Revenue.
+- **Given** the Revenue section, **Then** a "Revenue from prior days" group by main category lists each item with item, price, quantity and total, and its total equals the P&L sub-total.
+- **Given** a tab with items sold on different days, **Then** only earlier-day items paid on the report day are in the cross-day line; same-day items count as same-day revenue or unpaid; every item appears in exactly one bucket.
+- **Given** a date-range report or Excel/CSV export, **Then** the same figures are shown, with the order/tab number in its own column in the export.
+
 ---
 
 ## Feature Area 18 — Rewards Configuration (REWMGT)
@@ -1977,6 +2006,28 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 - **Given** a `csr` without a manager role, **Then** no Refund or Approve control is shown and the server action refuses.
 - **Given** a manager on a paid Paystack order, **When** they refund ₦2,000 with a reason, **Then** a partial `Refund` is requested and an audit-log entry records the actor and reason.
 - **Given** a customer session calling a refund action, **Then** it is refused.
+
+#### REQ-PAY-015 — Partial payments select the items they cover · **Must** · critical
+
+**Source:** `services/tab-service.ts` (`recordPartialPayment`), `services/order-service.ts`, `components/features/admin/tabs/admin-pay-tab-dialog.tsx`; cross-ref REQ-139 (#990), REQ-PAY-004
+
+- **Given** staff open the partial-payment dialog on a tab, **When** it renders, **Then** each still-unpaid item line has an unchecked checkbox; items covered by an earlier partial payment show as already paid and cannot be ticked.
+- **Given** staff tick items, **When** the selection changes, **Then** the payment total is calculated automatically from the ticked items' amounts (price after discount, plus the item's share of `serviceFee` when the order has one); it is not typed in.
+- **Given** a partial payment with no item ticked, or an amount that differs from the sum of the ticked items, **When** it is submitted, **Then** it is rejected with a specific inline error (a mismatch shows the expected total).
+- **Given** every remaining unpaid item is ticked, **When** the payment is submitted, **Then** it settles the rest of the tab/order.
+
+#### REQ-PAY-016 — Partial payments on a single order · **Must** · critical
+
+**Source:** `services/order-service.ts`, `app/actions/payment/payment-actions.ts`; cross-ref REQ-139 (#990)
+
+- **Given** an unpaid order that is not on a tab, **When** staff choose partial payment, **Then** the same item selection, auto-calculated total, validation and already-paid rules as REQ-PAY-015 apply and the order records the payment.
+
+#### REQ-PAY-017 — Payment item allocation is persisted · **Must** · critical
+
+**Source:** `models/tab-model.ts`, `models/order-model.ts`; cross-ref REQ-139 (#990)
+
+- **Given** a partial payment is saved, **When** the record is read back, **Then** the payment row lists the items/quantities it covers and each order line carries its paid/unpaid state.
+- **Given** a partial payment recorded before this change (no allocation), **When** it is read, **Then** it stays valid and is shown as "unallocated".
 
 ---
 

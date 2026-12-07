@@ -203,6 +203,7 @@ export async function loadItemBuckets(params: {
   }).lean()) as unknown as Array<{
     _id: unknown;
     tabNumber?: string;
+    orders?: unknown[];
     partialPayments?: Array<{
       amount: number;
       note?: string;
@@ -212,6 +213,10 @@ export async function loadItemBuckets(params: {
   }>;
   const docs = new Map<string, DocumentTotal>();
   for (const t of tabsWithRows) {
+    // A tab whose orders the report already counts as paid in this period has
+    // its whole order value in the category lines; its earlier payment rows are
+    // part of that money, so listing them again double-counts (D1, UAT 2026-12-06).
+    if ((t.orders ?? []).some((id) => attributedIds.has(String(id)))) continue;
     for (const row of t.partialPayments ?? []) {
       if (row.allocation && row.allocation.length > 0) continue;
       if (row.note === CLOSING_ROW_NOTE) continue;

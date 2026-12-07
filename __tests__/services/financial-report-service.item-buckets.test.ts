@@ -249,4 +249,84 @@ describe('REQ-139 Daily Report item buckets', () => {
     expect(rec.accounted).toBe(5000 + 4000 + 2000);
     expect(rec.difference).toBe(rec.received - rec.accounted);
   });
+
+  // D1 (UAT 2026-12-06): a tab that was closed and paid in the period has its
+  // whole order value in the category lines already, so its earlier
+  // un-allocated payment rows must not be listed (or summed) a second time.
+  describe('closed tabs with legacy payments (D1)', () => {
+    const orderD = {
+      _id: 'oD',
+      orderNumber: 'WGB-CLOSED-1',
+      tabId: 'tab-closed',
+      paymentStatus: 'paid',
+      status: 'completed',
+      createdAt: new Date('2026-10-30T16:20:00Z'),
+      paidAt: new Date('2026-10-30T17:10:00Z'),
+      businessDate: new Date('2026-10-29T23:00:00Z'),
+      items: [line('Lager', 3, 4500, 'drinks')],
+    };
+    const closedTab = {
+      _id: 'tab-closed',
+      tabNumber: 'TAB-CLOSED',
+      status: 'closed',
+      paymentStatus: 'paid',
+      orders: ['oD'],
+      partialPayments: [
+        {
+          amount: 1500,
+          note: 'cash earlier',
+          paidAt: new Date('2026-10-30T16:50:00Z'),
+        },
+      ],
+    };
+
+    beforeEach(() => {
+      orderFind.mockReset().mockImplementation((q) => {
+        if (q.paymentStatus === 'paid') return [orderD];
+        if (q['items.paidViaPaymentId']) return [];
+        if (q.paymentStatus === 'pending') return [];
+        return [];
+      });
+      tabFind.mockReset().mockImplementation((q) => {
+        if (q['partialPayments.paidAt']) {
+          return [
+            closedTab,
+            {
+              _id: 'tab-open',
+              tabNumber: 'TAB-OPEN-LEG',
+              status: 'open',
+              orders: ['oOpen'],
+              partialPayments: [
+                {
+                  amount: 700,
+                  note: 'open legacy',
+                  paidAt: new Date('2026-10-30T17:00:00Z'),
+                },
+              ],
+            },
+          ];
+        }
+        return [];
+      });
+    });
+
+    it("does not list a closed tab's earlier payment rows as unallocated", async () => {
+      const r = await FinancialReportService.generateDailySummary(DAY);
+      const u = r.itemBuckets!.unallocatedPayments;
+      expect(u.documents.map((d) => d.docNumber)).toEqual(['TAB-OPEN-LEG']);
+      expect(u.total).toBe(700);
+    });
+
+    it("still lists an open tab's legacy payment, and the lines reconcile to the headline", async () => {
+      const r = await FinancialReportService.generateDailySummary(DAY);
+      const rec = r.itemBuckets!.reconciliation;
+      const paidItems = r.categories.reduce(
+        (t, c) => t + c.revenue.totalRevenue,
+        0
+      );
+      expect(paidItems).toBe(4500);
+      // 4500 of paid items + 700 open-tab legacy payment; the closed tab's 1500 is not added twice
+      expect(rec.accounted).toBe(4500 + 700);
+    });
+  });
 });

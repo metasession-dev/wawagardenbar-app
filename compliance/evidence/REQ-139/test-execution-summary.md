@@ -58,3 +58,11 @@ The full regression pack was not run locally; CI runs it.
 | `feature-e2e-evidence-contract` unit | local gate | pre-existing (workflow file absent)      | `ENOENT .github/workflows/feature-e2e.yml`; the file is absent on `origin/develop` too                  | Deferral: not caused by this REQ                                   | n/a       |
 
 **Final assessment:** AC1–AC11 are proved by passing critical e2e cases; AC12 by the export-rows unit test and the shared classifier; AC13 by unit tests; AC14 is a manual UAT step. After the runs no test rows remained (specs delete what they seed).
+
+## Defect D1 found in UAT and fixed (2026-12-06)
+
+- **Found by:** agent-executed UAT step 14 (AC14) on UAT, build `0e724793`. The 30 Oct 2026 Daily Report listed legacy partial-payment rows of tabs that were already closed and paid under "Unallocated payments", although those tabs' orders were already in the category revenue lines. Lines accounted for ₦278,800 against a Total Revenue of ₦148,400.
+- **Why the earlier tests missed it:** the reconciliation unit test and the E2E fixtures only modelled open tabs.
+- **Fix:** `services/report-item-bucket-service.ts` skips a tab's payment rows when any of its orders is already attributed to the period as paid.
+- **Tests added:** `__tests__/services/financial-report-service.item-buckets.test.ts`, describe "closed tabs with legacy payments (D1)" (2 tests; both failed before the fix, pass after).
+- **Still to do:** re-run UAT steps 9 to 14 on the fixed build and update `uat-execution-record.md`.

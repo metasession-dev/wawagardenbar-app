@@ -54,6 +54,10 @@ function tabDoc(status: 'open' | 'closed', tableNumber: string) {
 }
 
 adminTest.beforeAll(async () => {
+  // A worker can leave this file and come back (fullyParallel hands it tests
+  // from other specs in between): afterAll has deleted the previous tabs, so
+  // start from an empty list or seededTabIds[0] is a deleted tab.
+  seededTabIds.length = 0;
   await withMongo(async (db) => {
     const result = await db
       .collection('tabs')
@@ -66,6 +70,7 @@ adminTest.afterAll(async () => {
   await withMongo(async (db) => {
     await db.collection('tabs').deleteMany({ _id: { $in: seededTabIds } });
   });
+  seededTabIds.length = 0;
 });
 
 adminTest.beforeEach(async ({ page }) => {

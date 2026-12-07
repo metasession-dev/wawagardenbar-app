@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/mongodb', () => ({ connectDB: vi.fn() }));
 
-type Q = Record<string, unknown>;
+type Q = Record<string, any>;
 const orderFind = vi.fn<(q: Q) => unknown[]>();
 const tabFind = vi.fn<(q: Q) => unknown[]>();
 

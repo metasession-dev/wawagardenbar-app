@@ -6,16 +6,16 @@
     "version": "REQ-131"
   },
   "generator": {
-    "generatedAt": "2026-12-06T22:22:21Z",
+    "generatedAt": "2026-12-07T18:49:37Z",
     "name": "devaudit-installer",
     "repository": "metasession-dev/wawagardenbar-app",
     "version": "0.0.0"
   },
-  "manifestHash": "sha256:852a8c56b0f10513420dcdfe45d0ab5b9262059c8fff623a3f461831da6d7243",
+  "manifestHash": "sha256:9557aa08d5151a73d64dfafef8b199a61402ebeff197961a81b6ab8a3597ab64",
   "members": [
     {
       "commitFrom": "c8675f7",
-      "commitTo": "7d75840",
+      "commitTo": "dbc1c90",
       "evidenceInheritancePolicy": {
         "includeCycles": true,
         "mode": "all_eligible",
@@ -159,6 +159,11 @@
     }
   ],
   "nonReleaseWorkItems": [
+    {
+      "kind": "housekeeping_commit",
+      "reference": "bcd557a6",
+      "title": "test: reset seeded tab ids when a worker re-enters partial-payments.spec"
+    },
     {
       "kind": "housekeeping_commit",
       "reference": "478612fb",

@@ -23,6 +23,7 @@
 import { MongoClient, ObjectId } from 'mongodb';
 import dotenv from 'dotenv';
 import path from 'path';
+import { deriveBusinessDate } from '../lib/business-date';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env.uat.local') });
 
@@ -91,6 +92,13 @@ async function main() {
   const db = client.db(dbName);
   const orders = db.collection('orders');
   const tabs = db.collection('tabs');
+  // The app stamps every tab, and every payment row, with its business date
+  // (cutoff in force when taken); the seed does the same with UAT's cutoff.
+  const cutoffDoc = await db
+    .collection('systemsettings')
+    .findOne({ key: 'business-day-cutoff' });
+  const cutoff = (cutoffDoc?.value as string | undefined) ?? '15:00';
+  const bd = (d: Date) => deriveBusinessDate(d, cutoff);
 
   if (args.has('--check')) {
     const o = await orders.countDocuments({
@@ -181,6 +189,10 @@ async function main() {
     openedAt: Date,
     partialPayments: unknown[] = []
   ) {
+    const rows = (partialPayments as Array<{ paidAt: Date }>).map((r) => ({
+      ...r,
+      businessDate: bd(r.paidAt),
+    }));
     await tabs.insertOne({
       _id: tabId,
       tabNumber: `${TAB_PREFIX}${key}`,
@@ -196,8 +208,9 @@ async function main() {
       discountTotal: 0,
       tipAmount: 0,
       openedAt,
+      businessDate: bd(rows[0]?.paidAt ?? openedAt),
       customerEmail: 'uat-req139@test.invalid',
-      partialPayments,
+      partialPayments: rows,
     });
   }
 

@@ -18,6 +18,7 @@ import {
 import { SystemSettingsService } from '@/services/system-settings-service';
 import { reportLineCostPerUnit, scaledPortionCost } from '@/lib/portion-cost';
 import { loadItemBuckets } from '@/services/report-item-bucket-service';
+import { partialPaymentBusinessLabel } from '@/lib/partial-payment-day';
 import {
   groupByCategory,
   groupByDocument,
@@ -123,10 +124,12 @@ export interface ReportItemBuckets {
   };
   /** Payments recorded before item allocation existed. */
   unallocatedPayments: { total: number; documents: DocumentTotal[] };
+  /** Received on earlier days on tabs settled today; deducted (REQ-139). */
+  receivedEarlier: { total: number; documents: DocumentTotal[] };
   reconciliation: {
     /** Money received (headline Total Revenue). */
     received: number;
-    /** Sold-and-paid items + prior-day receipts + unallocated payments. */
+    /** Sold-and-paid items + prior-day receipts + unallocated − received earlier. */
     accounted: number;
     /** received − accounted: fees, tax, discounts or rounding. */
     difference: number;
@@ -573,7 +576,8 @@ export class FinancialReportService {
     paymentBreakdown: Record<string, number>,
     tipsBreakdown?: Record<string, number>,
     legacyStartDate: Date = startDate,
-    legacyEndDate: Date = endDate
+    legacyEndDate: Date = endDate,
+    days?: { startLabel: string; endLabel: string; cutoff: string }
   ): Promise<{
     tabPartialTotals: Map<string, number>;
     totalPartialPayments: number;
@@ -582,11 +586,21 @@ export class FinancialReportService {
     const tabPartialTotals = new Map<string, number>();
     let totalPartialPayments = 0;
 
-    // Find all tabs with partial payments attributed to this business date range.
-    // Fall back to paidAt for records that pre-date the businessDate backfill.
+    // Find tabs with a partial payment that may count in this business date
+    // range. REQ-139: each row counts on its own day (stamped businessDate,
+    // else its time through the cutoff, else the closing/tab date), so the
+    // candidates are widened to rows stamped or paid in the range; the exact
+    // day is decided per row below.
     const tabsWithPartials = await TabModel.find({
       partialPayments: { $exists: true, $not: { $size: 0 } },
       $or: [
+        { 'partialPayments.businessDate': { $gte: startDate, $lte: endDate } },
+        {
+          'partialPayments.paidAt': {
+            $gte: legacyStartDate,
+            $lte: legacyEndDate,
+          },
+        },
         { businessDate: { $gte: startDate, $lte: endDate } },
         {
           businessDate: { $exists: false },
@@ -601,6 +615,15 @@ export class FinancialReportService {
 
     for (const tab of tabsWithPartials) {
       for (const pp of tab.partialPayments || []) {
+        if (days) {
+          const day = partialPaymentBusinessLabel(
+            pp as never,
+            (tab as { businessDate?: Date }).businessDate,
+            days.cutoff
+          );
+          // A row with no usable day was matched by its tab's date above.
+          if (day && (day < days.startLabel || day > days.endLabel)) continue;
+        }
         const method = pp.paymentType as string;
         const amount = pp.amount || 0;
         const tip = (pp as { tipAmount?: number }).tipAmount || 0;
@@ -780,6 +803,7 @@ export class FinancialReportService {
         })),
       },
       unallocatedPayments: data.unallocated,
+      receivedEarlier: data.receivedEarlier,
       // Filled in once headline Total Revenue is known (calculateCategoryTotals).
       reconciliation: { received: 0, accounted: 0, difference: 0 },
     };
@@ -794,7 +818,10 @@ export class FinancialReportService {
       0
     );
     const accounted =
-      paidItems + b.priorDays.subtotal + b.unallocatedPayments.total;
+      paidItems +
+      b.priorDays.subtotal +
+      b.unallocatedPayments.total -
+      b.receivedEarlier.total;
     b.reconciliation = {
       received: report.revenue.totalRevenue,
       accounted,
@@ -914,9 +941,10 @@ export class FinancialReportService {
       report.paymentBreakdown as Record<string, number>,
       report.tipsBreakdown as Record<string, number>,
       legacyStart,
-      legacyEnd
+      legacyEnd,
+      { startLabel: label, endLabel: label, cutoff }
     );
-    // Note: aggregatePartialPayments now uses Tab.businessDate for attribution
+    // REQ-139: each partial-payment row counts on its own business day.
 
     // Build a map of tabId -> total partial payments (all time, not just this period)
     // to correctly subtract from order totals when the tab is closed in this period
@@ -1202,7 +1230,8 @@ export class FinancialReportService {
       report.paymentBreakdown as Record<string, number>,
       report.tipsBreakdown as Record<string, number>,
       legacyStart,
-      legacyEnd
+      legacyEnd,
+      { startLabel, endLabel, cutoff }
     );
 
     const rangeTabIdsWithPartials = new Set<string>();

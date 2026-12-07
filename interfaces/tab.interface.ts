@@ -30,6 +30,12 @@ export interface IPartialPayment {
   processedBy: Types.ObjectId;
   paidAt: Date;
   /**
+   * REQ-139 — business day the payment counts on, stamped when it was taken
+   * with the cutoff in force then. Absent on older rows (the report falls back
+   * to the payment time).
+   */
+  businessDate?: Date;
+  /**
    * REQ-035 — tip on this partial-payment row. Defaults to 0. Tab-level
    * `tipAmount` is recomputed server-side as the sum of these via
    * TabModel.pre('save').

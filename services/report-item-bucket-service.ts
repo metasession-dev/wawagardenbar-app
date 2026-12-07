@@ -9,8 +9,13 @@ import TabModel from '@/models/tab-model';
 import MenuItemModel from '@/models/menu-item-model';
 import {
   businessDateLabelForInstant,
+  businessDateQueryRange,
   watCalendarDateKey,
 } from '@/lib/business-date';
+import {
+  CLOSING_ROW_NOTE,
+  partialPaymentBusinessLabel,
+} from '@/lib/partial-payment-day';
 import { reportLineCostPerUnit } from '@/lib/portion-cost';
 import {
   bucketLines,
@@ -18,8 +23,6 @@ import {
   type DocumentTotal,
 } from '@/lib/report-item-buckets';
 
-/** Note stamped on the row TabService writes when a tab is paid off. */
-const CLOSING_ROW_NOTE = 'Final payment (closing tab)';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 type LeanOrder = {
@@ -52,6 +55,11 @@ export interface ItemBucketData {
   priorPaid: BucketLine[];
   /** Payments recorded before REQ-139 (no item allocation), by tab. */
   unallocated: { total: number; documents: DocumentTotal[] };
+  /**
+   * Payments on tabs settled in this period that were received on earlier
+   * days: already counted in those days' Total Revenue, so deducted here.
+   */
+  receivedEarlier: { total: number; documents: DocumentTotal[] };
 }
 
 export async function loadItemBuckets(params: {
@@ -197,39 +205,78 @@ export async function loadItemBuckets(params: {
     endLabel
   );
 
-  // Payments with no item allocation (recorded before REQ-139).
+  // Payments with no item allocation (recorded before REQ-139). Each row
+  // counts on its own business day (see lib/partial-payment-day).
+  const range = businessDateQueryRange(startLabel, endLabel, cutoff);
+  const attributedTabIds = Array.from(
+    new Set(
+      params.paidOrders.filter((o) => o.tabId).map((o) => String(o.tabId))
+    )
+  );
   const tabsWithRows = (await TabModel.find({
-    'partialPayments.paidAt': { $gte: legacyStart, $lte: legacyEnd },
+    $or: [
+      { 'partialPayments.paidAt': { $gte: legacyStart, $lte: legacyEnd } },
+      {
+        'partialPayments.businessDate': {
+          $gte: range.businessDateStart,
+          $lte: range.businessDateEnd,
+        },
+      },
+      ...(attributedTabIds.length ? [{ _id: { $in: attributedTabIds } }] : []),
+    ],
   }).lean()) as unknown as Array<{
     _id: unknown;
     tabNumber?: string;
+    businessDate?: Date;
+    orders?: unknown[];
     partialPayments?: Array<{
       amount: number;
       note?: string;
       paidAt?: Date;
+      businessDate?: Date;
       allocation?: unknown[];
     }>;
   }>;
   const docs = new Map<string, DocumentTotal>();
+  const earlier = new Map<string, DocumentTotal>();
+  const add = (
+    m: Map<string, DocumentTotal>,
+    t: (typeof tabsWithRows)[0],
+    amount: number
+  ) => {
+    const key = String(t._id);
+    const d = m.get(key) ?? {
+      kind: 'tab' as const,
+      docId: key,
+      docNumber: t.tabNumber ?? key,
+      amount: 0,
+    };
+    d.amount += amount;
+    m.set(key, d);
+  };
   for (const t of tabsWithRows) {
+    // A tab the report already counts as paid in this period has its whole
+    // order value in the category lines: its payment rows from this period are
+    // part of that money (listing them would count them twice), and rows taken
+    // on EARLIER days were received then, so they are shown as a deduction.
+    const settledHere =
+      attributedTabIds.includes(String(t._id)) ||
+      (t.orders ?? []).some((id) => attributedIds.has(String(id)));
     for (const row of t.partialPayments ?? []) {
       if (row.allocation && row.allocation.length > 0) continue;
       if (row.note === CLOSING_ROW_NOTE) continue;
-      if (!row.paidAt) continue;
-      const day = businessDateLabelForInstant(new Date(row.paidAt), cutoff);
+      const day = partialPaymentBusinessLabel(row, t.businessDate, cutoff);
+      if (!day) continue;
+      if (settledHere) {
+        if (day < startLabel) add(earlier, t, row.amount ?? 0);
+        continue;
+      }
       if (day < startLabel || day > endLabel) continue;
-      const key = String(t._id);
-      const d = docs.get(key) ?? {
-        kind: 'tab' as const,
-        docId: key,
-        docNumber: t.tabNumber ?? key,
-        amount: 0,
-      };
-      d.amount += row.amount ?? 0;
-      docs.set(key, d);
+      add(docs, t, row.amount ?? 0);
     }
   }
   const documents = Array.from(docs.values());
+  const earlierDocs = Array.from(earlier.values());
 
   return {
     soldPaid,
@@ -238,6 +285,10 @@ export async function loadItemBuckets(params: {
     unallocated: {
       total: documents.reduce((s, d) => s + d.amount, 0),
       documents,
+    },
+    receivedEarlier: {
+      total: earlierDocs.reduce((s, d) => s + d.amount, 0),
+      documents: earlierDocs,
     },
   };
 }

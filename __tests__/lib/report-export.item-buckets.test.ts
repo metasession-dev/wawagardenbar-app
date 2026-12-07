@@ -45,6 +45,12 @@ const report = {
         { kind: 'tab', docId: 't3', docNumber: 'TAB-LEG', amount: 2000 },
       ],
     },
+    receivedEarlier: {
+      total: 500,
+      documents: [
+        { kind: 'tab', docId: 't4', docNumber: 'TAB-EARLY', amount: 500 },
+      ],
+    },
     reconciliation: { received: 11000, accounted: 11000, difference: 0 },
   },
 } as unknown as DailySummaryReport;
@@ -66,6 +72,12 @@ describe('itemBucketRows', () => {
 
   it('lists unallocated payments', () => {
     expect(flat).toContain('Tab|TAB-LEG|2000');
+  });
+
+  it('lists payments received on earlier days as a deduction', () => {
+    const rows = itemBucketRows(report);
+    expect(rows).toContainEqual(['Tab', 'TAB-EARLY', 500]);
+    expect(rows).toContainEqual(['Deducted from the lines above', '', -500]);
   });
 
   it('returns nothing when the report has no buckets', () => {

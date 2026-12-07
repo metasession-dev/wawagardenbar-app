@@ -115,7 +115,8 @@ describe('REQ-052: recordPartialPayment sets tab.businessDate on first call', ()
 
     expect(tab.businessDate).toBe(FIXED_BUSINESS_DATE);
     expect(mockGetBusinessDayCutoff).toHaveBeenCalled();
-    expect(mockDeriveBusinessDate).toHaveBeenCalledTimes(1);
+    // once for the tab's business date, once to stamp the payment row (REQ-139)
+    expect(mockDeriveBusinessDate).toHaveBeenCalledTimes(2);
     // Cutoff is passed through to deriveBusinessDate.
     const [, cutoffArg] = mockDeriveBusinessDate.mock.calls[0] as unknown as [
       Date,
@@ -145,8 +146,8 @@ describe('REQ-052: recordPartialPayment sets tab.businessDate on first call', ()
     });
 
     expect(tab.businessDate).toBe(EXISTING_BUSINESS_DATE);
-    // No cutoff/derive calls when businessDate already set.
-    expect(mockDeriveBusinessDate).not.toHaveBeenCalled();
+    // The tab's date is not re-derived; only the payment row is stamped (REQ-139).
+    expect(mockDeriveBusinessDate).toHaveBeenCalledTimes(1);
   });
 
   it('Multi-partial — businessDate set on first call, unchanged on subsequent', async () => {
@@ -187,8 +188,8 @@ describe('REQ-052: recordPartialPayment sets tab.businessDate on first call', ()
     });
     expect(tab.businessDate).toBe(FIXED_BUSINESS_DATE);
 
-    // deriveBusinessDate called exactly once across the three calls.
-    expect(mockDeriveBusinessDate).toHaveBeenCalledTimes(1);
+    // once for the tab's date, then once per payment row stamped (3) (REQ-139).
+    expect(mockDeriveBusinessDate).toHaveBeenCalledTimes(4);
   });
 
   it('Cutoff plumbing — non-default cutoff (06:00) is forwarded to deriveBusinessDate', async () => {

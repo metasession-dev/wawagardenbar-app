@@ -280,6 +280,7 @@ const orderSchema = new Schema<IOrder>(
             required: true,
           },
           paidAt: { type: Date, default: Date.now },
+          businessDate: { type: Date },
           tipAmount: { type: Number, default: 0, min: 0 },
           tipPaymentMethod: {
             type: String,

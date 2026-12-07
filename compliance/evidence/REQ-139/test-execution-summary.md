@@ -58,3 +58,21 @@ The full regression pack was not run locally; CI runs it.
 | `feature-e2e-evidence-contract` unit | local gate | pre-existing (workflow file absent)      | `ENOENT .github/workflows/feature-e2e.yml`; the file is absent on `origin/develop` too                  | Deferral: not caused by this REQ                                   | n/a       |
 
 **Final assessment:** AC1–AC11 are proved by passing critical e2e cases; AC12 by the export-rows unit test and the shared classifier; AC13 by unit tests; AC14 is a manual UAT step. After the runs no test rows remained (specs delete what they seed).
+
+## Defect D1 found in UAT and fixed (2026-12-06)
+
+- **Found by:** agent-executed UAT step 14 (AC14) on UAT, build `0e724793`. The 30 Oct 2026 Daily Report listed legacy partial-payment rows of tabs that were already closed and paid under "Unallocated payments", although those tabs' orders were already in the category revenue lines. Lines accounted for ₦278,800 against a Total Revenue of ₦148,400.
+- **Why the earlier tests missed it:** the reconciliation unit test and the E2E fixtures only modelled open tabs.
+- **Fix:** `services/report-item-bucket-service.ts` skips a tab's payment rows when any of its orders is already attributed to the period as paid.
+- **Tests added:** `__tests__/services/financial-report-service.item-buckets.test.ts`, describe "closed tabs with legacy payments (D1)" (2 tests; both failed before the fix, pass after).
+- **Still to do:** re-run UAT steps 9 to 14 on the fixed build and update `uat-execution-record.md`.
+
+## Defect D1b found in UAT re-run and fixed (2026-12-07)
+
+- **Found by:** the same UAT step 14 re-run on the build with the D1 fix. The 30 Oct report still listed ₦93,200 of legacy payments (tab TAB-Sarah 30-552819) under "Unallocated payments" while the headline Total Revenue did not include them (difference −₦101,200).
+- **Cause:** the headline counted all of a tab's partial payments on the tab's business date, which `closeTab` overwrites with the closing day; the unallocated section counted each row on its own payment day.
+- **Decision (operator, 2026-12-07):** the report shows money on the day it was received, under the business-day cutoff; the stored cutoff changes over time, so each new payment row carries its own stamped `businessDate`; older rows fall back to their time through the current cutoff (closing rows keep the closing date).
+- **Fix:** new `lib/partial-payment-day.ts`; `businessDate` stamped on tab and order partial-payment rows (`tab-service`, `order-service`, schemas); `aggregatePartialPayments` counts per row; `loadItemBuckets` lists unallocated rows by payment day and, for tabs settled in the period, adds a "Received on earlier days" deduction (new `receivedEarlier`, shown on screen and in the exports); reconciliation subtracts it.
+- **Behaviour change:** past daily reports containing tabs paid over several days move money between days. Totals across the whole period are unchanged.
+- **Tests:** `__tests__/lib/partial-payment-day.test.ts`, `payment-day attribution` in `financial-report-service.item-buckets.test.ts`, export test; two existing tab-service tests updated (derive-date call counts now include the row stamp).
+- **Not covered:** per-line pay days of legacy lines still use today's cutoff; a one-off backfill of stamps on old rows is a possible follow-up.

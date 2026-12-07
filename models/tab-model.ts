@@ -110,6 +110,8 @@ const tabSchema = new Schema<ITab>(
           required: true,
         },
         paidAt: { type: Date, default: Date.now },
+        // REQ-139 — business day this payment counts on (cutoff at the time).
+        businessDate: { type: Date },
         // REQ-035 — tip on this partial-payment row. Tab-level
         // `tipAmount` is recomputed as the sum of these by pre('save').
         tipAmount: { type: Number, default: 0, min: 0 },

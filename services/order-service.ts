@@ -1299,6 +1299,10 @@ export class OrderService {
 
     const paymentId = new Types.ObjectId();
     const paidAt = new Date();
+    const paymentBusinessDate = deriveBusinessDate(
+      paidAt,
+      await SystemSettingsService.getBusinessDayCutoff()
+    );
     await markLinesPaid(refs, paymentId, paidAt);
 
     try {
@@ -1314,6 +1318,7 @@ export class OrderService {
               paymentReference: params.paymentReference,
               processedBy: new Types.ObjectId(params.processedBy),
               paidAt,
+              businessDate: paymentBusinessDate,
               tipAmount,
               ...(params.tipPaymentMethod
                 ? { tipPaymentMethod: params.tipPaymentMethod }

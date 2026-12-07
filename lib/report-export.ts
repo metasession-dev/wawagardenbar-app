@@ -110,6 +110,17 @@ export function itemBucketRows(
     rows.push(['Sub-total', '', b.unallocatedPayments.total]);
     rows.push([]);
   }
+  if (b.receivedEarlier.documents.length > 0) {
+    rows.push([
+      "Received on earlier days (already counted in those days' Total Revenue)",
+    ]);
+    rows.push(['Type', 'Tab/Order number', 'Amount']);
+    for (const d of b.receivedEarlier.documents) {
+      rows.push([d.kind === 'tab' ? 'Tab' : 'Order', d.docNumber, d.amount]);
+    }
+    rows.push(['Deducted from the lines above', '', -b.receivedEarlier.total]);
+    rows.push([]);
+  }
   return rows;
 }
 

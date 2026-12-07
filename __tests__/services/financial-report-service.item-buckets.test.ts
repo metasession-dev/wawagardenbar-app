@@ -119,7 +119,7 @@ beforeEach(() => {
     return [];
   });
   tabFind.mockReset().mockImplementation((q) => {
-    if (q['partialPayments.paidAt']) {
+    if (q.$or && q.$or.some((c: object) => 'partialPayments.paidAt' in c)) {
       return [
         // legacy tab with an unallocated payment, plus a closing row to ignore
         {
@@ -288,7 +288,7 @@ describe('REQ-139 Daily Report item buckets', () => {
         return [];
       });
       tabFind.mockReset().mockImplementation((q) => {
-        if (q['partialPayments.paidAt']) {
+        if (q.$or && q.$or.some((c: object) => 'partialPayments.paidAt' in c)) {
           return [
             closedTab,
             {
@@ -327,6 +327,78 @@ describe('REQ-139 Daily Report item buckets', () => {
       expect(paidItems).toBe(4500);
       // 4500 of paid items + 700 open-tab legacy payment; the closed tab's 1500 is not added twice
       expect(rec.accounted).toBe(4500 + 700);
+    });
+  });
+
+  // REQ-139 — each partial payment counts on its own business day; a legacy tab
+  // settled later deducts what was received on earlier days.
+  describe('payment-day attribution', () => {
+    const SETTLE_DAY = new Date('2026-10-31T16:00:00Z');
+    const settledOrder = {
+      _id: 'oS',
+      orderNumber: 'WGB-SETTLED',
+      tabId: 'tab-s',
+      paymentStatus: 'paid',
+      status: 'completed',
+      createdAt: new Date('2026-10-30T16:20:00Z'),
+      businessDate: new Date('2026-10-30T23:00:00Z'), // 31 Oct
+      items: [line('Lager', 3, 9300, 'drinks')],
+    };
+    const settledTab = {
+      _id: 'tab-s',
+      tabNumber: 'TAB-S',
+      status: 'closed',
+      businessDate: new Date('2026-10-30T23:00:00Z'),
+      orders: ['oS'],
+      partialPayments: [
+        // legacy rows taken on 30 Oct, no stamp (15:00 cutoff: 10:04 WAT = 29 Oct; use afternoon)
+        { amount: 2000, note: 'a', paidAt: new Date('2026-10-30T16:00:00Z') },
+        { amount: 7000, note: 'b', paidAt: new Date('2026-10-30T17:00:00Z') },
+        // closing row, stamped with the day the tab was settled under
+        {
+          amount: 300,
+          note: 'Final payment (closing tab)',
+          paidAt: new Date('2026-10-31T17:00:00Z'),
+          businessDate: new Date('2026-10-30T23:00:00Z'),
+        },
+      ],
+    };
+    beforeEach(() => {
+      orderFind.mockReset().mockImplementation((q) => {
+        if (q.paymentStatus === 'paid') {
+          const r = q.$or?.[0]?.businessDate;
+          const bd = settledOrder.businessDate.getTime();
+          return r && bd >= r.$gte.getTime() && bd <= r.$lte.getTime()
+            ? [settledOrder]
+            : [];
+        }
+        return [];
+      });
+      tabFind.mockReset().mockImplementation((q) => {
+        if (q.$or) return [settledTab];
+        return [];
+      });
+    });
+
+    it('on the earlier day lists the legacy payments and reconciles to the headline', async () => {
+      const r = await FinancialReportService.generateDailySummary(DAY);
+      expect(r.itemBuckets!.unallocatedPayments.total).toBe(9000);
+      expect(r.itemBuckets!.receivedEarlier.total).toBe(0);
+      expect(r.revenue.totalRevenue).toBe(9000);
+      expect(r.itemBuckets!.reconciliation.difference).toBe(0);
+    });
+
+    it('on the settling day deducts what was received earlier and reconciles', async () => {
+      const r = await FinancialReportService.generateDailySummary(SETTLE_DAY);
+      const b = r.itemBuckets!;
+      expect(b.unallocatedPayments.total).toBe(0);
+      expect(b.receivedEarlier.total).toBe(9000);
+      expect(b.receivedEarlier.documents[0]).toMatchObject({
+        docNumber: 'TAB-S',
+      });
+      // headline is only the closing payment taken that day
+      expect(r.revenue.totalRevenue).toBe(300);
+      expect(b.reconciliation.difference).toBe(0);
     });
   });
 });

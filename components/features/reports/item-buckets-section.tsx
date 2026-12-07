@@ -47,7 +47,8 @@ export function PnlItemBuckets({ report }: { report: DailySummaryReport }) {
   const hasUnpaid = b.unpaid.categories.length > 0;
   const hasPrior = b.priorDays.documents.length > 0;
   const hasUnalloc = b.unallocatedPayments.documents.length > 0;
-  if (!hasUnpaid && !hasPrior && !hasUnalloc) return null;
+  const hasEarlier = b.receivedEarlier.documents.length > 0;
+  if (!hasUnpaid && !hasPrior && !hasUnalloc && !hasEarlier) return null;
   return (
     <div className="space-y-3" data-testid="pnl-item-buckets">
       {hasPrior && (
@@ -77,6 +78,24 @@ export function PnlItemBuckets({ report }: { report: DailySummaryReport }) {
           <div className="flex justify-between border-t pt-1 font-semibold">
             <span>Sub-total (included in Total Revenue)</span>
             <span>{money(b.unallocatedPayments.total)}</span>
+          </div>
+        </div>
+      )}
+      {hasEarlier && (
+        <div
+          className="space-y-1 pl-4 text-sm"
+          data-testid="pnl-received-earlier"
+        >
+          <div className="font-medium">
+            Received on earlier days (already counted in those days&apos; Total
+            Revenue)
+          </div>
+          {b.receivedEarlier.documents.map((d) => (
+            <DocLine key={`${d.kind}:${d.docId}`} d={d} />
+          ))}
+          <div className="flex justify-between border-t pt-1 font-semibold">
+            <span>Deducted from the lines above</span>
+            <span>-{money(b.receivedEarlier.total)}</span>
           </div>
         </div>
       )}

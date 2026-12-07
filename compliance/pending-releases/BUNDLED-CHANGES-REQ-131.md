@@ -2,7 +2,7 @@
 
 - **Core tracked release:** `REQ-131`
 - **Bundle manifest:** `BUNDLED-CHANGES-REQ-131.json`
-- **Manifest hash:** `sha256:852a8c56b0f10513420dcdfe45d0ab5b9262059c8fff623a3f461831da6d7243`
+- **Manifest hash:** `sha256:9557aa08d5151a73d64dfafef8b199a61402ebeff197961a81b6ab8a3597ab64`
 - **Absorbed predecessor releases:** REQ-139
 - **Co-tracked bundle members:** REQ-132 REQ-133 REQ-134 REQ-135 REQ-136 REQ-137 REQ-138
 - **Absorbed non-release work:** housekeeping commits since `origin/main`
@@ -18,6 +18,7 @@
 
 ### Absorbed Non-Release Work
 
+- `bcd557a6` test: reset seeded tab ids when a worker re-enters partial-payments.spec
 - `478612fb` test: warm the API routes the E2E tests call directly
 - `4512c358` test: fix three order-dependent waits in the regression serial part
 - `79bd58e0` test: wait for the Paystack refund id before sending the refund webhook

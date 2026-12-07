@@ -811,9 +811,9 @@ export class TabService {
     // of that query keys on tab.businessDate or tab.paidAt). Subsequent
     // partials don't overwrite — the tab's "business day" is anchored to
     // the first cash event.
+    const paymentCutoff = await SystemSettingsService.getBusinessDayCutoff();
     if (!tab.businessDate) {
-      const cutoff = await SystemSettingsService.getBusinessDayCutoff();
-      tab.businessDate = deriveBusinessDate(new Date(), cutoff);
+      tab.businessDate = deriveBusinessDate(new Date(), paymentCutoff);
     }
 
     // Record the partial payment
@@ -838,6 +838,8 @@ export class TabService {
       paymentReference: params.paymentReference,
       processedBy: new Types.ObjectId(params.processedBy),
       paidAt: paidAtNow,
+      // REQ-139 — the day this money counts on, fixed with today's cutoff.
+      businessDate: deriveBusinessDate(paidAtNow, paymentCutoff),
       tipAmount,
       // REQ-036 — only persist tipPaymentMethod when explicitly supplied;
       // omitting it is the signal to the daily-report aggregator to fall
@@ -959,6 +961,12 @@ export class TabService {
       0
     );
     const closingAmount = Math.max(0, (tab.total || 0) - priorPartialTotal);
+    const resolvedBusinessDate =
+      (params as any).businessDate ??
+      deriveBusinessDate(
+        new Date(),
+        await SystemSettingsService.getBusinessDayCutoff()
+      );
     if (closingAmount > 0) {
       tab.partialPayments.push({
         amount: closingAmount,
@@ -967,6 +975,9 @@ export class TabService {
         paymentReference: params.paymentReference,
         processedBy: new Types.ObjectId(params.processedBy),
         paidAt: new Date(),
+        // REQ-139 — the closing payment counts on the day the tab is closed
+        // under (which staff may have set by hand), not on earlier days.
+        businessDate: resolvedBusinessDate,
         tipAmount,
         // REQ-036 — persist explicit tipPaymentMethod when provided;
         // omitting it lets the aggregator fall back to `paymentType`.
@@ -977,12 +988,6 @@ export class TabService {
     }
 
     // Update tab status and payment info
-    const resolvedBusinessDate =
-      (params as any).businessDate ??
-      deriveBusinessDate(
-        new Date(),
-        await SystemSettingsService.getBusinessDayCutoff()
-      );
     tab.status = 'closed';
     tab.paymentStatus = 'paid';
     tab.paymentReference = params.paymentReference;

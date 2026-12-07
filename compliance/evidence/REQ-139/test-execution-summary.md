@@ -51,11 +51,11 @@ The full regression pack was not run locally; CI runs it.
 
 ## E2E failures & triage
 
-| Spec / check                         | Source     | Classification                           | Evidence                                                                                                | Disposition                                                        | Reference |
-| ------------------------------------ | ---------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------- |
-| AC2 order partial payment (new spec) | local      | app defect (dialog could not scroll)     | Playwright log: "element is outside of the viewport"; the order dialog had no max height or scroll      | Fix: `max-h-[90vh] overflow-y-auto` on the order pay dialog        | this REQ  |
-| Critical project aggregate chain     | local      | environment (missing `SESSION_PASSWORD`) | `customer-order-validation` failed with "SESSION_PASSWORD env var is required"; later specs did not run | Fix: ran the specs under the `regression` project with the env set | n/a       |
-| `feature-e2e-evidence-contract` unit | local gate | pre-existing (workflow file absent)      | `ENOENT .github/workflows/feature-e2e.yml`; the file is absent on `origin/develop` too                  | Deferral: not caused by this REQ                                   | n/a       |
+| Spec / check                         | Source     | Classification                                  | Evidence                                                                                                | Disposition                                                        | Reference |
+| ------------------------------------ | ---------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------- |
+| AC2 order partial payment (new spec) | local      | app defect (dialog could not scroll)            | Playwright log: "element is outside of the viewport"; the order dialog had no max height or scroll      | Fix: `max-h-[90vh] overflow-y-auto` on the order pay dialog        | #1158     |
+| Critical project aggregate chain     | local      | test bug (local run missing `SESSION_PASSWORD`) | `customer-order-validation` failed with "SESSION_PASSWORD env var is required"; later specs did not run | Fix: ran the specs under the `regression` project with the env set | #1158     |
+| `feature-e2e-evidence-contract` unit | local gate | test bug (pre-existing, workflow file absent)   | `ENOENT .github/workflows/feature-e2e.yml`; the file is absent on `origin/develop` too                  | Deferral: not caused by this REQ                                   | #1166     |
 
 **Final assessment:** AC1–AC11 are proved by passing critical e2e cases; AC12 by the export-rows unit test and the shared classifier; AC13 by unit tests; AC14 is a manual UAT step. After the runs no test rows remained (specs delete what they seed).
 

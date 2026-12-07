@@ -3,33 +3,39 @@ December 06, 2026
 
 Financial Summary
 Metric,Value
-Total Revenue,14000
-Cost of Goods Sold,25505
-Gross Profit,-9505
-Gross Profit Margin,-59.4%
+Total Revenue,23900
+Cost of Goods Sold,32365
+Gross Profit,-13865
+Gross Profit Margin,-74.9%
 Operating Overhead,0
-Net Profit/Loss,-9505
-Net Profit Margin,-59.4%
-Orders Processed,2
+Net Profit/Loss,-13865
+Net Profit Margin,-74.9%
+Orders Processed,3
 
 Revenue Breakdown
 Item,Category,Quantity,Price,Total
+"Jellof Rice","Kitchen",2,500,1000
 "Heineken","Drinks",2,2000,4000
-"Desperados","Drinks",4,1500,6000
+"Desperados","Drinks",5,1500,7500
 "UAT139 Wine","Drinks",1,4000,4000
 "UAT139 Gin","Drinks",1,2000,2000
-Total Revenue,,,14000
+Total Revenue,,,23900
 
 Unpaid menu items (not included in revenue)
 Order,Tab,Item,Quantity,Amount,Category
-UAT139-SOLO,,UAT139 Fish,1,2500,food
-UAT139-MIXED-TODAY,UAT139-TAB-MIXED,UAT139 Rice,1,2500,food
 WG2612060002,TAB-7797-000725,Heineken,1,2000,drinks
 WG2612060002,TAB-7797-000725,Tiger,1,1300,drinks
 WG2612060003,TAB-7861-065151,Heineken,1,2000,drinks
 WG2612060003,TAB-7861-065151,Tiger,1,1300,drinks
 WG2612060007,TAB-7084-987452,Heineken,1,2000,drinks
 WG2612060007,TAB-7084-987452,Tiger,1,1300,drinks
+UAT139-SOLO,,UAT139 Fish,1,2500,food
+UAT139-MIXED-TODAY,UAT139-TAB-MIXED,UAT139 Rice,1,2500,food
+WG2612070003,TAB-7441-244447,Heineken,1,2000,drinks
+WG2612070003,TAB-7441-244447,Tiger,1,1300,drinks
+WG2612070002,TAB-7378-181659,Desperados,1,1500,drinks
+WG2612070002,TAB-7378-181659,Heineken,1,2000,drinks
+WG2612070002,TAB-7378-181659,Tiger,1,1300,drinks
 UAT139-LEGACY,UAT139-TAB-LEGACY,UAT139 Brandy,1,3000,drinks
 WG2612060006,TAB-7066-969961,Desperados,1,1500,drinks
 WG2612060006,TAB-7066-969961,Heineken,1,2000,drinks
@@ -37,7 +43,7 @@ WG2612060006,TAB-7066-969961,Tiger,1,1300,drinks
 WG2612060005,TAB-7015-918675,Desperados,1,1500,drinks
 WG2612060005,TAB-7015-918675,Heineken,1,2000,drinks
 WG2612060005,TAB-7015-918675,Tiger,1,1300,drinks
-Total unpaid,,,,27500,
+Total unpaid,,,,35600,
 
 Revenue from partial payments for sales on other days
 Type,Tab/Order number,Amount
@@ -57,11 +63,12 @@ Sub-total,,1200
 
 Cost of Goods Sold
 Item,Category,Quantity,Cost/Unit,Total Cost
+"Jellof Rice","Kitchen",2,425,850
 "Heineken","Drinks",2,1200,2400
-"Desperados","Drinks",4,1080,4320
+"Desperados","Drinks",5,1080,5400
 "UAT139 Wine","Drinks",1,2000,2000
 "UAT139 Gin","Drinks",1,1000,1000
-Total COGS,,,,25505
+Total COGS,,,,32365
 
 Expenses Breakdown (Cash Flow)
 Category,Description,Type,Amount

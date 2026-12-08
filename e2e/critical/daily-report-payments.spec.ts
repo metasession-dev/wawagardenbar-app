@@ -9,6 +9,7 @@ import { test as base, expect, Page } from '@playwright/test';
 import path from 'path';
 import { revealFirstExpressMenuCard } from '../helpers/express-menu';
 import { withMongo } from '../helpers/db-assertions';
+import { tickFirstUnpaidItem } from '../helpers/payment-item-picker';
 import { ObjectId } from 'mongodb';
 
 const ADMIN_FILE = path.join(__dirname, '../../.auth/admin.json');
@@ -176,6 +177,9 @@ test.describe
     // ── Add an order to the tab (staff Express flow — REQ-120 removed the
     //    customer checkout tab path this used to drive) ──
     await expressAddOrderToTab(page, tabId, TEST_TABLE);
+    // REQ-139: a partial payment covers ticked items, so the tab needs two
+    // lines for a partial that is not the whole bill.
+    await expressAddOrderToTab(page, tabId, TEST_TABLE);
   });
 
   test('record partial payment (cash)', async ({ page }) => {
@@ -194,16 +198,14 @@ test.describe
     tabTotal = parseNGN(descText);
     expect(tabTotal).toBeGreaterThan(0);
 
-    // Partial = 40% of total, floored to integer
-    partialAmount = Math.floor(tabTotal * 0.4);
+    // Select "Partial Payment", then tick one item (REQ-139): the amount is
+    // computed from the ticked item, not typed.
+    await dialog.locator('label', { hasText: 'Partial Payment' }).click();
+    partialAmount = await tickFirstUnpaidItem(dialog);
     expect(partialAmount).toBeGreaterThan(0);
     expect(partialAmount).toBeLessThan(tabTotal);
 
-    // Select "Partial Payment"
-    await dialog.locator('label', { hasText: 'Partial Payment' }).click();
-
     // Fill form
-    await dialog.locator('#partialAmount').fill(String(partialAmount));
     await dialog.locator('#partialNote').fill('E2E partial payment test');
     await dialog.locator('#partial-cash').click();
 
@@ -331,6 +333,7 @@ test.describe
 
     // ── Add an order to the tab (staff Express flow — REQ-120) ──
     await expressAddOrderToTab(page, openTabId, TEST_TABLE_OPEN);
+    await expressAddOrderToTab(page, openTabId, TEST_TABLE_OPEN);
 
     // ── Record partial payment (cash) — leave tab OPEN ────────
     await page.goto(`/dashboard/orders/tabs/${openTabId}`);
@@ -345,11 +348,9 @@ test.describe
     openTabTotal = parseNGN(descText);
     expect(openTabTotal).toBeGreaterThan(0);
 
-    openPartialAmount = Math.floor(openTabTotal * 0.4);
-    expect(openPartialAmount).toBeGreaterThan(0);
-
     await dialog.locator('label', { hasText: 'Partial Payment' }).click();
-    await dialog.locator('#partialAmount').fill(String(openPartialAmount));
+    openPartialAmount = await tickFirstUnpaidItem(dialog);
+    expect(openPartialAmount).toBeGreaterThan(0);
     await dialog.locator('#partialNote').fill('E2E open-tab partial payment');
     await dialog.locator('#partial-cash').click();
     await dialog

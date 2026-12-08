@@ -17,6 +17,7 @@ export type AuditAction =
   | 'order.cancel'
   | 'order.delete'
   | 'order.manual_payment'
+  | 'order.partial_payment'
   | 'order.price_override'
   | 'refund.requested'
   | 'refund.approved'

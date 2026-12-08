@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-139",
+  "ac": 11,
+  "slug": "unallocated-payments-line",
+  "specFile": "e2e/critical/daily-report-unpaid-and-prior-days.spec.ts",
+  "capturedAt": "2026-12-06T09:58:58.479Z"
+}

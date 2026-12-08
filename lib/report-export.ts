@@ -53,6 +53,77 @@ function reportFileDateSegment(
 /**
  * Export report as PDF
  */
+/**
+ * @requirement REQ-139 AC12 — the unpaid / prior-day / unallocated sections as
+ * plain rows, shared by the Excel and CSV exports so they match the screen.
+ * Order and tab numbers get their own column (a file cannot hold the link).
+ */
+export function itemBucketRows(
+  report: DailySummaryReport
+): Array<Array<string | number>> {
+  const b = report.itemBuckets;
+  if (!b) return [];
+  const rows: Array<Array<string | number>> = [];
+  if (b.unpaid.lines.length > 0) {
+    rows.push(['Unpaid menu items (not included in revenue)']);
+    rows.push(['Order', 'Tab', 'Item', 'Quantity', 'Amount', 'Category']);
+    for (const l of b.unpaid.lines) {
+      rows.push([
+        l.orderNumber,
+        l.tabNumber ?? '',
+        l.name,
+        l.quantity,
+        l.amount,
+        l.mainCategory,
+      ]);
+    }
+    rows.push(['Total unpaid', '', '', '', b.unpaid.totalRevenue, '']);
+    rows.push([]);
+  }
+  if (b.priorDays.documents.length > 0) {
+    rows.push(['Revenue from partial payments for sales on other days']);
+    rows.push(['Type', 'Tab/Order number', 'Amount']);
+    for (const d of b.priorDays.documents) {
+      rows.push([d.kind === 'tab' ? 'Tab' : 'Order', d.docNumber, d.amount]);
+    }
+    rows.push([
+      'Sub-total (included in Total Revenue)',
+      '',
+      b.priorDays.subtotal,
+    ]);
+    rows.push([]);
+    rows.push(['Revenue from prior days']);
+    rows.push(['Category', 'Item', 'Price', 'Quantity', 'Total']);
+    for (const c of b.priorDays.categories) {
+      for (const i of c.items) {
+        rows.push([c.label, i.name, i.price, i.quantity, i.total]);
+      }
+    }
+    rows.push([]);
+  }
+  if (b.unallocatedPayments.documents.length > 0) {
+    rows.push(['Unallocated payments (taken before items were recorded)']);
+    rows.push(['Type', 'Tab/Order number', 'Amount']);
+    for (const d of b.unallocatedPayments.documents) {
+      rows.push([d.kind === 'tab' ? 'Tab' : 'Order', d.docNumber, d.amount]);
+    }
+    rows.push(['Sub-total', '', b.unallocatedPayments.total]);
+    rows.push([]);
+  }
+  if (b.receivedEarlier.documents.length > 0) {
+    rows.push([
+      "Received on earlier days (already counted in those days' Total Revenue)",
+    ]);
+    rows.push(['Type', 'Tab/Order number', 'Amount']);
+    for (const d of b.receivedEarlier.documents) {
+      rows.push([d.kind === 'tab' ? 'Tab' : 'Order', d.docNumber, d.amount]);
+    }
+    rows.push(['Deducted from the lines above', '', -b.receivedEarlier.total]);
+    rows.push([]);
+  }
+  return rows;
+}
+
 export function exportReportAsPDF(
   report: DailySummaryReport,
   reportType: 'single' | 'range' = 'single'
@@ -368,6 +439,16 @@ export function exportReportAsExcel(
   const revenueSheet = XLSX.utils.aoa_to_sheet(revenueData);
   XLSX.utils.book_append_sheet(workbook, revenueSheet, 'Revenue');
 
+  // REQ-139 AC12 — unpaid items, prior-day receipts, unallocated payments.
+  const bucketRows = itemBucketRows(report);
+  if (bucketRows.length > 0) {
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.aoa_to_sheet(bucketRows),
+      'Payment status'
+    );
+  }
+
   // Costs Sheet
   const costsData = [
     ['Cost of Goods Sold'],
@@ -507,6 +588,19 @@ export function exportReportAsCSV(
   );
   csvRows.push(`Total Revenue,,,${report.revenue.totalRevenue}`);
   csvRows.push('');
+
+  // REQ-139 AC12 — unpaid items, prior-day receipts, unallocated payments.
+  for (const row of itemBucketRows(report)) {
+    csvRows.push(
+      row
+        .map((cell) =>
+          typeof cell === 'string' && /[",]/.test(cell)
+            ? `"${cell.replace(/"/g, '""')}"`
+            : String(cell)
+        )
+        .join(',')
+    );
+  }
 
   // Costs
   csvRows.push('Cost of Goods Sold');

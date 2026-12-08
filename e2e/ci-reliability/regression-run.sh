@@ -69,15 +69,33 @@ stop_server() {
   kill -9 "$pid" 2>/dev/null || true
 }
 
+# #1153: `next dev` compiles a route on its first request, and a connection
+# can reset while it does. Warm the page routes tests navigate to AND the API
+# routes they call directly. A GET is enough to compile a route, even one that
+# only handles POST (it answers 405). The webhook routes are called through
+# helpers, so the grep for `request.<method>('/api/...')` does not see them.
 warm_routes() {
-  grep -ohrE "page\.goto\('/[^']*'\)" e2e/ \
-    | sed -E "s/page\.goto\('(.*)'\)/\1/" \
+  {
+    grep -ohrE "page\.goto\('/[^']*'\)" e2e/ \
+      | sed -E "s/page\.goto\('(.*)'\)/\1/"
+    grep -ohrE "request\.(get|post|put|patch|delete)\(\s*['\"\`]/api/[^'\"\`?\$]*" e2e/ \
+      | sed -E "s/.*['\"\`]//"
+    printf '%s\n' /api/webhooks/paystack /api/webhooks/monnify /api/webhooks/whatsapp
+  } \
     | sed -E 's/\?.*//' \
     | sort -u \
     | while read -r route; do
-        curl -sf -o /dev/null --max-time 20 "http://localhost:3000$route" || true
+        curl -s -o /dev/null --max-time 20 "http://localhost:3000$route" || true
       done
 }
+
+# #1145: `regression` excludes the one-at-a-time specs, which live in
+# `regression-serial`. A scoped or unsharded regression run asks for both, so a
+# spec path or --grep still finds them; a mixed run uses one worker.
+PROJECT_ARGS=(--project="$PROJECT")
+if [ "$PROJECT" = "regression" ]; then
+  PROJECT_ARGS=(--project=regression-serial --project=regression)
+fi
 
 if [ "$SHARDED" != "true" ]; then
   # Critical / scoped dispatch path — the calling workflow step already
@@ -88,10 +106,10 @@ if [ "$SHARDED" != "true" ]; then
   if [ -n "$SPECS" ]; then
     echo "::notice::Running scoped regression — project=$PROJECT specs=$SPECS"
     # shellcheck disable=SC2086
-    timeout --signal=TERM --kill-after=60s 40m npx playwright test --project="$PROJECT" --reporter=json,html $SPECS
+    timeout --signal=TERM --kill-after=60s 40m npx playwright test "${PROJECT_ARGS[@]}" --reporter=json,html $SPECS
   else
     echo "::notice::Running project=$PROJECT"
-    timeout --signal=TERM --kill-after=60s 40m npx playwright test --project="$PROJECT" --reporter=json,html
+    timeout --signal=TERM --kill-after=60s 40m npx playwright test "${PROJECT_ARGS[@]}" --reporter=json,html
   fi
   exit $?
 fi
@@ -101,9 +119,9 @@ fi
 # 15-minute budget on the 2026-11-17/18 PR runs; five shards put each under ~12 min.
 SHARD_COUNT="${SHARD_COUNT:-5}"
 # 15 (was 12, #996): the 2026-10-29 run already used 11.3 of 12 minutes in shard 1.
-SHARD_TIMEOUT_MINUTES="${SHARD_TIMEOUT_MINUTES:-15}"
+SHARD_TIMEOUT_MINUTES="${SHARD_TIMEOUT_MINUTES:-20}"
 
-echo "::notice::Sharding full regression run into $SHARD_COUNT shards (~${SHARD_TIMEOUT_MINUTES}min/shard, dev server restarted between shards)"
+echo "::notice::Full regression run: serial part (1 worker), then $SHARD_COUNT shards at the CI worker count (~${SHARD_TIMEOUT_MINUTES}min/shard, dev server restarted between shards)"
 
 # Stop the server the outer workflow steps already started — sharding
 # manages its own server lifecycle per shard, so free the port first.
@@ -114,6 +132,47 @@ fi
 
 OVERALL_STATUS=0
 OVERALL_OUTCOME="passed"
+
+# Record one part's exit status into the overall outcome (124 = time budget).
+record_status() {
+  local label="$1" status="$2" budget="$3"
+  if [ "$status" -eq 124 ]; then
+    OVERALL_OUTCOME="timed_out"
+    OVERALL_STATUS=124
+    echo "::error::$label exceeded its ${budget}-minute execution budget."
+  elif [ "$status" -ne 0 ] && [ "$OVERALL_STATUS" -ne 124 ]; then
+    OVERALL_OUTCOME="failed"
+    OVERALL_STATUS=1
+  fi
+}
+
+# Serial part (#1145): the specs that must not run beside anything else, once,
+# one worker, on its own fresh dev server, before the 2-worker shards. Its JSON
+# is shard 0 so the merge below picks it up.
+SERIAL_TIMEOUT_MINUTES="${SERIAL_TIMEOUT_MINUTES:-30}"
+echo "::group::Serial part (regression-serial, 1 worker)"
+set -m
+npm run dev > "e2e-server-shard-0.log" 2>&1 &
+SERVER_PID=$!
+set +m
+echo "$SERVER_PID" > .e2e-server.pid
+SERIAL_STATUS=0
+if timeout --signal=TERM --kill-after=15s 150s npx wait-on http://localhost:3000 --timeout 120000; then
+  warm_routes
+  PLAYWRIGHT_JSON_OUTPUT_NAME="e2e-regression-results-shard-0.json" \
+  PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report-shard-0" \
+    timeout --signal=TERM --kill-after=60s "${SERIAL_TIMEOUT_MINUTES}m" \
+    npx playwright test --project=regression-serial \
+      --reporter=json,html --output="test-results-shard-0" || SERIAL_STATUS=$?
+else
+  echo "::error::Dev server for the serial part did not become ready in time"
+  SERIAL_STATUS=1
+fi
+echo "Serial part exit status: $SERIAL_STATUS"
+stop_server "$SERVER_PID"
+rm -f .e2e-server.pid
+record_status "Serial part" "$SERIAL_STATUS" "$SERIAL_TIMEOUT_MINUTES"
+echo "::endgroup::"
 
 for i in $(seq 1 "$SHARD_COUNT"); do
   echo "::group::Shard $i/$SHARD_COUNT"
@@ -152,14 +211,7 @@ for i in $(seq 1 "$SHARD_COUNT"); do
   stop_server "$SERVER_PID"
   rm -f .e2e-server.pid
 
-  if [ "$SHARD_STATUS" -eq 124 ]; then
-    OVERALL_OUTCOME="timed_out"
-    OVERALL_STATUS=124
-    echo "::error::Shard $i/$SHARD_COUNT exceeded its ${SHARD_TIMEOUT_MINUTES}-minute execution budget."
-  elif [ "$SHARD_STATUS" -ne 0 ] && [ "$OVERALL_STATUS" -ne 124 ]; then
-    OVERALL_OUTCOME="failed"
-    OVERALL_STATUS=1
-  fi
+  record_status "Shard $i/$SHARD_COUNT" "$SHARD_STATUS" "$SHARD_TIMEOUT_MINUTES"
   echo "::endgroup::"
 done
 

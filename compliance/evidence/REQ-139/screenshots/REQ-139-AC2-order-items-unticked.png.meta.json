@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-139",
+  "ac": 2,
+  "slug": "order-items-unticked",
+  "specFile": "e2e/critical/partial-payment-item-selection.spec.ts",
+  "capturedAt": "2026-12-06T10:00:27.035Z"
+}

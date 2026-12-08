@@ -133,7 +133,9 @@ test.describe('[REQ-128] refunds', () => {
     // The order says paid until Paystack confirms the refund (ADR-015).
     expect(order.paymentStatus).toBe('paid');
 
-    const rows = await waitForRefunds(cancelled._id, 1);
+    const rows = await waitForRefunds(cancelled._id, 1, 15_000, {
+      withRefundId: true,
+    });
     expect(rows).toHaveLength(1);
     cancelledRefund = rows[0];
     expect(cancelledRefund).toMatchObject({
@@ -242,7 +244,9 @@ test.describe('[REQ-128] refunds', () => {
       await evidenceShot(page, 'REQ-128', 3, 'refund-request-panel');
       await page.getByRole('button', { name: 'Approve partial' }).click();
 
-      const rows = await waitForRefunds(preparing._id, 1);
+      const rows = await waitForRefunds(preparing._id, 1, 15_000, {
+        withRefundId: true,
+      });
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({
         type: 'partial',

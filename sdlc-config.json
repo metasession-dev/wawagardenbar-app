@@ -49,7 +49,11 @@
     "scripts/upload-evidence.sh",
     "scripts/validate-compliance-artifacts.sh",
     "scripts/validate-commits.sh",
-    "scripts/check-requirement-jsdoc.sh"
+    "scripts/check-requirement-jsdoc.sh",
+    "docs/**",
+    ".devaudit/**",
+    ".github/ISSUE_TEMPLATE/**",
+    "**/*.md"
   ],
   "uat": {
     "enabled": true,
@@ -80,7 +84,7 @@
   },
   "integration_branch": "develop",
   "release_branch": "main",
-  "devaudit_synced_version": "1.16.0",
+  "devaudit_synced_version": "2.0.0",
   "e2e_regression_enabled": true,
   "e2e_screenshot_exempt_reqs": ["REQ-111"],
   "test_tier_full": "yes",
@@ -107,6 +111,5 @@
     "gdpr",
     "eu-ai-act"
   ],
-  "reuse_pull_request_gates": true,
-  "paths_ignore_pull_request": true
+  "report_only_e2e_enabled": false
 }

@@ -2225,3 +2225,73 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-138 implementation plan](plans/REQ-138/implementation-plan.md); REQ-ORDMGT-021.
 
 ---
+
+### R-97 — A partial payment is recorded for the wrong amount, or the same item is paid twice (REQ-139)
+
+**Status:** OPEN
+**Opened:** 2026-12-06 (REQ-139, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-06
+
+**The risk:** Partial payments now cover chosen items. If the amount can differ from the chosen items, or two staff (or a double submit) allocate the same item, revenue is misstated and the tab or order can be over- or under-collected.
+
+**Mitigations planned in REQ-139:**
+
+1. The server recomputes the amount from stored order lines and rejects any mismatch; the client total is display only (AC3, AC4).
+2. Allocation is an atomic conditional update on lines still unpaid, so an item cannot be allocated twice (AC1, AC6).
+3. Admin-only role check on the new actions; audit-log entry lists the items paid.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC6.1, CC8.1.
+
+**Cross-links:** [REQ-139 implementation plan](plans/REQ-139/implementation-plan.md); ADR-017; REQ-PAY-015, REQ-PAY-016, REQ-PAY-017.
+
+---
+
+### R-98 — The Daily Report counts an item twice, or in no bucket, and no longer reconciles to Total Revenue (REQ-139)
+
+**Status:** OPEN
+**Opened:** 2026-12-06 (REQ-139, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-06
+
+**The risk:** The report gains new buckets (unpaid, paid-for-earlier-sale, unallocated). A line that lands in two buckets, or none, misstates revenue and profit that the owner uses to pay the kitchen and judge the day.
+
+**Mitigations planned in REQ-139:**
+
+1. One classification function puts each order line in exactly one bucket (AC8, AC10).
+2. Reconciliation tests against the 30 Oct 2026 data and the headline Total Revenue (AC14).
+3. Unallocated legacy payments get their own line so totals still reconcile (AC11).
+4. Date-range and export reuse the same function (AC12).
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 PI1.2 (processing integrity).
+
+**Cross-links:** [REQ-139 implementation plan](plans/REQ-139/implementation-plan.md); ADR-017; REQ-REPORT-008, REQ-REPORT-009.
+
+---
+
+### R-99 — Rounding or the half/quarter cost correction changes historical figures unexpectedly (REQ-139)
+
+**Status:** OPEN
+**Opened:** 2026-12-06 (REQ-139, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-06
+
+**The risk:** Splitting a service fee across items can lose or add kobo. Correcting half/quarter cost changes reported cost and profit for past days, which may surprise the owner or break comparisons.
+
+**Mitigations planned in REQ-139:**
+
+1. Integer-kobo, largest-remainder split so item amounts sum exactly to the order total (AC3).
+2. Cost correction is applied at report time (no data rewrite) by default; any backfill is dry-run first (AC13).
+3. Release notes and the UAT pack call out that past half/quarter cost figures change.
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 PI1.2.
+
+**Cross-links:** [REQ-139 implementation plan](plans/REQ-139/implementation-plan.md); REQ-ORDER-009.
+
+---

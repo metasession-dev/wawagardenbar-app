@@ -54,6 +54,10 @@ function tabDoc(status: 'open' | 'closed', tableNumber: string) {
 }
 
 adminTest.beforeAll(async () => {
+  // A worker can leave this file and come back (fullyParallel hands it tests
+  // from other specs in between): afterAll has deleted the previous tabs, so
+  // start from an empty list or seededTabIds[0] is a deleted tab.
+  seededTabIds.length = 0;
   await withMongo(async (db) => {
     const result = await db
       .collection('tabs')
@@ -66,6 +70,7 @@ adminTest.afterAll(async () => {
   await withMongo(async (db) => {
     await db.collection('tabs').deleteMany({ _id: { $in: seededTabIds } });
   });
+  seededTabIds.length = 0;
 });
 
 adminTest.beforeEach(async ({ page }) => {
@@ -174,9 +179,9 @@ adminTest.describe('REQ-012: Tabs Page — Partial Payment UI', () => {
     await dialog.locator('label', { hasText: 'Partial Payment' }).click();
 
     // Verify partial payment form fields are visible
-    await expect(
-      dialog.locator('label', { hasText: 'Payment Amount' })
-    ).toBeVisible();
+    // REQ-139: the amount is computed from ticked items, not typed.
+    await expect(dialog.getByTestId('payment-item-picker')).toBeVisible();
+    await expect(dialog.getByTestId('payment-item-total')).toBeVisible();
     await expect(
       dialog.locator('label', { hasText: /Note.*mandatory/i })
     ).toBeVisible();
@@ -194,7 +199,7 @@ adminTest.describe('REQ-012: Tabs Page — Partial Payment UI', () => {
       dialog.locator('label', { hasText: 'Card (POS)' })
     ).toBeVisible();
 
-    // Submit button should be present but disabled (no amount/note entered)
+    // Submit button should be present but disabled (no item ticked / note entered)
     const submitButton = dialog.getByRole('button', {
       name: /Record Partial Payment/i,
     });

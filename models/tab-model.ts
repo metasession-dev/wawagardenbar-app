@@ -110,6 +110,8 @@ const tabSchema = new Schema<ITab>(
           required: true,
         },
         paidAt: { type: Date, default: Date.now },
+        // REQ-139 — business day this payment counts on (cutoff at the time).
+        businessDate: { type: Date },
         // REQ-035 — tip on this partial-payment row. Tab-level
         // `tipAmount` is recomputed as the sum of these by pre('save').
         tipAmount: { type: Number, default: 0, min: 0 },
@@ -120,6 +122,24 @@ const tabSchema = new Schema<ITab>(
         tipPaymentMethod: {
           type: String,
           enum: ['cash', 'transfer', 'card'],
+        },
+        // REQ-139 — items this payment covers (ADR-017). Absent on legacy rows.
+        allocation: {
+          type: [
+            {
+              orderId: {
+                type: Schema.Types.ObjectId,
+                ref: 'Order',
+                required: true,
+              },
+              lineIndex: { type: Number, required: true, min: 0 },
+              name: { type: String, required: true },
+              quantity: { type: Number, required: true, min: 1 },
+              amount: { type: Number, required: true, min: 0 },
+              _id: false,
+            },
+          ],
+          default: undefined,
         },
       },
     ],

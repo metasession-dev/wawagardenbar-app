@@ -179,8 +179,14 @@ adminTest.describe('REQ-026: Expense Form — Multi-line submission', () => {
       // etc.) — at least 4 hits in practice — so the unqualified locator
       // strict-mode violates. Scope to the toast region via [role="status"]
       // which is exactly the notification surface.
+      // Assert on the toast itself (a list item in the Notifications
+      // region). Radix's `[role="status"]` copy is a screen-reader
+      // announcement removed about 1 s after the toast appears, so a slow
+      // dialog close missed it (#1145).
       await expect(
-        page.locator('[role="status"]', { hasText: /pending/i })
+        page
+          .getByRole('region', { name: /Notifications/i })
+          .locator('li', { hasText: /pending/i })
       ).toBeVisible({ timeout: 5000 });
 
       // Navigate to pending page — group must appear

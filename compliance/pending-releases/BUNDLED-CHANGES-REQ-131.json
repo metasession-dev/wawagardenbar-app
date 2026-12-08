@@ -6,13 +6,31 @@
     "version": "REQ-131"
   },
   "generator": {
-    "generatedAt": "2026-12-01T18:22:42Z",
+    "generatedAt": "2026-12-07T18:49:37Z",
     "name": "devaudit-installer",
     "repository": "metasession-dev/wawagardenbar-app",
     "version": "0.0.0"
   },
-  "manifestHash": "sha256:a94dc991602db73a37000d762bab0c8cbe1f61b01fc5735521d6d634504d9fc5",
+  "manifestHash": "sha256:9557aa08d5151a73d64dfafef8b199a61402ebeff197961a81b6ab8a3597ab64",
   "members": [
+    {
+      "commitFrom": "c8675f7",
+      "commitTo": "dbc1c90",
+      "evidenceInheritancePolicy": {
+        "includeCycles": true,
+        "mode": "all_eligible",
+        "reason": "Explicit predecessor release absorbed into approval envelope REQ-131.",
+        "scopes": ["release", "stage", "cycle"]
+      },
+      "originalTitle": "Item-level partial payments and Daily Report unpaid / prior-day sections (#990)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Explicit predecessor release absorbed into approval envelope REQ-131.",
+      "relationship": "superseded",
+      "role": "predecessor",
+      "scopeSummary": "Staff pick which menu items a partial payment covers on tabs and single orders; the total is computed and validated; paid items are locked. The Daily Report shows unpaid items by category, one linked line per tab or order for earlier-day receipts (sub-totalled into Total Revenue), and unallocated legacy payments. Half and quarter portion cost is proportional.\n\nDetails, acceptance criteria and risks: `compliance/plans/REQ-139/implementation-plan.md`, ADR-017, R-97, R-98, R-99.\n\nStage 3 evidence is in `compliance/evidence/REQ-139/`.",
+      "version": "REQ-139"
+    },
     {
       "commitFrom": "2f59ce2",
       "commitTo": "ddd1c8c",
@@ -140,6 +158,112 @@
       "version": "REQ-138"
     }
   ],
-  "nonReleaseWorkItems": [],
+  "nonReleaseWorkItems": [
+    {
+      "kind": "housekeeping_commit",
+      "reference": "bcd557a6",
+      "title": "test: reset seeded tab ids when a worker re-enters partial-payments.spec"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "478612fb",
+      "title": "test: warm the API routes the E2E tests call directly"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "4512c358",
+      "title": "test: fix three order-dependent waits in the regression serial part"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "79bd58e0",
+      "title": "test: wait for the Paystack refund id before sending the refund webhook"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "2d212152",
+      "title": "test: keep WhatsApp booking-intent senders apart across workers"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "5b3101f1",
+      "title": "test: run inventory-crud and pending-expenses in the serial part"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "67982f55",
+      "title": "test: unique seeded order numbers, expense-link in the serial part"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "98e26196",
+      "title": "test: give each nightly regression shard 20 minutes instead of 15"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "8c9b97d2",
+      "title": "test: run four more shared-state specs in the regression serial part"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "ec098a07",
+      "title": "test: run the nightly regression with 2 Playwright workers"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "77a7b0b9",
+      "title": "test: keep the REQ-122 staff notification tests in one worker"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "57600384",
+      "title": "test: give the switch-restore hook room for the cache wait"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "40c7ca27",
+      "title": "test: wait out the WhatsApp switch cache after restoring switches"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "450120c1",
+      "title": "test: keep the REQ-084 admin tab checkout tests in one worker"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "86f82610",
+      "title": "test: run the notification-settings specs in the critical chain"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "347e2fb4",
+      "title": "test: keep the critical aggregate chain at one worker"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "7afd27fc",
+      "title": "test: run smoke and critical with 2 Playwright workers in CI"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "889a1ee3",
+      "title": "ci: skip Quality Gates for docs, DevAudit metadata and issue templates"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "19945a7d",
+      "title": "ci: turn off report-only authenticated E2E in Quality Gates"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "ae7dbc3d",
+      "title": "chore(deps): bump mongoose, dompurify and ws for new high advisories"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "07af94b0",
+      "title": "chore: sync SDLC templates from DevAudit 2.0.0"
+    }
+  ],
   "schemaVersion": 2
 }

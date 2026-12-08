@@ -25,9 +25,12 @@ import {
 let counter = 0;
 function newDigits(): string {
   counter += 1;
+  // The worker index keeps two workers' senders apart: the booking flow keys
+  // its conversation on the sender, so a shared number changes the intent.
   return (
     '234' +
-    String(Date.now()).slice(-8) +
+    String(Date.now()).slice(-7) +
+    String(Number(process.env.TEST_PARALLEL_INDEX ?? 0) % 10) +
     String(counter % 10) +
     String(Math.floor(Math.random() * 10))
   );

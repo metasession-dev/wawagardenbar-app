@@ -32,20 +32,20 @@ tested_sha: fe5d69310c2680eb67e62f8f56db99cb06a240af
 | Build under test (git SHA) | fe5d69310c2680eb67e62f8f56db99cb06a240af (UAT deploy of 2026-12-07 09:3x UTC: includes the fixes for defects D1 and D1b, PRs #1164 and #1165) |
 | Environment / URL          | UAT, https://wawagardenbar-uat.ostendo.io/                                                                                                    |
 | Executed by                | Claude Code (Claude Sonnet 5.5, claude-sonnet-5-5), sdlc-implementer skill                                                                    |
-| Reviewed by                | REPLACE (human reviewer, to complete)                                                                                                         |
+| Reviewed by                | Ade Thompson                                                                                                                                  |
 | Started                    | 2026-12-07 09:37 UTC (final complete run; earlier runs in Deviations)                                                                         |
 | Finished                   | 2026-12-07 09:46 UTC                                                                                                                          |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For a manual run the tester signs; for an agent-executed run the human reviewer signs:
-I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
+I did not write, review or approve the change under test. Name: ADE THOMPSON &nbsp; Date: 12/08/2026
 
 ## Operator preparation (initial each before the run starts)
 
-| Item                                            | Done | Initials |
-| ----------------------------------------------- | ---- | -------- |
-| Migrations applied to the environment           | [ ]  |          |
-| Test accounts created as listed in the briefing | [ ]  |          |
-| Test data loaded                                | [ ]  |          |
+| Item                                            | Done | Initials        |
+| ----------------------------------------------- | ---- | --------------- |
+| Migrations applied to the environment           | [X]  | Metasession Dev |
+| Test accounts created as listed in the briefing | [X]  | Metasession Dev |
+| Test data loaded                                | [X]  | Metasession Dev |
 
 ## Actions taken by the agent (agent-executed runs only; write "None" or "n/a" otherwise)
 
@@ -126,14 +126,14 @@ Anything done differently from the procedure, and why. Write "None" if there wer
 
 **Recommendation (agent):** all 14 steps passed on build `fe5d6931`. Defects D1 and D1b, found by this UAT, are fixed and verified (PRs #1164 and #1165). The reviewer should note the behaviour change in #1165 (past daily reports with tabs paid over several days move money between days; totals over a period are unchanged). The reviewer decides; the agent does not approve. Step 14 used synthetic stand-in tabs plus the real tab TAB-Sarah 30-552819 already in UAT; the production tabs are not in UAT.
 
-[ ] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject (reviewer to tick)
+[x] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject (reviewer to tick)
 
-**Reviewer decision** (agent-executed runs): [ ] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
+**Reviewer decision** (agent-executed runs): [x] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
 
 ## Sign-off
 
 | Role                                                        | Name                                            | Date       |
 | ----------------------------------------------------------- | ----------------------------------------------- | ---------- |
 | Tester (manual run) or agent executor                       | Claude Code (Claude Sonnet 5.5), agent executor | 2026-12-06 |
-| Reviewer (agent-executed run; write "n/a" for a manual run) |                                                 |            |
-| Operator                                                    |                                                 |            |
+| Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson                                    | 2026-12-08 |
+| Operator                                                    | Metasession Dev                                 | 2026-12-08 |

@@ -1,6 +1,6 @@
 # Release Ticket: REQ-133 — Menu items without show and happy hour prices can be switched and edited (#1119)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** RELEASED
 **Date:** 2026-11-30
 **Requirement ID:** REQ-133
 **Risk Level:** MEDIUM
@@ -30,3 +30,5 @@ To be completed at Stage 3.
 - **Reviewer impact:** approval covers all three REQs.
 - **Security / risk impact:** see `compliance/evidence/REQ-133/security-summary.md` and R-93.
 - **Reference:** commit range `origin/main..HEAD`
+**Release PR:** #1161
+**Released with bundle:** REQ-131 (closed out 2026-12-08)

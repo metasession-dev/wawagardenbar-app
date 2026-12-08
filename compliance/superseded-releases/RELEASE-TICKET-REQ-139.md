@@ -1,6 +1,6 @@
 # Release Ticket: REQ-139 — Item-level partial payments and Daily Report unpaid / prior-day sections (#990)
 
-**Status:** PENDING UAT
+**Status:** SUPERSEDED
 **Date:** 2026-12-06
 **Requirement ID:** REQ-139
 **Risk Level:** HIGH

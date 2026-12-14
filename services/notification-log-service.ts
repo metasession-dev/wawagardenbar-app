@@ -149,7 +149,7 @@ export class NotificationLogService {
         {
           messageId,
           status: { $in: permissibleSources },
-        },
+        } as any,
         {
           $set: {
             status,

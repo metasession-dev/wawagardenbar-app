@@ -13,8 +13,6 @@ import {
   resolveExpenseQuantity,
   shouldShowAddToInventoryDropdown,
   filterKitchenIngredientInventory,
-  buildStockMovementFromExpense,
-  buildCostHistoryRowFromExpense,
   computeWeightedAverageCost,
   validateReversalDoesNotNegate,
   convertExpenseQuantityToInventoryUnit,
@@ -22,6 +20,10 @@ import {
   computeLockedUnit,
   computeInventoryStatus,
 } from '@/lib/expense-inventory-link';
+import {
+  buildStockMovementFromExpense,
+  buildCostHistoryRowFromExpense,
+} from '@/lib/expense-inventory-link-builders';
 import type { InventoryKind } from '@/interfaces/inventory.interface';
 import type { UnitOfMeasurement } from '@/interfaces/unit-of-measurement.interface';
 

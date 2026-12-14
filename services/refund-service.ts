@@ -217,7 +217,7 @@ export class RefundService {
             totalKobo,
           ],
         },
-      },
+      } as any,
       { $inc: { refundReservedKobo: amountKobo } },
       { new: true }
     ).lean<OrderForRefund | null>();

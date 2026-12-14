@@ -19,13 +19,15 @@ import StockMovementModel from '@/models/stock-movement-model';
 import InventoryItemCostHistory from '@/models/inventory-item-cost-history-model';
 import { ExpenseModel } from '@/models';
 import {
-  buildStockMovementFromExpense,
-  buildCostHistoryRowFromExpense,
   resolveExpenseQuantity,
   validateReversalDoesNotNegate,
   convertExpenseQuantityToInventoryUnit,
   validateExpenseUnitAgainstOverride,
 } from '@/lib/expense-inventory-link';
+import {
+  buildStockMovementFromExpense,
+  buildCostHistoryRowFromExpense,
+} from '@/lib/expense-inventory-link-builders';
 import { SystemSettingsService } from '@/services/system-settings-service';
 
 /**

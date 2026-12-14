@@ -22,7 +22,7 @@
  * (`chiller-1`, `chiller_1`, `Chiller1`) so the helper survives small
  * deviations between manual entries and seeded data.
  */
-import type { FilterQuery } from 'mongoose';
+import type { QueryFilter } from 'mongoose';
 import type { IInventory } from '@/interfaces/inventory.interface';
 
 /**
@@ -30,7 +30,7 @@ import type { IInventory } from '@/interfaces/inventory.interface';
  * decision happens in `isSalePointBackfillCandidate` so a legacy 'store'
  * value can't escape the rewrite.
  */
-export const SALE_POINT_LOCATION_BACKFILL_FILTER: FilterQuery<IInventory> = {
+export const SALE_POINT_LOCATION_BACKFILL_FILTER: QueryFilter<IInventory> = {
   trackByLocation: true,
 };
 

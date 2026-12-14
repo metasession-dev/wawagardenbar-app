@@ -5,10 +5,10 @@
  * and candidate predicate can be unit-tested without mongoose, and so
  * the script and the test reference the same source of truth.
  */
-import type { FilterQuery } from 'mongoose';
+import type { QueryFilter } from 'mongoose';
 import type { IInventory } from '@/interfaces/inventory.interface';
 
-export const INVENTORY_KIND_BACKFILL_FILTER: FilterQuery<IInventory> = {
+export const INVENTORY_KIND_BACKFILL_FILTER: QueryFilter<IInventory> = {
   $or: [{ kind: { $exists: false } }, { kind: null }],
 };
 

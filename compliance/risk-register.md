@@ -2295,3 +2295,46 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-139 implementation plan](plans/REQ-139/implementation-plan.md); REQ-ORDER-009.
 
 ---
+
+### R-100 — Model middleware or query behaviour regresses after the Mongoose 9 upgrade (REQ-140)
+
+**Status:** OPEN
+**Opened:** 2026-12-14 (REQ-140, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-14
+
+**The risk:** Mongoose 9 removes `next()` from middleware and tightens query typing. A hook migrated wrongly could silently drop a rule (tip needs a payment method, order status history seeding, inventory status derivation, tab tip total) or change what a query returns.
+
+**Mitigations planned in REQ-140:**
+
+1. Each of the five hooks is migrated to return/throw without `next()`, with a unit test asserting the previous outcome, including the tip-invariant validation error (AC2).
+2. Every `tsc` break is fixed type-side first; any behaviour-affecting change is called out in the PR.
+3. Full unit suite, lint, `tsc`, and the smoke/critical E2E tiers on the PR and release PR (AC3).
+4. Rollback is a plain revert; no schema or data change.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25, A.8.28; SOC 2 CC8.1.
+
+**Cross-links:** [REQ-140 implementation plan](plans/REQ-140/implementation-plan.md); issue #1183.
+
+---
+
+### R-101 — Critical mongodb driver advisory GHSA-qmhq-mh7j-xr7c while the dependency stays on 6.20 (REQ-140)
+
+**Status:** OPEN (to be MITIGATED when REQ-140 merges)
+**Opened:** 2026-12-14 (REQ-140, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-14
+
+**The risk:** The installed `mongodb` 6.20.0 is in the affected range of a critical and a high advisory. The Dependency Audit gate fails on every PR until it is upgraded; the fix needs `mongodb >= 7.8`, which `mongoose@8` cannot use.
+
+**Mitigations planned in REQ-140:** upgrade to `mongoose@^9.13.4` (`mongodb` 7.9.1); `npm audit --audit-level=high` clean (AC1). No risk acceptance is used.
+
+**Residual likelihood × impact:** low × low after the upgrade (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.8, A.8.25; SOC 2 CC7.1.
+
+**Cross-links:** [REQ-140 implementation plan](plans/REQ-140/implementation-plan.md); issue #1183.
+
+---

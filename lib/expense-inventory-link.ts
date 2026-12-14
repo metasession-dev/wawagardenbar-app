@@ -13,7 +13,6 @@
  * - "Weighted-average" cost is computed across the full open + closed history
  *   so downstream COGS readers see a single canonical value.
  */
-import { Types } from 'mongoose';
 import type { InventoryKind } from '@/interfaces/inventory.interface';
 import type { ExpenseType } from '@/interfaces/expense.interface';
 import type { UnitOfMeasurement } from '@/interfaces/unit-of-measurement.interface';
@@ -154,99 +153,6 @@ export function filterKitchenIngredientInventory<
   T extends { kind?: InventoryKind | null },
 >(items: readonly T[]): T[] {
   return items.filter((item) => item.kind === 'kitchen-ingredient');
-}
-
-export interface ExpenseLinkPayload {
-  expenseId: string | Types.ObjectId;
-  linkedInventoryId: string | Types.ObjectId;
-  quantity: number;
-  amount: number;
-  supplier?: string;
-  notes?: string;
-  date: Date;
-  performedBy: string | Types.ObjectId;
-  performedByName?: string;
-}
-
-export interface RestockMovementInput {
-  inventoryId: Types.ObjectId;
-  quantity: number;
-  type: 'addition';
-  reason: string;
-  performedBy: Types.ObjectId;
-  performedByName?: string;
-  timestamp: Date;
-  category: 'restock';
-  costPerUnit: number;
-  totalCost: number;
-  supplier?: string;
-  notes?: string;
-}
-
-/**
- * AC6: build the StockMovement payload that mirrors an Expense restocking
- * a kitchen-ingredient inventory row. Caller passes the payload to
- * `StockMovementModel.create`.
- */
-export function buildStockMovementFromExpense(
-  payload: ExpenseLinkPayload
-): RestockMovementInput {
-  const quantity = resolveExpenseQuantity(payload.quantity);
-  const costPerUnit = payload.amount / quantity;
-  return {
-    inventoryId:
-      typeof payload.linkedInventoryId === 'string'
-        ? new Types.ObjectId(payload.linkedInventoryId)
-        : payload.linkedInventoryId,
-    quantity,
-    type: 'addition',
-    reason: `Expense restock (${payload.expenseId})`,
-    performedBy:
-      typeof payload.performedBy === 'string'
-        ? new Types.ObjectId(payload.performedBy)
-        : payload.performedBy,
-    performedByName: payload.performedByName,
-    timestamp: payload.date,
-    category: 'restock',
-    costPerUnit,
-    totalCost: payload.amount,
-    supplier: payload.supplier,
-    notes: payload.notes,
-  };
-}
-
-export interface CostHistoryRowInput {
-  inventoryItemId: Types.ObjectId;
-  costPerUnit: number;
-  supplier?: string;
-  purchaseDate: Date;
-  effectiveFrom: Date;
-  changedBy: Types.ObjectId;
-}
-
-/**
- * AC6: build the new InventoryItemCostHistory row to insert when an
- * expense link is applied. Caller is responsible for closing the previously
- * open row (`effectiveTo = now`) in the same write sequence.
- */
-export function buildCostHistoryRowFromExpense(
-  payload: ExpenseLinkPayload
-): CostHistoryRowInput {
-  const quantity = resolveExpenseQuantity(payload.quantity);
-  return {
-    inventoryItemId:
-      typeof payload.linkedInventoryId === 'string'
-        ? new Types.ObjectId(payload.linkedInventoryId)
-        : payload.linkedInventoryId,
-    costPerUnit: payload.amount / quantity,
-    supplier: payload.supplier,
-    purchaseDate: payload.date,
-    effectiveFrom: payload.date,
-    changedBy:
-      typeof payload.performedBy === 'string'
-        ? new Types.ObjectId(payload.performedBy)
-        : payload.performedBy,
-  };
 }
 
 export interface WeightedAverageInput {

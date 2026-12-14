@@ -384,7 +384,7 @@ export class PendingExpenseGroupService {
     const filter = status
       ? { status: Array.isArray(status) ? { $in: status } : status }
       : { status: { $ne: 'transferred' } };
-    return PendingExpenseGroupModel.find(filter)
+    return PendingExpenseGroupModel.find(filter as any)
       .sort({ createdAt: -1 })
       .lean() as Promise<IPendingExpenseGroup[]>;
   }

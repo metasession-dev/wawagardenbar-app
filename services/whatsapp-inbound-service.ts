@@ -627,18 +627,14 @@ export class WhatsAppInboundService {
         const optIn = intent === 'opt_in';
         if (user?._id) {
           try {
-            await UserModel.updateOne(
-              { _id: user._id },
-              {
-                $set: {
-                  'preferences.communicationPreferences.whatsappMarketing':
-                    optIn,
-                  'preferences.communicationPreferencesUpdatedAt': new Date(),
-                  'preferences.communicationPreferencesSource':
-                    'whatsapp_inbound',
-                },
-              }
-            );
+            await UserModel.updateOne({ _id: user._id } as any, {
+              $set: {
+                'preferences.communicationPreferences.whatsappMarketing': optIn,
+                'preferences.communicationPreferencesUpdatedAt': new Date(),
+                'preferences.communicationPreferencesSource':
+                  'whatsapp_inbound',
+              },
+            });
           } catch (error) {
             console.error(
               '[WhatsAppInbound] consent persistence failed:',

@@ -214,10 +214,9 @@ tabSchema.index({ status: 1, openedAt: -1 });
 // is 0 and the existing field is overwritten with 0, matching the
 // default. After REQ-035, all writes go through the partial-payment
 // path which keeps both fields in sync.)
-tabSchema.pre('save', function recomputeTabTipAmount(next) {
+tabSchema.pre('save', function recomputeTabTipAmount() {
   const partials = this.partialPayments ?? [];
   this.tipAmount = partials.reduce((sum, pp) => sum + (pp.tipAmount ?? 0), 0);
-  next();
 });
 
 const TabModel: Model<ITab> =

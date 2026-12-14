@@ -100,7 +100,7 @@ async function seedE2eFixtures() {
           locationBreakdown: [],
         },
       ],
-    });
+    } as any);
     console.log('✓ Seeded 1 inventory snapshot (food / pending)');
 
     // ── Expense ───────────────────────────────────────────────────────────
@@ -284,7 +284,7 @@ async function seedE2eFixtures() {
     const paystackPublic = process.env.PAYSTACK_PUBLIC_KEY || 'pk_test_e2e';
     if (paystackSecret) {
       await SystemSettingsModel.findOneAndUpdate(
-        { key: 'payment-gateway-config' },
+        { key: 'payment-gateway-config' } as any,
         {
           $set: {
             value: {

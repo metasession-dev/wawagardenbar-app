@@ -57,3 +57,7 @@ No first-class test execution records exist yet: the release is registered by CI
 | `feature-e2e-evidence-contract` unit | local gate | app defect (test) | The test reads a workflow file that is absent on `develop`; fails on a clean `develop` checkout                                                                    | Fix in its own change                                                                  | #1166     |
 
 **Final assessment:** AC1 is proved by a clean Dependency Audit; AC2 by the new hook tests (mutation-checked) and the real-database smoke; AC3 by `tsc`, eslint and the unit suite. After the runs no test rows remained other than the two triaged above.
+
+## Addendum — build gate (2026-12-14)
+
+CI Build Check on PR #1184 failed: mongoose 9 has no browser bundle, and client components reached it through `lib/expense-inventory-link.ts` (runtime `Types.ObjectId`). Fixed by moving the two ObjectId-building helpers to the server-only `lib/expense-inventory-link-builders.ts`. Local `npm run build` now compiles; tsc clean; 87 expense-link tests pass.

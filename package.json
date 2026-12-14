@@ -67,7 +67,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.2",
     "lucide-react": "^0.451.0",
-    "mongoose": "^8.24.12",
+    "mongoose": "^9.13.4",
     "next": "^16.4.6",
     "nodemailer": "^10.1.2",
     "nuqs": "^2.2.0",

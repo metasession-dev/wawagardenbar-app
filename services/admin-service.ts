@@ -182,7 +182,7 @@ export class AdminService {
       phoneVerified: false,
       phone: `admin_${Date.now()}`, // Dummy phone to satisfy required field
       permissions: adminPermissions,
-    });
+    } as any);
 
     // Create audit log
     const auditUser = await this.getUserForAudit(data.createdBy);

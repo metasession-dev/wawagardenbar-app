@@ -93,7 +93,7 @@ export async function createKitchenIngredientAction(
       costPerUnit: 0,
       preparationTime: 0,
       isAvailable: false,
-    });
+    } as any);
 
     try {
       const inventory = await InventoryModel.create({

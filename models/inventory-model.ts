@@ -83,7 +83,7 @@ inventorySchema.index({ 'locations.location': 1 });
 inventorySchema.index({ kind: 1 });
 inventorySchema.index({ kind: 1, archivedAt: 1 });
 
-inventorySchema.pre('save', function preSave(next) {
+inventorySchema.pre('save', function preSave() {
   // Sync currentStock with location totals if tracking by location
   if (this.trackByLocation && this.locations.length > 0) {
     this.currentStock = this.locations.reduce(
@@ -100,7 +100,6 @@ inventorySchema.pre('save', function preSave(next) {
   } else {
     this.status = 'in-stock';
   }
-  next();
 });
 
 const InventoryModel: Model<IInventory> =

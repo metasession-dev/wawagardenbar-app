@@ -266,7 +266,7 @@ export class SystemSettingsService {
     await connectDB();
     const setting = await SystemSettingsModel.findOne({
       key: WHATSAPP_SWITCHES_KEY,
-    }).lean<{ value?: Partial<WhatsAppSwitchSettings> } | null>();
+    } as any).lean<{ value?: Partial<WhatsAppSwitchSettings> } | null>();
     return normaliseWhatsAppSwitches(setting?.value);
   }
 
@@ -286,7 +286,7 @@ export class SystemSettingsService {
     const before = await this.getWhatsAppNotificationSwitches();
     const after = normaliseWhatsAppSwitches(next);
     await SystemSettingsModel.findOneAndUpdate(
-      { key: WHATSAPP_SWITCHES_KEY },
+      { key: WHATSAPP_SWITCHES_KEY } as any,
       {
         $set: {
           value: after,
@@ -327,7 +327,7 @@ export class SystemSettingsService {
 
     const setting = await SystemSettingsModel.findOne({
       key: 'payment-gateway-config',
-    });
+    } as any);
 
     const defaults = {
       activeProvider: 'monnify' as const,
@@ -363,7 +363,7 @@ export class SystemSettingsService {
     await connectDB();
 
     await SystemSettingsModel.findOneAndUpdate(
-      { key: 'payment-gateway-config' },
+      { key: 'payment-gateway-config' } as any,
       {
         $set: {
           value: settings,
@@ -504,7 +504,7 @@ export class SystemSettingsService {
 
     const setting = await SystemSettingsModel.findOne({
       key: MAIN_CATEGORIES_SETTINGS_KEY,
-    });
+    } as any);
 
     const list =
       (setting?.value as import('@/interfaces/main-category.interface').IMainCategoryConfig[]) ||
@@ -531,7 +531,7 @@ export class SystemSettingsService {
     );
 
     await SystemSettingsModel.findOneAndUpdate(
-      { key: MAIN_CATEGORIES_SETTINGS_KEY },
+      { key: MAIN_CATEGORIES_SETTINGS_KEY } as any,
       {
         $set: {
           value: list,
@@ -627,7 +627,7 @@ export class SystemSettingsService {
 
     const setting = await SystemSettingsModel.findOne({
       key: 'inventory-locations',
-    });
+    } as any);
 
     const defaults: import('@/interfaces').IInventoryLocationsSettings = {
       enabled: false,
@@ -703,7 +703,7 @@ export class SystemSettingsService {
     }
 
     await SystemSettingsModel.findOneAndUpdate(
-      { key: 'inventory-locations' },
+      { key: 'inventory-locations' } as any,
       {
         $set: {
           value: config,
@@ -821,7 +821,7 @@ export class SystemSettingsService {
 
     const setting = await SystemSettingsModel.findOne({
       key: 'business-day-cutoff',
-    });
+    } as any);
 
     return (setting?.value as string) ?? '15:00';
   }
@@ -843,7 +843,7 @@ export class SystemSettingsService {
     }
 
     await SystemSettingsModel.findOneAndUpdate(
-      { key: 'business-day-cutoff' },
+      { key: 'business-day-cutoff' } as any,
       {
         $set: {
           value: cutoffTime,
@@ -875,7 +875,7 @@ export class SystemSettingsService {
 
     const setting = await SystemSettingsModel.findOne({
       key: 'dormant-tab-threshold-hours',
-    });
+    } as any);
 
     return typeof setting?.value === 'number' ? setting.value : 24;
   }
@@ -900,7 +900,7 @@ export class SystemSettingsService {
     }
 
     await SystemSettingsModel.findOneAndUpdate(
-      { key: 'dormant-tab-threshold-hours' },
+      { key: 'dormant-tab-threshold-hours' } as any,
       {
         $set: {
           value: thresholdHours,

@@ -66,7 +66,7 @@ async function main() {
     INVENTORY_KIND_BACKFILL_FILTER
   );
   const menuItemCandidates = await MenuItemModel.countDocuments(
-    INVENTORY_KIND_BACKFILL_FILTER
+    INVENTORY_KIND_BACKFILL_FILTER as any
   );
   console.log(
     `[REQ-034] candidates without kind — inventory: ${inventoryCandidates}, menu-items: ${menuItemCandidates}`
@@ -86,9 +86,12 @@ async function main() {
     `[REQ-034] updated ${invRes.modifiedCount} inventory rows (matched ${invRes.matchedCount}).`
   );
 
-  const miRes = await MenuItemModel.updateMany(INVENTORY_KIND_BACKFILL_FILTER, {
-    $set: { kind: 'menu-item' },
-  });
+  const miRes = await MenuItemModel.updateMany(
+    INVENTORY_KIND_BACKFILL_FILTER as any,
+    {
+      $set: { kind: 'menu-item' },
+    }
+  );
   console.log(
     `[REQ-034] updated ${miRes.modifiedCount} menu-item rows (matched ${miRes.matchedCount}).`
   );

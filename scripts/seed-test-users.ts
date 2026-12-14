@@ -65,7 +65,7 @@ async function seedTestUsers() {
         ...userData,
         // REQ-119 — staff users carry `roles` as well as the legacy `role`.
         roles: userData.role === 'customer' ? [] : [userData.role],
-      });
+      } as any);
       console.log(`✅ Created ${userData.role}: ${userData.email}`);
       console.log(`   User ID: ${user._id}`);
     }

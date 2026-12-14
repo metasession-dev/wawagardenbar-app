@@ -1390,7 +1390,7 @@ class InventoryService {
         const result = await InventoryService.deductStockForOrder(orderId);
 
         await OrderModel.updateOne(
-          { _id: order._id, inventoryDeducted: false },
+          { _id: order._id, inventoryDeducted: false } as any,
           {
             $set: {
               inventoryDeductionDetails: result.results.map((r) => ({

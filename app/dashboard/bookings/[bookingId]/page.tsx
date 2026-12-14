@@ -41,7 +41,7 @@ export default async function BookingDetailPage({
       { role: { $in: [...BOOKING_ROLES] } },
       { roles: { $in: [...BOOKING_ROLES] } },
     ],
-  })
+  } as any)
     .select('firstName name email')
     .lean<
       { _id: unknown; firstName?: string; name?: string; email?: string }[]

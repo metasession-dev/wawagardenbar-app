@@ -57,7 +57,7 @@ export class MessagingRetentionService {
         .lean<Array<{ _id: unknown }>>();
       if (rows.length === 0) return 0;
       const res = await IncomingMessageModel.updateMany(
-        { _id: { $in: rows.map((r) => r._id) } },
+        { _id: { $in: rows.map((r) => r._id) } } as any,
         { $set: { body: null, contentPurgedAt: stamp } }
       );
       return res.modifiedCount ?? rows.length;
@@ -73,7 +73,7 @@ export class MessagingRetentionService {
         .lean<Array<{ _id: unknown }>>();
       if (rows.length === 0) return 0;
       const res = await NotificationLogModel.updateMany(
-        { _id: { $in: rows.map((r) => r._id) } },
+        { _id: { $in: rows.map((r) => r._id) } } as any,
         { $set: { templateParams: null, contentPurgedAt: stamp } }
       );
       return res.modifiedCount ?? rows.length;

@@ -2312,6 +2312,8 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 3. Full unit suite, lint, `tsc`, and the smoke/critical E2E tiers on the PR and release PR (AC3).
 4. Rollback is a plain revert; no schema or data change.
 
+**Occurred 2026-12-14:** the critical E2E tier on release PR #1185 caught one instance: Mongoose 9 rejects a pipeline-array `findOneAndUpdate` without `updatePipeline: true` (`OrderService.markOrderPaid`, so the Paystack webhook returned 500). Fixed in the follow-up fix PR for #1183; a scan found no other pipeline updates. Mocked unit tests cannot see this class of break, so the E2E tier is the control.
+
 **Residual likelihood × impact:** low × medium (draft; operator signs off)
 
 **Framework cross-references:** ISO 27001 A.8.25, A.8.28; SOC 2 CC8.1.

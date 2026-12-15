@@ -1,6 +1,6 @@
 # Release Ticket: REQ-140 — Upgrade to Mongoose 9 / MongoDB driver 7 for critical advisories (#1183)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** RELEASED
 **Date:** 2026-12-14
 **Requirement ID:** REQ-140
 **Risk Level:** MEDIUM

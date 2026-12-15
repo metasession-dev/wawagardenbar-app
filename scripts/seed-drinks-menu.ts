@@ -1011,7 +1011,7 @@ async function seedDrinksMenu() {
         isAvailable: drink.availableForOrdering,
         displayPriority: 0,
         trackInventory: drink.inventoryTracking.enabled,
-      });
+      } as any);
 
       menuCreated++;
       console.log(
@@ -1031,7 +1031,7 @@ async function seedDrinksMenu() {
           supplier: drink.inventoryTracking.supplier || 'Not specified',
           preventOrdersWhenOutOfStock:
             drink.inventoryTracking.preventOrdersWhenOutOfStock,
-        });
+        } as any);
 
         inventoryCreated++;
         console.log(

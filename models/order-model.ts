@@ -399,7 +399,7 @@ orderSchema.index({ guestEmail: 1 });
 orderSchema.index({ paymentReference: 1 });
 orderSchema.index({ origin: 1, paymentStatus: 1, status: 1, createdAt: 1 });
 
-orderSchema.pre('save', function preSave(next) {
+orderSchema.pre('save', function preSave() {
   if (this.isNew) {
     if (!this.idempotencyKey) {
       const timestamp = Date.now();
@@ -414,22 +414,18 @@ orderSchema.pre('save', function preSave(next) {
       },
     ];
   }
-  next();
 });
 
 // REQ-035 — invariant: a non-zero tip must declare its payment method.
 // Mongoose `validate` runs before `save`, so this catches both new docs
 // and updates that mutate either field.
-orderSchema.pre('validate', function preValidateTip(next) {
+orderSchema.pre('validate', function preValidateTip() {
   const tip = this.tipAmount ?? 0;
   if (tip > 0 && !this.tipPaymentMethod) {
-    return next(
-      new Error(
-        'Order: tipPaymentMethod is required when tipAmount > 0 (REQ-035)'
-      )
+    throw new Error(
+      'Order: tipPaymentMethod is required when tipAmount > 0 (REQ-035)'
     );
   }
-  next();
 });
 
 const OrderModel: Model<IOrder> =

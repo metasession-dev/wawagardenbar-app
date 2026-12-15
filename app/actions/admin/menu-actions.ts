@@ -172,7 +172,7 @@ export async function createMenuItemAction(
       tags,
       images: [],
       trackInventory,
-    });
+    } as any);
 
     // Create inventory record if tracking is enabled
     if (trackInventory && currentStock !== undefined) {

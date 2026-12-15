@@ -658,7 +658,7 @@ export class TabService {
         { tabId: new Types.ObjectId(String(tab._id)) },
       ],
       status: { $ne: 'cancelled' },
-    })
+    } as any)
       .sort({ createdAt: 1, _id: 1 })
       .lean();
     const bill =

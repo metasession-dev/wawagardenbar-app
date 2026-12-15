@@ -1,18 +1,18 @@
-# Release Ticket: REQ-136 — Public API checks the signed-in session's role scopes (#1022)
+# Release Ticket: REQ-137 — Auth rate limit keys on the trusted proxy address, 30 a minute (#1042)
 
-**Status:** CHANGES REQUESTED — ITERATION 1
+**Status:** RELEASED
 **Date:** 2026-12-01
-**Requirement ID:** REQ-136
+**Requirement ID:** REQ-137
 **Risk Level:** HIGH
-**Issue:** [#1022](https://github.com/metasession-dev/wawagardenbar-app/issues/1022)
+**Issue:** [#1042](https://github.com/metasession-dev/wawagardenbar-app/issues/1042)
 **Implementation branch:** `fix/1072-express-pickup-time-and-admin-toasts` (one PR with REQ-135, REQ-136, REQ-137 and REQ-138; declared bundle with REQ-131` (declared bundle with REQ-131, whose release ticket is the core of the bundle)
 **Absorbed predecessor releases:** None
 
 ## Summary
 
-Details, acceptance criteria and risks: `compliance/plans/REQ-136/implementation-plan.md`.
+Details, acceptance criteria and risks: `compliance/plans/REQ-137/implementation-plan.md`.
 
-Stage 3 evidence is in `compliance/evidence/REQ-136/`; the UAT pack for the whole bundle is on REQ-131.
+Stage 3 evidence is in `compliance/evidence/REQ-137/`; the UAT pack for the whole bundle is on REQ-131.
 
 ## Sign-off (dual-actor)
 
@@ -28,5 +28,7 @@ To be completed at Stage 3.
 - **Why bundled here:** the operator asked on 2026-12-01 that these fixes ship in the REQ-131 release; REQ-131 had not been submitted for UAT review.
 - **Evidence impact:** each REQ keeps its own evidence directory; the UAT pack is on REQ-131.
 - **Reviewer impact:** approval covers the core and all of its co-tracked members.
-- **Security / risk impact:** see `compliance/evidence/REQ-136/security-summary.md` and the plan (R-94 in `compliance/risk-register.md`).
+- **Security / risk impact:** see `compliance/evidence/REQ-137/security-summary.md` and the plan (R-95 in `compliance/risk-register.md`).
 - **Reference:** commit range `origin/main..HEAD`
+**Release PR:** #1161
+**Released with bundle:** REQ-131 (closed out 2026-12-08)

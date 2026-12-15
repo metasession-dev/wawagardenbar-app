@@ -1,6 +1,6 @@
 # Release Ticket: REQ-132 — Completing a partially refunded order keeps its payment record (#1118)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** RELEASED
 **Date:** 2026-11-30
 **Requirement ID:** REQ-132
 **Risk Level:** HIGH
@@ -30,3 +30,5 @@ To be completed at Stage 3.
 - **Reviewer impact:** approval covers all three REQs.
 - **Security / risk impact:** see `compliance/evidence/REQ-132/security-summary.md` and R-92.
 - **Reference:** commit range `origin/main..HEAD`
+**Release PR:** #1161
+**Released with bundle:** REQ-131 (closed out 2026-12-08)

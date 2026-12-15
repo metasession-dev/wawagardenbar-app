@@ -211,7 +211,7 @@ export async function POST(request: NextRequest): Promise<Response> {
           body.allowManualPriceOverride !== undefined
             ? body.allowManualPriceOverride
             : false,
-      });
+      } as any);
 
       await AuditLogService.createLog({
         userId: '000000000000000000000000',

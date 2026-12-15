@@ -438,7 +438,7 @@ async function seedFoodMenu() {
           isAvailable: item.availableForOrdering,
           images: [],
           trackInventory: item.inventoryTracking.enabled,
-        });
+        } as any);
 
         console.log(`✅ Created menu item: ${item.name}`);
         created++;
@@ -457,7 +457,7 @@ async function seedFoodMenu() {
             lastRestocked: new Date(),
             preventOrdersWhenOutOfStock:
               item.inventoryTracking.preventOrdersWhenOutOfStock,
-          });
+          } as any);
 
           console.log(`  📦 Created inventory record for ${item.name}`);
         }

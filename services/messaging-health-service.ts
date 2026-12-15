@@ -365,8 +365,8 @@ export class MessagingHealthService {
       errorCode: { $nin: [...NOT_A_SEND_FAILURE] },
     };
     const [attempted, failed] = await Promise.all([
-      NotificationLogModel.countDocuments(base),
-      NotificationLogModel.countDocuments({ ...base, success: false }),
+      NotificationLogModel.countDocuments(base as any),
+      NotificationLogModel.countDocuments({ ...base, success: false } as any),
     ]);
     return { attempted, failed };
   }

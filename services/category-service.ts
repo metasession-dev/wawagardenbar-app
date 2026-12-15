@@ -133,7 +133,7 @@ export class CategoryService {
       category,
       isAvailable: true,
       kind: 'menu-item',
-    })
+    } as any)
       .sort({ name: 1 })
       .lean();
 

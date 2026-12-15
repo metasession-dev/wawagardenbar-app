@@ -83,7 +83,7 @@ export async function getRefundReport(
 
   const ids = byApproverRows.map((r) => r._id).filter(Boolean);
   const users = ids.length
-    ? await UserModel.find({ _id: { $in: ids } })
+    ? await UserModel.find({ _id: { $in: ids } } as any)
         .select('name firstName lastName email')
         .lean<
           Array<{

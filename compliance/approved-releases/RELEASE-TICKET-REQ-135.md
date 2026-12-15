@@ -1,6 +1,6 @@
 # Release Ticket: REQ-135 — Express Pickup orders save the pickup time; admin toasts are shown (#1072, #1043)
 
-**Status:** CHANGES REQUESTED — ITERATION 1
+**Status:** RELEASED
 **Date:** 2026-12-01
 **Requirement ID:** REQ-135
 **Risk Level:** MEDIUM
@@ -30,3 +30,5 @@ To be completed at Stage 3.
 - **Reviewer impact:** approval covers the core and all of its co-tracked members.
 - **Security / risk impact:** see `compliance/evidence/REQ-135/security-summary.md` and the plan (no register entry; `@risk-deferred`).
 - **Reference:** commit range `origin/main..HEAD`
+**Release PR:** #1161
+**Released with bundle:** REQ-131 (closed out 2026-12-08)

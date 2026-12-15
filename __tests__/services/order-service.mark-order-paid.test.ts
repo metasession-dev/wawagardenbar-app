@@ -131,7 +131,8 @@ describe('REQ-123 AC4: markOrderPaid', () => {
     expect(filter.paymentStatus).toEqual({ $ne: 'paid' });
     expect(Array.isArray(pipeline)).toBe(true);
     expect(pipeline[0].$set).toMatchObject({ paymentStatus: 'paid' });
-    expect(options).toMatchObject({ new: true });
+    // Mongoose 9 throws on an array update without this option (REQ-140).
+    expect(options).toMatchObject({ new: true, updatePipeline: true });
   });
 
   it('[US-A2.15] a repeat call is a no-op: no alert, no kitchen event, no messages', async () => {

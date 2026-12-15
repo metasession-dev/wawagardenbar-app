@@ -266,7 +266,7 @@ userSchema.methods.getDefaultAddress =
   };
 
 // Pre-save hook to update computed name field
-userSchema.pre('save', function preSave(next) {
+userSchema.pre('save', function preSave() {
   // Update computed name field
   if (this.firstName && this.lastName) {
     this.name = `${this.firstName} ${this.lastName}`;
@@ -274,8 +274,6 @@ userSchema.pre('save', function preSave(next) {
     // REQ-121 (REQ-CHECKOUT-015): checkout asks for a first name only.
     this.name = this.firstName;
   }
-
-  next();
 });
 
 const UserModel: Model<IUser> =

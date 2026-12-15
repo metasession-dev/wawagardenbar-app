@@ -539,7 +539,8 @@ export class OrderService {
           },
         },
       ],
-      { new: true }
+      // Mongoose 9 rejects an array (pipeline) update unless this is set (REQ-140).
+      { new: true, updatePipeline: true }
     ).lean()) as IOrder | null;
 
     if (!order) {

@@ -32,12 +32,12 @@ tested_sha: 4ec6805b
 | Build under test (git SHA) | 4ec6805b (develop head; UAT pod started 15:21 UTC, after #1184 and #1182 merged) |
 | Environment / URL          | UAT, https://wawagardenbar-uat.ostendo.io/                                       |
 | Executed by                | Claude Code (claude-sonnet-5-5), Playwright-driven                               |
-| Reviewed by                | REPLACE (agent-executed runs only; write "n/a" for a manual run)                 |
+| Reviewed by                | Ade Thompson                                                                     |
 | Started                    | 2026-12-14 15:41 UTC                                                             |
 | Finished                   | 2026-12-14 16:00 UTC                                                             |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For a manual run the tester signs; for an agent-executed run the human reviewer signs:
-I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
+I did not write, review or approve the change under test. Name: Ade Thompson &nbsp; Date: 14/12/2026
 
 ## Operator preparation (initial each before the run starts)
 
@@ -109,5 +109,5 @@ Anything done differently from the procedure, and why. Write "None" if there wer
 | Role                                                        | Name                            | Date       |
 | ----------------------------------------------------------- | ------------------------------- | ---------- |
 | Tester (manual run) or agent executor                       | Claude Code (claude-sonnet-5-5) | 2026-12-14 |
-| Reviewer (agent-executed run; write "n/a" for a manual run) |                                 |            |
-| Operator                                                    |                                 |            |
+| Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson                    | 2026-12-14 |
+| Operator                                                    | dev@metasession                 | 2026-12-14 |

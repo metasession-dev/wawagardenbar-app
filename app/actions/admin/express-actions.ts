@@ -260,7 +260,8 @@ export async function expressGetCategoriesAction(): Promise<
 /**
  * #1135 — map the flat Express delivery form to `deliveryDetailsSchema`
  * (`address.*` + `deliveryInstructions`). The model has no landmark field, so
- * a landmark is appended to the instructions.
+ * a landmark is appended to the instructions. The form hard-codes the
+ * country to Nigeria, which the model requires.
  */
 function toDeliveryDetails(info: {
   street: string;

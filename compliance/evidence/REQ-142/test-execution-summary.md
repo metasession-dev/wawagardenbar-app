@@ -16,7 +16,7 @@ CI as of: 50484581631 @ 32519cae (develop CI Pipeline success; Compliance Eviden
 
 **Exemptions:**
 
-- **E2E run of the updated spec (`SKIPPED`, flagged for the reviewer):** the Feature In-Scope E2E job was skipped on PR #1201 and the spec has not run on a local isolated stack in this session. It first runs on the release PR (critical tier). Honest gap: no run result for the new `[REQ-142][AC5][AC6]` test exists yet.
+- **E2E run of the updated spec:** ran for the first time on release PR #1204 (critical tier, run 50509537322): 524 passed, 0 failed. This includes the `[REQ-142][AC5][AC6]` settings test. An earlier run of #1204 (50491679485) had one failure, `REQ-095` in `daily-report-business-date-selection.spec.ts`, which this REQ does not touch; it passed on the re-run.
 - **Visual regression (`NOT_NEEDED`):** none configured.
 
 **Skill invocation:** `e2e-test-engineer` was invoked in Phase 2 on 2026-12-19 and the spec update followed; `requirements-aligner`, `adr-author` and `risk-register-keeper` were applied at Stage 1.
@@ -29,7 +29,7 @@ CI as of: 50484581631 @ 32519cae (develop CI Pipeline success; Compliance Eviden
 | TypeScript         | PASS    | `npx tsc --noEmit`: 0 errors                                         |
 | ESLint             | PASS    | 0 errors (warnings only)                                             |
 | Unit + integration | PASS    | `npx vitest run`: 290 files passed, 2805 tests passed, 6 skipped     |
-| E2E (updated spec) | SKIPPED | Not run yet, see exemptions                                          |
+| E2E (critical tier) | PASS    | Release PR #1204, run 50509537322: 524 passed, 0 failed              |
 | SAST (semgrep)     | PASS    | CI Quality Gates green on PR #1201 (run 50482766221)                 |
 
 ## UI regression sweep
@@ -38,8 +38,6 @@ The locked "Always on" section and the `whatsapp-locked-verification_pin` test i
 
 ## E2E failures & triage
 
-| Spec / check                                            | Source                    | Classification                                   | Evidence                                                                                                         | Disposition                                        | Reference |
-| ------------------------------------------------------- | ------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------- |
-| `Dependency Audit` (vite, critical GHSA-p4f5-76q4-ffq7) | PR #1201, run 50480346716 | external (new advisory, unrelated to the change) | `npm audit` reported the critical on `vite@8.3.4`, a dev dependency, on every PR; no code of this REQ touches it | Fixed by PR #1202 (vite 8.4.4); #1201 re-run green | #1176     |
+No e2e failure is attributable to this REQ. The one failure seen on the first #1204 run (`REQ-095`, time-of-day dependent, unrelated spec) passed on the re-run. The earlier `Dependency Audit` failure on PR #1201 (vite advisory GHSA-p4f5-76q4-ffq7) was a dependency gate, not an e2e test; it was fixed by PR #1202.
 
-**Final assessment:** AC1 to AC4 and AC6 to AC8 are proved by unit tests. AC5 and AC6 are also covered by the updated critical e2e spec, which has not yet run (flagged above). Remaining #1176 items (1, 2, 7, 8, 9) are out of scope and stay open.
+**Final assessment:** AC1 to AC4 and AC6 to AC8 are proved by unit tests. AC5 and AC6 are also covered by the updated critical e2e spec, which passed on the release PR gate (524 passed, 0 failed). Remaining #1176 items (1, 2, 7, 8, 9) are out of scope and stay open.

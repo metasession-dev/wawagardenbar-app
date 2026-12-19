@@ -64,7 +64,12 @@ SRS table/heading drift: none found for REQ-WA, REQ-AUTHC or REQ-SETTINGS. Gap s
 
 ## 4. E2E test coverage
 
-To be set by `e2e-test-engineer`. Existing `e2e/critical/whatsapp-notification-settings.spec.ts` covers the locked list and must be updated.
+`e2e/critical/whatsapp-notification-settings.spec.ts` (critical tier, authored through `e2e-test-engineer`):
+
+- Updated REQ-125 tests: no locked section any more; the master switch disables every switch except Sign-in PIN (AC5, AC8).
+- New `[REQ-142][AC5][AC6]` test: switching off Sign-in PIN, Order cancelled or Refund processed asks first, the PIN dialog says customers cannot sign in, and keeping it on changes nothing.
+
+Covered by unit tests, not e2e: the PIN-off sign-in notice with no incident, 133010 mapping, inbound routing by payload, v1 retirement (the gate and sends are off in the e2e environment).
 
 ## 5. Threat model + security considerations
 

@@ -170,7 +170,7 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
   });
 
   superAdminTest(
-    '[REQ-125][AC5][AC4] [US-B4.5] every switch shows what it is for, why it matters and what happens if it is off; the sign-in PIN is locked on',
+    '[REQ-125][AC5][AC4] [US-B4.5] every switch shows what it is for, why it matters and what happens if it is off; the sign-in PIN, order cancelled and refund processed have switches (REQ-142)',
     async ({ page }, testInfo) => {
       tagTest('REQ-125', [4, 5]);
       await openSwitches(page, testInfo);
@@ -193,17 +193,20 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
         'switches-with-purpose-why-if-off'
       );
 
-      const locked = page.getByTestId('whatsapp-locked-verification_pin');
-      await expect(locked).toBeVisible();
-      await expect(locked).toContainText(
-        LOCKED_WHATSAPP_TEMPLATES.verification_pin.reason
-      );
-      await expect(locked.getByRole('switch')).toBeDisabled();
-      await expect(locked.getByRole('switch')).toHaveAttribute(
-        'aria-checked',
-        'true'
-      );
-      await evidenceShot(page, 'REQ-125', 4, 'sign-in-pin-locked-on');
+      // REQ-142 — nothing is locked any more: the PIN, cancelled and refund
+      // messages have switches like the rest.
+      expect(Object.keys(LOCKED_WHATSAPP_TEMPLATES)).toEqual([]);
+      await expect(
+        page.getByTestId('whatsapp-locked-verification_pin')
+      ).toHaveCount(0);
+      for (const key of [
+        'sign_in_pin',
+        'order_cancelled',
+        'refund_processed',
+      ]) {
+        await expect(switchOf(page, key), key).toBeEnabled();
+      }
+      await evidenceShot(page, 'REQ-125', 4, 'no-locked-messages');
     }
   );
 
@@ -265,7 +268,7 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
   );
 
   superAdminTest(
-    '[REQ-125][AC3][AC4][AC5] [US-B4.7] switching off every WhatsApp message disables the individual switches, shows the banner, keeps the sign-in PIN locked on, and suppresses an order status message while the status change still saves',
+    '[REQ-125][AC3][AC4][AC5] [US-B4.7] switching off every WhatsApp message disables the individual switches, shows the banner, leaves the sign-in PIN switch on and enabled, and suppresses an order status message while the status change still saves',
     async ({ page }, testInfo) => {
       tagTest('REQ-125', [3, 4, 5]);
       await openSwitches(page, testInfo);
@@ -283,10 +286,14 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
           page.getByTestId('whatsapp-master-off-banner')
         ).toBeVisible();
         for (const e of WHATSAPP_NOTIFICATION_CATALOGUE) {
-          await expect(switchOf(page, e.key), e.key).toBeDisabled();
+          // REQ-142 — the master switch never disables the sign-in PIN switch.
+          if (e.ignoresMasterSwitch) {
+            await expect(switchOf(page, e.key), e.key).toBeEnabled();
+          } else {
+            await expect(switchOf(page, e.key), e.key).toBeDisabled();
+          }
         }
-        const locked = page.getByTestId('whatsapp-locked-verification_pin');
-        await expect(locked.getByRole('switch')).toHaveAttribute(
+        await expect(switchOf(page, 'sign_in_pin')).toHaveAttribute(
           'aria-checked',
           'true'
         );
@@ -372,4 +379,47 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
       if (customerCtx) await cleanupSeededCustomer(customerCtx);
     }
   });
+});
+
+test.describe('[REQ-142] WhatsApp switches for sign-in PIN, cancelled and refund', () => {
+  test.describe.configure({ timeout: 150_000 });
+  superAdminTest(
+    '[REQ-142][AC5][AC6] switching off the sign-in PIN, order cancelled or refund processed asks first; the PIN dialog says customers cannot sign in; keeping it on changes nothing',
+    async ({ page }, testInfo) => {
+      tagTest('REQ-142', [5, 6]);
+      await openSwitches(page, testInfo);
+      for (const key of [
+        'sign_in_pin',
+        'order_cancelled',
+        'refund_processed',
+      ]) {
+        await switchOf(page, key).click();
+        const dialog = page.getByTestId('whatsapp-confirm-dialog');
+        await expect(dialog, key).toBeVisible();
+        await expect(dialog).toContainText(entry(key).ifOff);
+        if (key === 'sign_in_pin') {
+          await expect(dialog).toContainText(/customers cannot sign in/i);
+          await evidenceShot(
+            page,
+            'REQ-142',
+            6,
+            'sign-in-pin-off-confirm-lock-out'
+          );
+        }
+        await dialog.getByRole('button', { name: 'Keep it on' }).click();
+        await expect(dialog).toBeHidden();
+        await expect(switchOf(page, key)).toHaveAttribute(
+          'aria-checked',
+          'true'
+        );
+      }
+      for (const key of [
+        'sign_in_pin',
+        'order_cancelled',
+        'refund_processed',
+      ]) {
+        expect((await storedSwitches())?.switches?.[key]).not.toBe(false);
+      }
+    }
+  );
 });

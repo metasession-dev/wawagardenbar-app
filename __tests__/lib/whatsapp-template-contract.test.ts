@@ -56,11 +56,6 @@ const SAMPLE_CALLS: Record<string, () => WhatsAppTemplateParams> = {
       total: '₦5,500',
       estimatedTime: '25 minutes',
     }),
-  orderStatusUpdateParams: () =>
-    builders.orderStatusUpdateParams({
-      orderNumber: '1234',
-      statusText: 'ready for pickup',
-    }),
   orderStatusUpdateV2Params: () =>
     builders.orderStatusUpdateV2Params({
       orderNumber: '1234',
@@ -167,7 +162,7 @@ const templates: TemplateJson[] = files.map((f) =>
 
 describe('REQ-115 WhatsApp template contract', () => {
   it('[US-01.6] there is a JSON definition for every template in the doc', () => {
-    expect(templates.length).toBe(18);
+    expect(templates.length).toBe(17);
     const doc = readFileSync(
       join(process.cwd(), 'docs', 'whatsapp-templates.md'),
       'utf8'
@@ -257,5 +252,49 @@ describe('REQ-115 WhatsApp template contract', () => {
         t.buttons.some((b) => b.url === 'https://app.wawagardenbar.com/book')
       ).toBe(true);
     }
+  });
+
+  // REQ-142 (AC4) — Meta allows no emoji in a header or a button label.
+  it('REQ-142 AC4 — templates Meta reviewed carry no emoji in headers or button labels', () => {
+    const emoji =
+      /[\u{1F000}-\u{1FFFF}\u{2190}-\u{2BFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
+    for (const name of [
+      'bank_transfer_details',
+      'payment_confirmation',
+      'reward_expiring_soon',
+      'welcome_new_user',
+      'welcome_back',
+    ]) {
+      const t = templates.find((x) => x.name === name)!;
+      expect(emoji.test(t.header?.text ?? ''), `${name} header`).toBe(false);
+      for (const b of t.buttons) {
+        expect(emoji.test(b.text), `${name} button ${b.text}`).toBe(false);
+      }
+    }
+  });
+
+  it('REQ-142 AC4 — the welcome templates are no longer marked as held', () => {
+    for (const name of ['welcome_new_user', 'welcome_back']) {
+      const t = templates.find((x) => x.name === name)! as unknown as Record<
+        string,
+        unknown
+      >;
+      expect(t.holdUntil).toBeUndefined();
+    }
+  });
+
+  it('REQ-142 AC1 — both welcome builders send the Chat with Staff payload on button 2', () => {
+    for (const params of [
+      builders.welcomeNewUserParams(WEEK),
+      builders.welcomeBackParams({ firstName: 'Ada' }),
+    ]) {
+      expect(params.quickReplyPayloads).toEqual([
+        { index: 2, payload: 'chat_with_staff' },
+      ]);
+    }
+    const quick = templates
+      .find((x) => x.name === 'welcome_new_user')!
+      .buttons.map((b) => b.type);
+    expect(quick[2]).toBe('QUICK_REPLY');
   });
 });

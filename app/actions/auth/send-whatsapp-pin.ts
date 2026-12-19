@@ -3,6 +3,7 @@
 import { connectDB } from '@/lib/mongodb';
 import { UserModel } from '@/models';
 import { WhatsAppService } from '@/lib/whatsapp';
+import { SUPPRESSED_ADMIN_DISABLED } from '@/lib/whatsapp-send-gate';
 import {
   generatePin,
   getPinExpirationTime,
@@ -27,6 +28,8 @@ const UNAVAILABLE_ERROR_CODES = new Set([
   'API_ERROR',
   'UNKNOWN_ERROR',
   'QUOTA_EXCEEDED',
+  // REQ-142 — Meta 133010: the sender number is not on the Cloud API.
+  'ACCOUNT_NOT_REGISTERED',
 ]);
 
 interface SendWhatsAppPinResult {
@@ -64,7 +67,9 @@ async function recordUnavailableIncident(
       kind: 'notification_delivery_failed',
       entityId,
       summary:
-        'Customer sign-in is unavailable: the WhatsApp PIN could not be sent',
+        errorCode === 'ACCOUNT_NOT_REGISTERED'
+          ? 'Customer sign-in is unavailable: the WhatsApp sender number is not registered on the Cloud API (Meta 133010)'
+          : 'Customer sign-in is unavailable: the WhatsApp PIN could not be sent',
       errorDetails: {
         errorCode: errorCode ?? null,
         lastPhoneSuffix: phone.slice(-4),
@@ -176,6 +181,16 @@ export async function sendWhatsAppPinAction(
           message:
             'The phone number format is invalid. Please check and try again.',
           errorCode: whatsappResult.errorCode,
+        };
+      }
+      // REQ-142 (ADR-018) — an admin switched the Sign-in PIN off. That is a
+      // deliberate setting, not an outage: show the notice, raise no Incident.
+      if (whatsappResult.errorCode === SUPPRESSED_ADMIN_DISABLED) {
+        return {
+          success: false,
+          message: WHATSAPP_UNAVAILABLE_MESSAGE,
+          errorCode: whatsappResult.errorCode,
+          serviceUnavailable: true,
         };
       }
       if (

@@ -16,11 +16,11 @@
   "buttons": [
     {
       "type": "QUICK_REPLY",
-      "text": "✅ YES, charge me"
+      "text": "YES, charge me"
     },
     {
       "type": "QUICK_REPLY",
-      "text": "❌ NO, cancel"
+      "text": "NO, cancel"
     }
   ]
 }

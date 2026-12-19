@@ -58,7 +58,6 @@ const DORMANT_THRESHOLD_MS = 30 * 24 * 60 * 60 * 1000;
 
 const STOP_REGEX = /^\s*(stop|unsubscribe|opt[-\s]?out)\s*$/i;
 const START_REGEX = /^\s*(start|subscribe|opt[-\s]?in)\s*$/i;
-const CHAT_WITH_STAFF_LABEL = '💬 Chat with Staff';
 const CHAT_WITH_STAFF_ID = 'chat_with_staff';
 
 // REQ-111 — account-recovery detection. EMAIL_REGEX is a permissive
@@ -281,6 +280,8 @@ export interface MetaInboundMessage {
   id?: string;
   type?: string;
   text?: { body?: string };
+  /** Reply to a template quick-reply button (REQ-142). */
+  button?: { payload?: string; text?: string };
   interactive?: {
     type?: string;
     button_reply?: { id?: string; title?: string };
@@ -314,6 +315,7 @@ function extractBody(message: MetaInboundMessage): string | null {
       message.interactive?.button_reply ?? message.interactive?.list_reply;
     return reply?.title ?? null;
   }
+  if (message.type === 'button') return message.button?.text ?? null;
   return null;
 }
 
@@ -470,12 +472,22 @@ export class WhatsAppInboundService {
     if (body && STOP_REGEX.test(body)) return 'opt_out';
     if (body && START_REGEX.test(body)) return 'opt_in';
 
-    if (message.type === 'interactive') {
-      const reply = message.interactive?.button_reply;
-      if (reply?.id === CHAT_WITH_STAFF_ID) return 'chat_with_staff';
-      if (reply?.title === CHAT_WITH_STAFF_LABEL) return 'chat_with_staff';
+    // REQ-142 — routed by the button's payload id, never by its title, so a
+    // title without the emoji (as Meta accepted) still routes. A template
+    // quick reply arrives as type `button`; an interactive reply as
+    // `button_reply`.
+    if (
+      message.type === 'button' &&
+      message.button?.payload === CHAT_WITH_STAFF_ID
+    ) {
+      return 'chat_with_staff';
     }
-    if (body === CHAT_WITH_STAFF_LABEL) return 'chat_with_staff';
+    if (
+      message.type === 'interactive' &&
+      message.interactive?.button_reply?.id === CHAT_WITH_STAFF_ID
+    ) {
+      return 'chat_with_staff';
+    }
 
     // REQ-128 — a short "cancel" beats the status and order checks below
     // (an order number in "cancel WG…" must not read as a status enquiry).
@@ -774,7 +786,10 @@ export class WhatsAppInboundService {
             const result = await NotificationService.send({
               userId,
               templateKey,
-              whatsapp: { params: params.bodyParams },
+              whatsapp: {
+                params: params.bodyParams,
+                quickReplyPayloads: params.quickReplyPayloads,
+              },
             });
             const whatsappAttempt = result.attempts.find(
               (attempt) => attempt.channel === 'whatsapp'

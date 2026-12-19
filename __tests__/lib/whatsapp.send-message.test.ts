@@ -43,7 +43,7 @@ function sentPayload() {
 
 describe('REQ-115 sendMessage', () => {
   it('AC2 — a plain string[] is still sent as body parameters only (old callers unchanged)', async () => {
-    await WhatsAppService.sendMessage('+2348012345678', 'order_status_update', [
+    await WhatsAppService.sendMessage('+2348012345678', 'order_confirmation', [
       '1234',
       'ready',
     ]);

@@ -24,7 +24,7 @@ import {
   TEMPLATE_CATEGORIES,
   HELD_UNTIL_APPROVED_TEMPLATES,
 } from '@/lib/notification-templates';
-import { LOCKED_WHATSAPP_TEMPLATES } from '@/lib/whatsapp-notification-catalogue';
+import { catalogueEntryForTemplate } from '@/lib/whatsapp-notification-catalogue';
 
 const order = (o: Record<string, unknown> = {}) => ({
   select: () => ({
@@ -111,11 +111,11 @@ describe('[AC5] refund_processed', () => {
 });
 
 describe('[AC7] registration', () => {
-  it('both templates are transactional, held until approved, and always on', () => {
+  it('both templates are transactional, held until approved, and switchable (REQ-142)', () => {
     for (const name of ['order_cancelled', 'refund_processed']) {
       expect(TEMPLATE_CATEGORIES[name]).toBe('transactional');
       expect(HELD_UNTIL_APPROVED_TEMPLATES.has(name)).toBe(true);
-      expect(LOCKED_WHATSAPP_TEMPLATES[name]).toBeTruthy();
+      expect(catalogueEntryForTemplate(name)).not.toBeNull();
     }
   });
 });

@@ -35,7 +35,6 @@ export const TEMPLATE_CATEGORIES: Record<string, NotificationCategory> = {
 
   // ── Transactional (UTILITY per Meta; whatsappTransactional gate) ──
   order_confirmation: 'transactional',
-  order_status_update: 'transactional',
   // REQ-124 — customer status message with a signed Track order button.
   order_status_update_v2: 'transactional',
   receipt: 'transactional',

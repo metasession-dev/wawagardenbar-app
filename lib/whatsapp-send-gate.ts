@@ -7,8 +7,8 @@
  * `isTemplateSuppressed` before anything is sent.
  *
  * Rules, in order:
- *  1. A locked template (the sign-in PIN) is never suppressed and settings are
- *     not read for it.
+ *  1. A locked template (none today, REQ-142) is never suppressed and settings
+ *     are not read for it.
  *  2. A template that is in no catalogue entry is never suppressed (a new
  *     template is sent until it is catalogued; the catalogue test prevents that).
  *  3. Settings are read through a short in-process cache. A read failure
@@ -64,7 +64,11 @@ export function isSuppressedBySettings(
   if (isLockedTemplate(templateName)) return false;
   const entry = catalogueEntryForTemplate(templateName);
   if (!entry) return false;
-  if (settings.masterEnabled === false) return true;
+  // REQ-142 (ADR-018) — the master switch never suppresses the sign-in PIN;
+  // only its own switch does.
+  if (settings.masterEnabled === false && !entry.ignoresMasterSwitch) {
+    return true;
+  }
   return settings.switches?.[entry.key] === false;
 }
 

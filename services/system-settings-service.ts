@@ -271,8 +271,8 @@ export class SystemSettingsService {
   }
 
   /**
-   * REQ-125 — save the switches. Unknown keys are dropped; the locked
-   * templates have no key, so they cannot be switched off here. Returns the
+   * REQ-125 — save the switches. Unknown keys are dropped; a locked
+   * template (none today, REQ-142) has no key and cannot be switched off here. Returns the
    * before and after states for the audit entry.
    */
   static async updateWhatsAppNotificationSwitches(

@@ -19,6 +19,12 @@ export interface WhatsAppTemplateParams {
   headerParams?: string[];
   bodyParams: string[];
   buttonParams?: { index: number; params: string[] }[];
+  /**
+   * REQ-142 — payload carried by a quick-reply button, so the reply is routed
+   * by this id and not by the button's title. `index` counts every button on
+   * the template, in order.
+   */
+  quickReplyPayloads?: { index: number; payload: string }[];
 }
 
 /** Legacy callers pass a plain `string[]`, treated as body params. */
@@ -31,7 +37,7 @@ export function toTemplateParams(
 export function buildTemplateComponents(
   parameters: string[] | WhatsAppTemplateParams
 ) {
-  const { headerParams, bodyParams, buttonParams } =
+  const { headerParams, bodyParams, buttonParams, quickReplyPayloads } =
     toTemplateParams(parameters);
   const asText = (params: string[]) =>
     params.map((param) => ({ type: 'text', text: param }));
@@ -47,6 +53,14 @@ export function buildTemplateComponents(
       sub_type: 'url',
       index: String(button.index),
       parameters: asText(button.params),
+    });
+  }
+  for (const button of quickReplyPayloads ?? []) {
+    components.push({
+      type: 'button',
+      sub_type: 'quick_reply',
+      index: String(button.index),
+      parameters: [{ type: 'payload', payload: button.payload }],
     });
   }
   return components;
@@ -212,6 +226,19 @@ export class WhatsAppService {
         console.error('WhatsApp API Error:', errorData);
 
         // Handle specific error codes
+        // 133010 — "Account not registered": the sender number is not on the
+        // Cloud API (REQ-142; caused the 2026-12 production sign-in outage).
+        // A distinct code so the sign-in incident names the cause.
+        if (errorData.error.code === 133010) {
+          return {
+            success: false,
+            message:
+              'The WhatsApp sender number is not registered on the Cloud API',
+            errorCode: 'ACCOUNT_NOT_REGISTERED',
+            details: errorData,
+          };
+        }
+
         if (errorData.error.code === 131026) {
           return {
             success: false,
@@ -723,28 +750,6 @@ export class WhatsAppService {
       `₦${total.toLocaleString()}`,
       estimatedTime ? `${estimatedTime} minutes` : 'Soon',
     ];
-    return this.sendMessage(phone, templateName, params);
-  }
-
-  /**
-   * Send Order Status Update via WhatsApp
-   */
-  static async sendOrderStatusWhatsApp(
-    phone: string,
-    orderNumber: string,
-    status: string
-  ): Promise<WhatsAppResult> {
-    const templateName = 'order_status_update';
-    const statusMap: Record<string, string> = {
-      preparing: 'being prepared',
-      ready: 'ready for pickup',
-      'out-for-delivery': 'out for delivery',
-      delivered: 'delivered',
-      cancelled: 'cancelled',
-    };
-
-    const statusText = statusMap[status] || status.replace('-', ' ');
-    const params = [orderNumber, statusText];
     return this.sendMessage(phone, templateName, params);
   }
 }

@@ -41,7 +41,7 @@ import {
 import type { WhatsAppSwitchSettings } from '@/lib/whatsapp-send-gate';
 
 const MASTER_OFF_TEXT =
-  'No WhatsApp message will be sent except the locked ones (the sign-in PIN). That includes order updates, payment reminders, support replies and staff alerts, so staff escalation by WhatsApp stops too.';
+  'No WhatsApp message will be sent, except the sign-in PIN, which only its own switch turns off. That includes order updates, payment reminders, support replies and staff alerts, so staff escalation by WhatsApp stops too.';
 
 interface Pending {
   title: string;
@@ -134,8 +134,9 @@ export function WhatsAppNotificationSwitches({ initialSettings }: Props) {
           <div className="space-y-1">
             <p className="text-base font-medium">All WhatsApp messages</p>
             <p className="text-sm text-muted-foreground">
-              Master switch. When it is off, only the locked messages below are
-              sent and the individual switches are disabled.
+              Master switch. When it is off, no message is sent except the
+              sign-in PIN, which has its own switch, and the other switches are
+              disabled.
             </p>
           </div>
           <Switch
@@ -153,8 +154,8 @@ export function WhatsAppNotificationSwitches({ initialSettings }: Props) {
             data-testid="whatsapp-master-off-banner"
             className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
           >
-            WhatsApp messages are switched off. Only the locked messages are
-            being sent.
+            WhatsApp messages are switched off. Only the sign-in PIN is still
+            being sent, unless its own switch is off.
           </div>
         )}
 
@@ -189,7 +190,10 @@ export function WhatsAppNotificationSwitches({ initialSettings }: Props) {
                   aria-label={entry.label}
                   data-testid={`whatsapp-switch-${entry.key}`}
                   checked={isOn(entry)}
-                  disabled={isSaving || !settings.masterEnabled}
+                  disabled={
+                    isSaving ||
+                    (!settings.masterEnabled && !entry.ignoresMasterSwitch)
+                  }
                   onCheckedChange={(on) => setEntry(entry, on)}
                 />
               </div>
@@ -197,32 +201,34 @@ export function WhatsAppNotificationSwitches({ initialSettings }: Props) {
           </section>
         ))}
 
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Always on
-          </h3>
-          {Object.entries(LOCKED_WHATSAPP_TEMPLATES).map(([name, info]) => (
-            <div
-              key={name}
-              data-testid={`whatsapp-locked-${name}`}
-              className="flex items-start justify-between gap-4 rounded-lg border bg-muted/40 p-4"
-            >
-              <div className="space-y-1 text-sm">
-                <p className="text-base font-medium">{info.label}</p>
-                <p>{info.reason}</p>
+        {Object.keys(LOCKED_WHATSAPP_TEMPLATES).length > 0 && (
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Always on
+            </h3>
+            {Object.entries(LOCKED_WHATSAPP_TEMPLATES).map(([name, info]) => (
+              <div
+                key={name}
+                data-testid={`whatsapp-locked-${name}`}
+                className="flex items-start justify-between gap-4 rounded-lg border bg-muted/40 p-4"
+              >
+                <div className="space-y-1 text-sm">
+                  <p className="text-base font-medium">{info.label}</p>
+                  <p>{info.reason}</p>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Lock className="h-4 w-4" aria-hidden />
+                  <span>Locked on</span>
+                  <Switch
+                    aria-label={`${info.label} (locked on)`}
+                    checked
+                    disabled
+                  />
+                </div>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Lock className="h-4 w-4" aria-hidden />
-                <span>Locked on</span>
-                <Switch
-                  aria-label={`${info.label} (locked on)`}
-                  checked
-                  disabled
-                />
-              </div>
-            </div>
-          ))}
-        </section>
+            ))}
+          </section>
+        )}
       </CardContent>
 
       <AlertDialog

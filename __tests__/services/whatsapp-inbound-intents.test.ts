@@ -65,7 +65,6 @@ describe('classifyMessageIntent — order and status (REQ-126)', () => {
   it('keeps opt-out, opt-in and chat-with-staff ahead of order and status', () => {
     expect(intent(text('STOP'))).toBe('opt_out');
     expect(intent(text('start'))).toBe('opt_in');
-    expect(intent(text('💬 Chat with Staff'))).toBe('chat_with_staff');
     expect(intent(quickReply('anything', 'chat_with_staff'))).toBe(
       'chat_with_staff'
     );

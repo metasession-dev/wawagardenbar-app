@@ -188,7 +188,7 @@ describe('REQ-056 classifyMessageIntent', () => {
     ).toBe('opt_out');
   });
 
-  it('AC3 — text body "💬 Chat with Staff" → "chat_with_staff"', async () => {
+  it('REQ-142 AC1 — typed text matching the old emoji title is not routed to staff', async () => {
     const { WhatsAppInboundService } = await import(
       '@/services/whatsapp-inbound-service'
     );
@@ -196,21 +196,51 @@ describe('REQ-056 classifyMessageIntent', () => {
       type: 'text',
       text: { body: '💬 Chat with Staff' },
     });
-    expect(intent).toBe('chat_with_staff');
+    expect(intent).toBe('support_text');
   });
 
-  it('AC3 — interactive button_reply title "💬 Chat with Staff" → "chat_with_staff"', async () => {
+  it('REQ-142 AC1 — interactive button_reply with payload id → "chat_with_staff", whatever the title', async () => {
     const { WhatsAppInboundService } = await import(
       '@/services/whatsapp-inbound-service'
     );
-    const intent = WhatsAppInboundService.classifyMessageIntent({
-      type: 'interactive',
-      interactive: {
-        type: 'button_reply',
-        button_reply: { id: 'chat_with_staff', title: '💬 Chat with Staff' },
-      },
-    });
-    expect(intent).toBe('chat_with_staff');
+    for (const title of ['💬 Chat with Staff', 'Chat with Staff', 'Talk']) {
+      expect(
+        WhatsAppInboundService.classifyMessageIntent({
+          type: 'interactive',
+          interactive: {
+            type: 'button_reply',
+            button_reply: { id: 'chat_with_staff', title },
+          },
+        })
+      ).toBe('chat_with_staff');
+    }
+  });
+
+  it('REQ-142 AC1 — template quick-reply (type button) with payload → "chat_with_staff"', async () => {
+    const { WhatsAppInboundService } = await import(
+      '@/services/whatsapp-inbound-service'
+    );
+    expect(
+      WhatsAppInboundService.classifyMessageIntent({
+        type: 'button',
+        button: { payload: 'chat_with_staff', text: 'Chat with Staff' },
+      })
+    ).toBe('chat_with_staff');
+  });
+
+  it('REQ-142 AC1 — a button with the emoji title but another payload is not routed to staff', async () => {
+    const { WhatsAppInboundService } = await import(
+      '@/services/whatsapp-inbound-service'
+    );
+    expect(
+      WhatsAppInboundService.classifyMessageIntent({
+        type: 'interactive',
+        interactive: {
+          type: 'button_reply',
+          button_reply: { id: 'other', title: '💬 Chat with Staff' },
+        },
+      })
+    ).toBe('support_text');
   });
 
   it('AC3 — arbitrary text → "support_text"', async () => {

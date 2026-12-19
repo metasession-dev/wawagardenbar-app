@@ -30,6 +30,13 @@ export function firstNameOrFallback(name?: string | null): string {
   return first || 'there';
 }
 
+/**
+ * REQ-142 — the Chat with Staff quick reply (third button of both welcome
+ * templates) carries this payload; the inbound service routes on it.
+ */
+export const CHAT_WITH_STAFF_PAYLOAD = 'chat_with_staff';
+const CHAT_WITH_STAFF_BUTTON = { index: 2, payload: CHAT_WITH_STAFF_PAYLOAD };
+
 /** `welcome_new_user` = [today's opening time, today's closing time]. */
 export function welcomeNewUserParams(
   businessHours: BusinessHoursLike,
@@ -39,7 +46,10 @@ export function welcomeNewUserParams(
   const open =
     today && !today.closed ? formatHHmm(today.open) : 'our opening time';
   const close = today && !today.closed ? formatHHmm(today.close) : 'closing';
-  return { bodyParams: [open, close] };
+  return {
+    bodyParams: [open, close],
+    quickReplyPayloads: [CHAT_WITH_STAFF_BUTTON],
+  };
 }
 
 /** `welcome_back` = [customer first name, fallback `there`]. */
@@ -47,7 +57,10 @@ export function welcomeBackParams(user: {
   firstName?: string | null;
   name?: string | null;
 }): WhatsAppTemplateParams {
-  return { bodyParams: [firstNameOrFallback(user.firstName ?? user.name)] };
+  return {
+    bodyParams: [firstNameOrFallback(user.firstName ?? user.name)],
+    quickReplyPayloads: [CHAT_WITH_STAFF_BUTTON],
+  };
 }
 
 /** `support_reply` = header [ticket number], body [first name, subject, reply]. */
@@ -90,14 +103,6 @@ export function orderConfirmationParams(input: {
   estimatedTime: string;
 }): WhatsAppTemplateParams {
   return { bodyParams: [input.orderNumber, input.total, input.estimatedTime] };
-}
-
-/** `order_status_update` = [order number, status text]. */
-export function orderStatusUpdateParams(input: {
-  orderNumber: string;
-  statusText: string;
-}): WhatsAppTemplateParams {
-  return { bodyParams: [input.orderNumber, input.statusText] };
 }
 
 /**

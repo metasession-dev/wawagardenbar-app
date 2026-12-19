@@ -12,6 +12,7 @@ import { connectDB } from '@/lib/mongodb';
 import UserModel from '@/models/user-model';
 import { STAFF_ROLES } from '@/interfaces/user.interface';
 import { WhatsAppService } from '@/lib/whatsapp';
+import { SUPPRESSED_ADMIN_DISABLED } from '@/lib/whatsapp-send-gate';
 import {
   generatePin,
   getPinExpirationTime,
@@ -177,6 +178,15 @@ export class StaffAlertNumberService {
       pin
     );
     if (!sent.success) {
+      // REQ-142 (R-104) — name the cause when an admin switched the Sign-in
+      // PIN message off, because staff codes use the same message.
+      if (sent.errorCode === SUPPRESSED_ADMIN_DISABLED) {
+        return {
+          success: false,
+          message:
+            'The Sign-in PIN message is switched off in Settings, so no code can be sent. Ask an admin to switch it on.',
+        };
+      }
       return {
         success: false,
         message:

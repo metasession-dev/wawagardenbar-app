@@ -136,10 +136,10 @@
     "engine.io": "^6.6.10",
     "source-map-js": "^1.2.2",
     "vitest": {
-      "vite": "^8.3.4"
+      "vite": "^8.4.4"
     },
     "@vitejs/plugin-react": {
-      "vite": "^8.3.4"
+      "vite": "^8.4.4"
     }
   }
 }

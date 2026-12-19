@@ -90,6 +90,8 @@ export interface SendOptions {
     params: string[];
     headerParams?: string[];
     buttonParams?: { index: number; params: string[] }[];
+    /** REQ-142 — quick-reply button payloads, so a reply routes by id. */
+    quickReplyPayloads?: { index: number; payload: string }[];
     /** REQ-118 (AC2) — send this as a free-form text instead of the template.
      *  Only valid inside the customer's 24-hour service window; the caller
      *  decides. Consent gating and the email fallback are unchanged. */
@@ -228,11 +230,20 @@ export class NotificationService {
       const phone = user?.phone ?? '';
       if (phone) {
         const t0 = Date.now();
-        const { params, headerParams, buttonParams, freeFormText } =
-          opts.whatsapp;
+        const {
+          params,
+          headerParams,
+          buttonParams,
+          quickReplyPayloads,
+          freeFormText,
+        } = opts.whatsapp;
         // Plain body-param array when there is no header/button payload, so
         // existing callers' sendMessage calls are byte-identical.
-        const hasExtra = Boolean(headerParams?.length || buttonParams?.length);
+        const hasExtra = Boolean(
+          headerParams?.length ||
+            buttonParams?.length ||
+            quickReplyPayloads?.length
+        );
         const result =
           freeFormText !== undefined
             ? // REQ-125 — a free-form support reply is gated by its templateKey
@@ -248,7 +259,12 @@ export class NotificationService {
                 phone,
                 opts.templateKey,
                 hasExtra
-                  ? { headerParams, bodyParams: params, buttonParams }
+                  ? {
+                      headerParams,
+                      bodyParams: params,
+                      buttonParams,
+                      quickReplyPayloads,
+                    }
                   : params
               );
         const attempt: NotificationAttempt = {

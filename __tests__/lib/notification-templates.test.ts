@@ -34,7 +34,7 @@ describe('REQ-054 TEMPLATE_CATEGORIES', () => {
     const required = [
       'verification_pin',
       'order_confirmation',
-      'order_status_update',
+      'order_status_update_v2',
       'receipt',
       'payment_link',
       'payment_confirmation',

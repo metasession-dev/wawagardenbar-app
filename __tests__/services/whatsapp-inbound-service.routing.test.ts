@@ -542,6 +542,7 @@ describe('REQ-115 WhatsAppInboundService.handle — template params, outcomes, p
     await WhatsAppInboundService.handle(inboundText('hello'), {});
     expect(mockNotificationSend.mock.calls[0][0].whatsapp).toEqual({
       params: ['9:00 AM', '10:00 PM'],
+      quickReplyPayloads: [{ index: 2, payload: 'chat_with_staff' }],
     });
   });
 
@@ -565,6 +566,7 @@ describe('REQ-115 WhatsAppInboundService.handle — template params, outcomes, p
     await WhatsAppInboundService.handle(inboundText('hello'), {});
     expect(mockNotificationSend.mock.calls[0][0].whatsapp).toEqual({
       params: ['there'],
+      quickReplyPayloads: [{ index: 2, payload: 'chat_with_staff' }],
     });
   });
 

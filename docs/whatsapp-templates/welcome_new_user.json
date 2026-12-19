@@ -5,7 +5,7 @@
   "builder": "welcomeNewUserParams",
   "header": {
     "format": "TEXT",
-    "text": "Welcome to Wawa Garden Bar 🌿",
+    "text": "Welcome to Wawa Garden Bar",
     "example": []
   },
   "body": {
@@ -16,18 +16,17 @@
   "buttons": [
     {
       "type": "URL",
-      "text": "🛒 Order Now",
+      "text": "Order Now",
       "url": "https://app.wawagardenbar.com/menu"
     },
     {
       "type": "URL",
-      "text": "🎉 Book an Event",
+      "text": "Book an Event",
       "url": "https://app.wawagardenbar.com/book"
     },
     {
       "type": "QUICK_REPLY",
-      "text": "💬 Chat with Staff"
+      "text": "Chat with Staff"
     }
-  ],
-  "holdUntil": "WA-13: submit only once /book is live"
+  ]
 }

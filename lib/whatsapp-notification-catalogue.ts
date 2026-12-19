@@ -27,37 +27,61 @@ export interface WhatsAppNotificationEntry {
   ifOff: string;
   /** Switching it off asks for confirmation that repeats `ifOff`. */
   highImpact?: boolean;
+  /**
+   * The master switch does not suppress this message; only its own switch does
+   * (REQ-142, ADR-018: the sign-in PIN).
+   */
+  ignoresMasterSwitch?: boolean;
 }
 
 /**
  * Messages that are always sent and have no switch. The gate returns before it
- * reads settings for these, so a settings mistake or a master switch cannot
- * stop them. Sign-in is WhatsApp-only, so the PIN is the one that must never
- * be gated. Refund and cancellation messages (REQ-128) are on this list too.
+ * reads settings for these. REQ-142 (ADR-018) moved the sign-in PIN, order
+ * cancelled and refund processed onto the switch list, so nothing is locked
+ * today; the mechanism stays so a future always-on message can use it.
  */
 export const LOCKED_WHATSAPP_TEMPLATES: Readonly<
   Record<string, { label: string; reason: string }>
-> = {
-  verification_pin: {
-    label: 'Sign-in PIN',
-    reason:
-      'Customers sign in only with a PIN sent on WhatsApp. Switching it off would lock every customer out.',
-  },
-  // REQ-128 — money and cancellation messages are always sent (ADR-015).
-  order_cancelled: {
-    label: 'Order cancelled',
-    reason:
-      'Tells a customer their order was cancelled and whether money is coming back. Switching it off would leave a paid customer without confirmation.',
-  },
-  refund_processed: {
-    label: 'Refund processed',
-    reason:
-      'Tells a customer Paystack has processed their refund. Switching it off would leave them wondering where their money is.',
-  },
-};
+> = {};
 
 export const WHATSAPP_NOTIFICATION_CATALOGUE: readonly WhatsAppNotificationEntry[] =
   [
+    {
+      key: 'sign_in_pin',
+      label: 'Sign-in PIN',
+      group: 'Sign-in',
+      templates: ['verification_pin'],
+      purpose:
+        'Sends a customer the PIN they type to sign in. Staff alert-number verification codes use the same message.',
+      why: 'Customers sign in only with a PIN sent on WhatsApp. The master switch does not turn this one off; only this switch does.',
+      ifOff:
+        'Customers cannot sign in. The sign-in page tells them ordering is unavailable and to order at the counter. Staff cannot verify an alert number either.',
+      highImpact: true,
+      ignoresMasterSwitch: true,
+    },
+    {
+      key: 'order_cancelled',
+      label: 'Order cancelled',
+      group: 'Order updates',
+      templates: ['order_cancelled'],
+      purpose:
+        'Tells a customer their order was cancelled and whether money is coming back.',
+      why: 'A customer who paid needs to know the order will not arrive and that a refund is on its way.',
+      ifOff:
+        'Customers get no WhatsApp message when an order is cancelled. A customer who paid may not know the order was cancelled or that a refund is due.',
+      highImpact: true,
+    },
+    {
+      key: 'refund_processed',
+      label: 'Refund processed',
+      group: 'Order updates',
+      templates: ['refund_processed'],
+      purpose: 'Tells a customer Paystack has processed their refund.',
+      why: 'It tells them where their money is, so they do not contact staff to ask.',
+      ifOff:
+        'Customers get no WhatsApp message when a refund is processed and may contact staff to ask where their money is.',
+      highImpact: true,
+    },
     {
       key: 'order_confirmation',
       label: 'Order confirmation',
@@ -73,7 +97,7 @@ export const WHATSAPP_NOTIFICATION_CATALOGUE: readonly WhatsAppNotificationEntry
       key: 'order_status',
       label: 'Order status updates',
       group: 'Order updates',
-      templates: ['order_status_update', 'order_status_update_v2'],
+      templates: ['order_status_update_v2'],
       purpose:
         'Messages the customer on each status change (confirmed, preparing, ready, out for delivery, delivered) with a Track order button.',
       why: 'Customers know when to collect or expect delivery, which cuts "where is my order" calls.',

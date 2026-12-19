@@ -2340,3 +2340,60 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-140 implementation plan](plans/REQ-140/implementation-plan.md); issue #1183.
 
 ---
+
+### R-102 — An admin switches the sign-in PIN off and locks customers out (REQ-142)
+
+**Status:** OPEN (to be MITIGATED when REQ-142 merges)
+**Opened:** 2026-12-19 (REQ-142, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-19
+
+**The risk:** Sign-in is WhatsApp-only. Once the Sign-in PIN switch exists, an admin can switch it off by mistake or leave it off, and no customer can sign in. Before this REQ the PIN was locked on so this could not happen.
+
+**Mitigations planned in REQ-142:** Confirmation dialog that repeats "customers cannot sign in" (AC6); the master switch never suppresses the PIN (AC8); sign-in shows an explicit unavailable notice for a switched-off PIN, without an outage Incident (AC6); every change is audit-logged by the existing settings history; a settings read failure still sends the PIN.
+
+**Residual likelihood × impact:** medium × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.5, A.8.25; SOC 2 CC6.1, CC8.1.
+
+**Cross-links:** [REQ-142 implementation plan](plans/REQ-142/implementation-plan.md); [ADR-018](../docs/ADR/ADR-018-whatsapp-locked-messages-become-switchable.md); issue #1176.
+
+---
+
+### R-103 — A paid customer gets no cancellation or refund message when its switch is off (REQ-142)
+
+**Status:** OPEN (to be MITIGATED when REQ-142 merges)
+**Opened:** 2026-12-19 (REQ-142, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-19
+
+**The risk:** Order cancelled and Refund processed were always sent (ADR-015). With switches, an admin can silence them and a customer whose order was cancelled or refunded gets no WhatsApp confirmation and may not know their money is coming back.
+
+**Mitigations planned in REQ-142:** Both entries are high-impact in the catalogue, so switching off asks for a confirmation that repeats the consequence (AC5, AC7); a suppressed send is logged as `suppressed_admin_disabled` and countable on the messaging health page; the cancellation and refund are still recorded on the order and the order page.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.34; GDPR Art. 5(1)(a) (fair, transparent processing); SOC 2 CC2.3.
+
+**Cross-links:** [REQ-142 implementation plan](plans/REQ-142/implementation-plan.md); [ADR-018](../docs/ADR/ADR-018-whatsapp-locked-messages-become-switchable.md); issue #1176.
+
+---
+
+### R-104 — Staff alert-number verification codes are suppressed with the Sign-in PIN switch (REQ-142)
+
+**Status:** OPEN (to be MITIGATED when REQ-142 merges)
+**Opened:** 2026-12-19 (REQ-142, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-19
+
+**The risk:** Staff verify their alert number with a code sent on the `verification_pin` template. When the PIN switch is off, those codes are suppressed too, so a staff member cannot verify a number, and the failure message tells them to check the number, not that the switch is off.
+
+**Mitigations planned in REQ-142:** Documented in the plan and ADR-018; the staff screen keeps its existing failure message. A follow-up to make the message name the switch is noted, not part of this REQ.
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC7.1.
+
+**Cross-links:** [REQ-142 implementation plan](plans/REQ-142/implementation-plan.md); [ADR-018](../docs/ADR/ADR-018-whatsapp-locked-messages-become-switchable.md); issue #1176.
+
+---

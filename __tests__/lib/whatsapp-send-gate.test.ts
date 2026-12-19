@@ -38,12 +38,48 @@ describe('isSuppressedBySettings', () => {
     }
   });
 
-  it('never suppresses the sign-in PIN, even with master off and a hand-edited setting', () => {
-    const s = {
-      masterEnabled: false,
-      switches: { verification_pin: false } as Record<string, boolean>,
-    };
-    expect(isSuppressedBySettings('verification_pin', s)).toBe(false);
+  it('REQ-142 AC8 — the master switch never suppresses the sign-in PIN', () => {
+    expect(
+      isSuppressedBySettings('verification_pin', {
+        masterEnabled: false,
+        switches: {},
+      })
+    ).toBe(false);
+  });
+
+  it('REQ-142 AC6 — the PIN is suppressed only by its own switch', () => {
+    expect(
+      isSuppressedBySettings('verification_pin', {
+        masterEnabled: true,
+        switches: { sign_in_pin: false },
+      })
+    ).toBe(true);
+    expect(
+      isSuppressedBySettings('verification_pin', {
+        masterEnabled: false,
+        switches: { sign_in_pin: false },
+      })
+    ).toBe(true);
+  });
+
+  it('REQ-142 AC7 — order cancelled and refund processed follow their switch and the master switch', () => {
+    for (const [template, key] of [
+      ['order_cancelled', 'order_cancelled'],
+      ['refund_processed', 'refund_processed'],
+    ] as const) {
+      expect(
+        isSuppressedBySettings(template, { masterEnabled: true, switches: {} })
+      ).toBe(false);
+      expect(
+        isSuppressedBySettings(template, {
+          masterEnabled: true,
+          switches: { [key]: false },
+        })
+      ).toBe(true);
+      expect(
+        isSuppressedBySettings(template, { masterEnabled: false, switches: {} })
+      ).toBe(true);
+    }
   });
 
   it('does not suppress a template that is in no catalogue entry', () => {
@@ -62,10 +98,17 @@ describe('isTemplateSuppressed', () => {
     mockGetSwitches.mockReset();
   });
 
-  it('does not read settings for the PIN', async () => {
-    mockGetSwitches.mockResolvedValue({ masterEnabled: false, switches: {} });
+  it('REQ-142 — a settings read failure still sends the PIN (fail open)', async () => {
+    mockGetSwitches.mockRejectedValue(new Error('db down'));
     expect(await isTemplateSuppressed('verification_pin')).toBe(false);
-    expect(mockGetSwitches).not.toHaveBeenCalled();
+  });
+
+  it('REQ-142 AC6 — a switched-off PIN is suppressed', async () => {
+    mockGetSwitches.mockResolvedValue({
+      masterEnabled: true,
+      switches: { sign_in_pin: false },
+    });
+    expect(await isTemplateSuppressed('verification_pin')).toBe(true);
   });
 
   it('fails open when the settings read throws', async () => {

@@ -118,3 +118,27 @@ describe('REQ-123 AC8 — a template Meta has not approved is reported as TEMPLA
     expect(result.errorCode).toBe('TEMPLATE_NOT_FOUND');
   });
 });
+
+describe('[REQ-142][AC3] Meta 133010 (account not registered)', () => {
+  it('maps to ACCOUNT_NOT_REGISTERED, not a generic API_ERROR', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      json: async () => ({
+        error: {
+          message: '(#133010) Account not registered',
+          type: 'OAuthException',
+          code: 133010,
+          fbtrace_id: 'trace-2',
+        },
+      }),
+    });
+    const result = await WhatsAppService.sendMessage(
+      '+2348012345678',
+      'order_confirmation',
+      ['1', '2', '3']
+    );
+    expect(result.success).toBe(false);
+    expect(result.errorCode).toBe('ACCOUNT_NOT_REGISTERED');
+    expect(result.errorCode).not.toBe('API_ERROR');
+  });
+});

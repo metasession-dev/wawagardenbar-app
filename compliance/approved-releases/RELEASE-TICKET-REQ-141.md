@@ -1,6 +1,6 @@
 # Release Ticket: REQ-141 — Express Create Order fails for Delivery orders (#1135)
 
-**Status:** IN PROGRESS
+**Status:** RELEASED
 **Date:** 2026-12-15
 **Requirement ID:** REQ-141
 **Risk Level:** LOW

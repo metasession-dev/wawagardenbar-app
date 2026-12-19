@@ -272,3 +272,40 @@ describe('REQ-117 sendWhatsAppPinAction: account lookup (AC8)', () => {
     expect(result.isNewUser).toBe(true);
   });
 });
+
+describe('REQ-142 sendWhatsAppPinAction: switch off and 133010', () => {
+  it('[AC3] 133010 shows the unavailable notice and the Incident names the cause', async () => {
+    found(buildUser());
+    mockSendPin.mockResolvedValue({
+      success: false,
+      errorCode: 'ACCOUNT_NOT_REGISTERED',
+    });
+    const result = await send();
+    expect(result).toMatchObject({
+      success: false,
+      serviceUnavailable: true,
+      errorCode: 'ACCOUNT_NOT_REGISTERED',
+    });
+    expect(mockRecord).toHaveBeenCalledTimes(1);
+    expect(mockRecord.mock.calls[0][0].summary).toContain('133010');
+    expect(mockRecord.mock.calls[0][0].errorDetails.errorCode).toBe(
+      'ACCOUNT_NOT_REGISTERED'
+    );
+  });
+
+  it('[AC6] a switched-off PIN shows the unavailable notice and raises no Incident', async () => {
+    found(buildUser());
+    mockSendPin.mockResolvedValue({
+      success: false,
+      errorCode: 'SUPPRESSED_ADMIN_DISABLED',
+    });
+    const result = await send();
+    expect(result).toMatchObject({
+      success: false,
+      serviceUnavailable: true,
+      errorCode: 'SUPPRESSED_ADMIN_DISABLED',
+    });
+    expect(result.message).toMatch(/temporarily unavailable/i);
+    expect(mockRecord).not.toHaveBeenCalled();
+  });
+});

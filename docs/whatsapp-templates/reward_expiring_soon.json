@@ -5,7 +5,7 @@
   "builder": "rewardExpiringSoonParams",
   "header": {
     "format": "TEXT",
-    "text": "Don't lose your points ⏰",
+    "text": "Don't lose your points",
     "example": []
   },
   "body": {

@@ -49,8 +49,28 @@ describe('WhatsApp notification catalogue', () => {
     }
   });
 
-  it('locks the sign-in PIN', () => {
-    expect(isLockedTemplate('verification_pin')).toBe(true);
+  it('REQ-142 AC5 — the sign-in PIN, order cancelled and refund processed are switchable, not locked', () => {
+    for (const [name, key] of [
+      ['verification_pin', 'sign_in_pin'],
+      ['order_cancelled', 'order_cancelled'],
+      ['refund_processed', 'refund_processed'],
+    ] as const) {
+      expect(isLockedTemplate(name), name).toBe(false);
+      expect(catalogueEntryForTemplate(name)?.key, name).toBe(key);
+    }
+    expect(Object.keys(LOCKED_WHATSAPP_TEMPLATES)).toEqual([]);
+  });
+
+  it('REQ-142 AC5/AC6 — the three entries are high-impact and the PIN ifOff repeats the lock-out', () => {
+    for (const key of ['sign_in_pin', 'order_cancelled', 'refund_processed']) {
+      expect(
+        WHATSAPP_NOTIFICATION_CATALOGUE.find((e) => e.key === key)?.highImpact,
+        key
+      ).toBe(true);
+    }
+    expect(catalogueEntryForTemplate('verification_pin')?.ifOff).toMatch(
+      /customers cannot sign in/i
+    );
   });
 
   it('marks staff alerts, payment reminders and status updates high-impact', () => {

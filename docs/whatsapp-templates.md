@@ -16,7 +16,7 @@ Submission usually takes 24–48 hours per template. Submit all 12 in one sessio
 
 - The machine-readable definition of each template is `docs/whatsapp-templates/<name>.json` (name, category, header, body, footer, buttons, example values and the parameter builder in `lib/whatsapp-template-params.ts`). This document is the human-readable companion. `__tests__/lib/whatsapp-template-contract.test.ts` fails if a builder, a JSON file and `TEMPLATE_CATEGORIES` disagree.
 - Templates belong to a WhatsApp Business Account, not an app, so **every template is submitted twice** with the same name and body: to the UAT account (WGB DEV, URL buttons use `https://wawagardenbar-uat.ostendo.io`) and to the production account (WGB, URL buttons use `https://app.wawagardenbar.com`). The URLs in this document are the production ones; never use the apex `wawagardenbar.com`, which does not resolve.
-- `welcome_new_user` and `welcome_back` are held until the `/book` page ships (WA-13).
+- `welcome_new_user` and `welcome_back` are ready to submit: `/book` shipped in REQ-129 (WA-13), and their headers and button labels carry no emoji. Submitting them is an operator step on Meta. Their Chat with Staff button carries the payload `chat_with_staff` on send, and inbound routing uses the payload, not the label (REQ-142).
 
 ---
 
@@ -48,7 +48,7 @@ Once a customer messages the bar, Meta opens a **24-hour window** in which the b
 
 ### Net templates after this doc
 
-- 4 reused from existing code (`order_confirmation`, `order_status_update`) and required for upcoming WA-2 / WA-6 work (`receipt`, `support_reply`).
+- 4 reused from existing code (`order_confirmation`) and required for upcoming WA-2 / WA-6 work (`receipt`, `support_reply`).
 - 2 marketing rewards (`reward_earned`, `reward_expiring_soon`).
 - 3 Paystack (`payment_link`, `payment_confirmation`, `bank_transfer_details`).
 - 3 signup / inbound routing (`welcome_new_user`, `welcome_back`, `account_recovery`).
@@ -113,32 +113,9 @@ params = [orderNumber, `₦${total.toLocaleString()}`, estimatedTime ? `${N} min
 
 ---
 
-## 2. `order_status_update` — UTILITY
+## 2. Retired: the first `order_status_update`
 
-**Sent when:** order state changes (existing `WhatsAppService.sendOrderStatusWhatsApp`).
-
-**Code mapping** (`lib/whatsapp.ts:340-352`):
-
-```
-params = [orderNumber, statusText]
-// statusText ∈ {'being prepared', 'ready for pickup', 'out for delivery', 'delivered', 'cancelled'}
-```
-
-| Field    | Value                                                    |
-| -------- | -------------------------------------------------------- |
-| Name     | `order_status_update`                                    |
-| Category | **UTILITY**                                              |
-| Language | `en`                                                     |
-| Header   | (none)                                                   |
-| Body     | `Your Wawa Garden Bar order #{{1}} is now {{2}}.`        |
-| Footer   | (none)                                                   |
-| Buttons  | (none — the body is short enough that buttons add noise) |
-
-**Examples:**
-
-| `{{1}}` | `{{2}}`            |
-| ------- | ------------------ |
-| `1234`  | `ready for pickup` |
+Retired in REQ-142. Its body ended with a variable, which Meta never approves, and nothing sends it any more. Order status messages use `order_status_update_v2` (section 14). The numbering is kept so the other sections keep their numbers.
 
 ---
 
@@ -218,7 +195,7 @@ params = [customerFirstName, expiringPoints, daysRemaining, naireEquivalent]
 | Name     | `reward_expiring_soon`                                                                                                                                  |
 | Category | **MARKETING**                                                                                                                                           |
 | Language | `en`                                                                                                                                                    |
-| Header   | TEXT: `Don't lose your points ⏰`                                                                                                                       |
+| Header   | TEXT: `Don't lose your points`                                                                                                                          |
 | Body     | `Hi {{1}}, {{2}} of your loyalty points (worth {{4}}) expire in {{3}} days. Visit Wawa Garden Bar or order online to redeem them — every plate counts.` |
 | Footer   | `Wawa Garden Bar Rewards`                                                                                                                               |
 | Buttons  | URL: `Order Now` → `https://app.wawagardenbar.com/menu`                                                                                                 |
@@ -311,7 +288,7 @@ params = [amount, cardLast4]
 | Header   | TEXT: `Confirm payment`                                                                                                         |
 | Body     | `You're about to be charged {{1}} via your card ending in {{2}}. Reply YES to confirm or NO to cancel. Link expires in 1 hour.` |
 | Footer   | `Wawa Garden Bar`                                                                                                               |
-| Buttons  | Quick reply: `✅ YES, charge me` · Quick reply: `❌ NO, cancel`                                                                 |
+| Buttons  | Quick reply: `YES, charge me` · Quick reply: `NO, cancel`                                                                       |
 
 **Examples:**
 
@@ -343,7 +320,7 @@ params = [amount, accountNumber, accountName, bankName, expiresInHours]
 | Header   | TEXT: `Bank transfer details`                                                                                                                                           |
 | Body     | `Transfer {{1}} to the account below within {{5}} hours:\n\nAccount: {{2}}\nName: {{3}}\nBank: {{4}}\n\nYour order is confirmed automatically once we receive payment.` |
 | Footer   | `Wawa Garden Bar`                                                                                                                                                       |
-| Buttons  | Quick reply: `📋 Copy details`                                                                                                                                          |
+| Buttons  | Quick reply: `Copy details`                                                                                                                                             |
 
 **Examples:**
 
@@ -368,15 +345,15 @@ params = [openTime, closeTime]
 // e.g. ['11:00 AM', '11:00 PM'] — today's hours from system settings (h:mm a)
 ```
 
-| Field    | Value                                                                                                                                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name     | `welcome_new_user`                                                                                                                                                                                      |
-| Category | **UTILITY**                                                                                                                                                                                             |
-| Language | `en`                                                                                                                                                                                                    |
-| Header   | TEXT: `Welcome to Wawa Garden Bar 🌿`                                                                                                                                                                   |
-| Body     | `Hi 👋 thanks for reaching out. We're a garden bar + kitchen serving food, drinks and good times. Place an order, book a private event, or chat with our team — we're here from {{1}} to {{2}}.`        |
-| Footer   | `Wawa Garden Bar`                                                                                                                                                                                       |
-| Buttons  | URL `🛒 Order Now` → `https://app.wawagardenbar.com/menu` · URL `🎉 Book an Event` (event/table booking page, ships in WA-13) → `https://app.wawagardenbar.com/book` · Quick reply `💬 Chat with Staff` |
+| Field    | Value                                                                                                                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name     | `welcome_new_user`                                                                                                                                                                                                                      |
+| Category | **UTILITY**                                                                                                                                                                                                                             |
+| Language | `en`                                                                                                                                                                                                                                    |
+| Header   | TEXT: `Welcome to Wawa Garden Bar`                                                                                                                                                                                                      |
+| Body     | `Hi 👋 thanks for reaching out. We're a garden bar + kitchen serving food, drinks and good times. Place an order, book a private event, or chat with our team — we're here from {{1}} to {{2}}.`                                        |
+| Footer   | `Wawa Garden Bar`                                                                                                                                                                                                                       |
+| Buttons  | URL `Order Now` → `https://app.wawagardenbar.com/menu` · URL `Book an Event` (event/table booking page, `/book`, shipped in REQ-129) → `https://app.wawagardenbar.com/book` · Quick reply `Chat with Staff` (payload `chat_with_staff`) |
 
 **Examples:**
 
@@ -400,15 +377,15 @@ params = [customerFirstName]
 //   free-form message within the 24h window opened by the template send.
 ```
 
-| Field    | Value                                                                                                                                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name     | `welcome_back`                                                                                                                                                                                          |
-| Category | **UTILITY**                                                                                                                                                                                             |
-| Language | `en`                                                                                                                                                                                                    |
-| Header   | TEXT: `Welcome back 👋`                                                                                                                                                                                 |
-| Body     | `Hi {{1}}, we've missed you at Wawa Garden Bar. Place a quick order with your saved details, book your next celebration, or reach out to our team.`                                                     |
-| Footer   | `Wawa Garden Bar`                                                                                                                                                                                       |
-| Buttons  | URL `🛒 Order Now` → `https://app.wawagardenbar.com/menu` · URL `🎉 Book an Event` (event/table booking page, ships in WA-13) → `https://app.wawagardenbar.com/book` · Quick reply `💬 Chat with Staff` |
+| Field    | Value                                                                                                                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name     | `welcome_back`                                                                                                                                                                                                                          |
+| Category | **UTILITY**                                                                                                                                                                                                                             |
+| Language | `en`                                                                                                                                                                                                                                    |
+| Header   | TEXT: `Welcome back`                                                                                                                                                                                                                    |
+| Body     | `Hi {{1}}, we've missed you at Wawa Garden Bar. Place a quick order with your saved details, book your next celebration, or reach out to our team.`                                                                                     |
+| Footer   | `Wawa Garden Bar`                                                                                                                                                                                                                       |
+| Buttons  | URL `Order Now` → `https://app.wawagardenbar.com/menu` · URL `Book an Event` (event/table booking page, `/book`, shipped in REQ-129) → `https://app.wawagardenbar.com/book` · Quick reply `Chat with Staff` (payload `chat_with_staff`) |
 
 **Examples:**
 

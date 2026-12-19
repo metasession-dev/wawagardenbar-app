@@ -182,10 +182,69 @@ describe('expressCreateOrderAction — REQ-084', () => {
     expect(result.success).toBe(true);
     const createCall = vi.mocked(OrderService.createOrder).mock.calls[0][0];
     expect(createCall.orderType).toBe('delivery');
-    expect(createCall.deliveryDetails).toEqual(deliveryInfo);
+    // #1135: nested model shape, not the flat form input.
+    expect(createCall.deliveryDetails).toEqual({
+      address: {
+        street: '123 Main St',
+        city: 'Lagos',
+        state: 'Lagos',
+        country: 'Nigeria',
+      },
+      deliveryInstructions: 'Call on arrival',
+    });
     expect(createCall.guestName).toBe('John Doe');
     expect(createCall.guestPhone).toBe('08012345678');
     expect(createCall.guestEmail).toBe('john@example.com');
+  });
+
+  it('[#1135] appends landmark to instructions and keeps postalCode', async () => {
+    await expressCreateOrderAction({
+      ...baseParams,
+      orderType: 'delivery',
+      deliveryInfo: {
+        street: '1 A St',
+        city: 'Ifo',
+        state: 'Ogun',
+        country: 'Nigeria',
+        postalCode: '110001',
+        landmark: 'Blue gate',
+      },
+      paymentMethod: 'cash',
+    });
+    const call = vi.mocked(OrderService.createOrder).mock.calls[0][0];
+    expect(call.deliveryDetails).toEqual({
+      address: {
+        street: '1 A St',
+        city: 'Ifo',
+        state: 'Ogun',
+        country: 'Nigeria',
+        postalCode: '110001',
+      },
+      deliveryInstructions: 'Landmark: Blue gate',
+    });
+  });
+
+  it('[#1135][REQ-141][AC1] the mapped deliveryDetails passes the real order model validation', async () => {
+    const { default: OrderModel } = await import('@/models/order-model');
+    await expressCreateOrderAction({
+      ...baseParams,
+      orderType: 'delivery',
+      deliveryInfo: {
+        street: '1 A St',
+        city: 'Ifo',
+        state: 'Ogun',
+        country: 'Nigeria',
+        landmark: 'Blue gate',
+        instructions: 'Ring twice',
+      },
+      paymentMethod: 'cash',
+    });
+    const call = vi.mocked(OrderService.createOrder).mock.calls[0][0];
+    const doc = new OrderModel({ deliveryDetails: call.deliveryDetails });
+    await expect(doc.validate(['deliveryDetails'])).resolves.toBeUndefined();
+    expect(doc.deliveryDetails?.deliveryInstructions).toBe(
+      'Ring twice. Landmark: Blue gate'
+    );
   });
 
   it('AC5: uses SettingsService.calculateOrderTotals for totals', async () => {

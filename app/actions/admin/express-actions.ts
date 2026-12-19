@@ -258,6 +258,37 @@ export async function expressGetCategoriesAction(): Promise<
 }
 
 /**
+ * #1135 — map the flat Express delivery form to `deliveryDetailsSchema`
+ * (`address.*` + `deliveryInstructions`). The model has no landmark field, so
+ * a landmark is appended to the instructions. The form hard-codes the
+ * country to Nigeria, which the model requires.
+ */
+function toDeliveryDetails(info: {
+  street: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode?: string;
+  landmark?: string;
+  instructions?: string;
+}) {
+  const notes = [
+    info.instructions?.trim(),
+    info.landmark?.trim() ? `Landmark: ${info.landmark.trim()}` : '',
+  ].filter(Boolean);
+  return {
+    address: {
+      street: info.street,
+      city: info.city,
+      state: info.state,
+      country: info.country,
+      ...(info.postalCode ? { postalCode: info.postalCode } : {}),
+    },
+    ...(notes.length ? { deliveryInstructions: notes.join('. ') } : {}),
+  } as any;
+}
+
+/**
  * Create an order and optionally attach to a tab (express flow).
  *
  * @requirement REQ-035 — accepts optional `tipAmount` + `tipPaymentMethod`
@@ -465,9 +496,10 @@ export async function expressCreateOrderAction(params: {
       dineInDetails: params.tableNumber
         ? ({ tableNumber: params.tableNumber } as any)
         : undefined,
+      // #1135: map the flat form input to the order model's nested shape.
       deliveryDetails:
         orderType === 'delivery' && params.deliveryInfo
-          ? (params.deliveryInfo as any)
+          ? toDeliveryDetails(params.deliveryInfo)
           : undefined,
       pickupDetails: pickup && pickup.ok ? pickup.details : undefined,
     });

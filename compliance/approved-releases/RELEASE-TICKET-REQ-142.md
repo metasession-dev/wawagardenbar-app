@@ -1,6 +1,6 @@
 # Release Ticket: REQ-142 — WhatsApp remediation and switches for sign-in PIN, order cancelled and refund processed (#1176)
 
-**Status:** IN PROGRESS
+**Status:** RELEASED
 **Date:** 2026-12-19
 **Requirement ID:** REQ-142
 **Risk Level:** HIGH

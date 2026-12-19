@@ -8,9 +8,9 @@ risk_class: 'HIGH'
 
 | Test file                                                      | Type            | ACs           |
 | -------------------------------------------------------------- | --------------- | ------------- |
-| `__tests__/services/whatsapp-inbound-service.test.ts`          | unit            | AC1           |
+| `__tests__/services/whatsapp-inbound-service.routing.test.ts`         | unit            | AC1           |
 | `__tests__/lib/whatsapp-order-status-v1-retired.test.ts` (new) | unit            | AC2           |
-| `__tests__/lib/whatsapp-133010.test.ts` (new)                  | unit            | AC3           |
+| `__tests__/lib/whatsapp-error-mapping.test.ts`                  | unit            | AC3           |
 | `__tests__/lib/whatsapp-template-contract.test.ts`             | unit (contract) | AC4           |
 | `__tests__/lib/whatsapp-notification-catalogue.test.ts`        | unit            | AC5, AC8      |
 | `__tests__/lib/whatsapp-send-gate.test.ts`                     | unit            | AC6, AC7, AC8 |

@@ -20,7 +20,7 @@ tested_sha: 32519cae1f3ebd002cef7df9dc800686377a9e0f
 | Finished                   | 2026-12-19                                               |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For an agent-executed run the human reviewer signs:
-I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
+I did not write, review or approve the change under test. Name: Ade Thompson &nbsp; Date: 2026-12-19
 
 ## Operator preparation (initial each before the run starts)
 

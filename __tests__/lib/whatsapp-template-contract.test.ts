@@ -245,6 +245,21 @@ describe('REQ-115 WhatsApp template contract', () => {
     expect(doc).not.toMatch(/https:\/\/wawagardenbar\.com/);
   });
 
+  // #1208 — Meta rejects a body that starts or ends with a variable.
+  it('#1208 — no template body starts or ends with a placeholder', () => {
+    for (const t of templates) {
+      const body = t.body.text.trim();
+      expect(
+        /^\{\{\d+\}\}/.test(body),
+        `${t.name} starts with a variable`
+      ).toBe(false);
+      expect(
+        /\{\{\d+\}\}[\s.!?,:;]*$/.test(body),
+        `${t.name} ends with a variable`
+      ).toBe(false);
+    }
+  });
+
   it('the event button of both welcome templates targets /book', () => {
     for (const name of ['welcome_new_user', 'welcome_back']) {
       const t = templates.find((x) => x.name === name)!;

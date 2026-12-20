@@ -16,7 +16,7 @@ Submission usually takes 24–48 hours per template. Submit all 12 in one sessio
 
 - The machine-readable definition of each template is `docs/whatsapp-templates/<name>.json` (name, category, header, body, footer, buttons, example values and the parameter builder in `lib/whatsapp-template-params.ts`). This document is the human-readable companion. `__tests__/lib/whatsapp-template-contract.test.ts` fails if a builder, a JSON file and `TEMPLATE_CATEGORIES` disagree.
 - Templates belong to a WhatsApp Business Account, not an app, so **every template is submitted twice** with the same name and body: to the UAT account (WGB DEV, URL buttons use `https://wawagardenbar-uat.ostendo.io`) and to the production account (WGB, URL buttons use `https://app.wawagardenbar.com`). The URLs in this document are the production ones; never use the apex `wawagardenbar.com`, which does not resolve.
-- `welcome_new_user` and `welcome_back` are ready to submit: `/book` shipped in REQ-129 (WA-13), and their headers and button labels carry no emoji. Submitting them is an operator step on Meta. Their Chat with Staff button carries the payload `chat_with_staff` on send, and inbound routing uses the payload, not the label (REQ-142).
+- **Welcome templates (#1176 item 1, #1208):** `welcome_back` was submitted on 2026-12-19 and is PENDING review: production template `1705263347769596`, UAT template `2239515546995006`. `welcome_new_user` could not be submitted as first written, because a body must not start or end with a placeholder; it was reworded in #1208 and is submitted after that change merges (status recorded here once submitted). Their Chat with Staff button carries the payload `chat_with_staff` on send, and inbound routing uses the payload, not the label (REQ-142).
 
 ---
 
@@ -351,7 +351,7 @@ params = [openTime, closeTime]
 | Category | **UTILITY**                                                                                                                                                                                                                             |
 | Language | `en`                                                                                                                                                                                                                                    |
 | Header   | TEXT: `Welcome to Wawa Garden Bar`                                                                                                                                                                                                      |
-| Body     | `Hi 👋 thanks for reaching out. We're a garden bar + kitchen serving food, drinks and good times. Place an order, book a private event, or chat with our team — we're here from {{1}} to {{2}}.`                                        |
+| Body     | `Hi 👋 thanks for reaching out. We're a garden bar + kitchen serving food, drinks and good times. Place an order, book a private event, or chat with our team. We're open from {{1}} to {{2}}, so say hello anytime.`                   |
 | Footer   | `Wawa Garden Bar`                                                                                                                                                                                                                       |
 | Buttons  | URL `Order Now` → `https://app.wawagardenbar.com/menu` · URL `Book an Event` (event/table booking page, `/book`, shipped in REQ-129) → `https://app.wawagardenbar.com/book` · Quick reply `Chat with Staff` (payload `chat_with_staff`) |
 

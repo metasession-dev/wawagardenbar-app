@@ -5,7 +5,8 @@
  * Reads the caller's own unacknowledged notifications through an authenticated,
  * role-scoped action. The socket event is only a signal to refetch; it carries
  * no content (R-66). A 30-second poll covers a dropped socket and a page that
- * was asleep, so an alert is never lost to a missed event.
+ * was asleep, so an alert is never lost to a missed event. REQ-143: the poll
+ * also runs while the tab is hidden, so a hidden tab can start ringing.
  */
 'use client';
 
@@ -21,6 +22,8 @@ const POLL_MS = 30_000;
 export interface StaffNotificationsData {
   items: StaffNotificationView[];
   count: number;
+  /** REQ-143 — whole minutes the alert sound may ring; 0 = until acknowledged. */
+  maxRingMinutes: number;
 }
 
 export function useStaffNotifications(
@@ -31,10 +34,13 @@ export function useStaffNotifications(
     queryKey: [...STAFF_NOTIFICATIONS_KEY, { oldestFirst, limit }],
     queryFn: async () => {
       const res = await listMyNotificationsAction({ oldestFirst, limit });
-      if (!res.success || !res.data) return { items: [], count: 0 };
+      if (!res.success || !res.data)
+        return { items: [], count: 0, maxRingMinutes: 0 };
       return res.data;
     },
     refetchInterval: POLL_MS,
+    // REQ-143 — keep polling while the tab is hidden, so a ring can start there.
+    refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
   });
 }

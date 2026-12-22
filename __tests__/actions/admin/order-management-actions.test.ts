@@ -58,6 +58,11 @@ vi.mock('@/services', () => ({
   },
 }));
 
+vi.mock('@/services/staff-notification-service', () => ({
+  StaffNotificationService: {
+    acknowledgeForOrder: vi.fn().mockResolvedValue(0),
+  },
+}));
 vi.mock('@/services/inventory-service', () => ({
   default: {},
 }));

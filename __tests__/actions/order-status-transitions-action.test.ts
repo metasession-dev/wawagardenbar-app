@@ -40,6 +40,11 @@ vi.mock('@/services/system-settings-service', () => ({
 vi.mock('@/lib/business-date', () => ({
   deriveBusinessDate: vi.fn(() => new Date()),
 }));
+vi.mock('@/services/staff-notification-service', () => ({
+  StaffNotificationService: {
+    acknowledgeForOrder: vi.fn().mockResolvedValue(0),
+  },
+}));
 vi.mock('@/services/order-status-notifier', () => ({ notifyOrderStatus }));
 
 const { updateOrderStatusAction } = await import(

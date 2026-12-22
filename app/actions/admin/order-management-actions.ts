@@ -25,6 +25,7 @@ import InventoryService from '@/services/inventory-service';
 import { deriveBusinessDate } from '@/lib/business-date';
 import { SystemSettingsService } from '@/services/system-settings-service';
 import { notifyOrderStatus } from '@/services/order-status-notifier';
+import { StaffNotificationService } from '@/services/staff-notification-service';
 import { resolveServingInfo } from '@/lib/serving-info';
 import { canTransition } from '@/lib/order-status-transitions';
 import { shouldAutoMarkCash } from '@/lib/order-cash-mark';
@@ -467,6 +468,15 @@ export async function updateOrderStatusAction(
     // Never throws and never fails the status change.
     await notifyOrderStatus(order._id.toString(), newStatus);
 
+    // REQ-143 (REQ-DASH-010) — the order has been processed, so its staff alert is
+    // no longer needed. After the save only; never throws, never fails the change.
+    if (newStatus !== 'pending' && newStatus !== 'confirmed') {
+      await StaffNotificationService.acknowledgeForOrder(
+        order._id.toString(),
+        session.userId
+      );
+    }
+
     revalidatePath('/dashboard/orders');
     revalidatePath('/dashboard/kitchen-display');
     revalidatePath(`/orders/${orderId}`);
@@ -543,6 +553,11 @@ export async function batchUpdateOrdersAction(
               note: data?.cancelReason || 'Batch cancellation',
             });
             await order.save();
+            // REQ-143 (REQ-DASH-010) — a cancelled order needs no staff alert.
+            await StaffNotificationService.acknowledgeForOrder(
+              orderId,
+              session.userId
+            );
             results.success++;
           } else {
             results.failed++;
@@ -695,6 +710,12 @@ export async function cancelOrderAction(
 
     // Emit Socket.io event
     await emitOrderCancelledEvent(order._id.toString(), reason);
+
+    // REQ-143 (REQ-DASH-010) — a cancelled order needs no staff alert.
+    await StaffNotificationService.acknowledgeForOrder(
+      order._id.toString(),
+      session.userId
+    );
 
     revalidatePath('/dashboard/orders');
     revalidatePath('/dashboard/kitchen-display');

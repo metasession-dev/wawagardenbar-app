@@ -12,7 +12,8 @@ export interface ISystemSettings {
     | 'menu-categories'
     | 'staff-pot-config'
     | 'units-of-measurement'
-    | 'staff-alert-rules';
+    | 'staff-alert-rules'
+    | 'staff-alert-sound';
   value: any;
   description?: string;
   updatedBy?: Types.ObjectId;
@@ -43,6 +44,7 @@ const systemSettingsSchema = new Schema<ISystemSettings>(
         'staff-pot-config',
         'units-of-measurement',
         'staff-alert-rules',
+        'staff-alert-sound',
       ],
     },
     value: { type: Schema.Types.Mixed, required: true },

@@ -3,6 +3,8 @@
 /**
  * @requirement REQ-122 - Staff notifications, alert numbers and escalation
  * @srs REQ-DASH-004, REQ-DASH-005, REQ-DASH-006, REQ-AUTHA-008, REQ-SETTINGS-006
+ * @requirement REQ-143 - alert sound settings, maximum ring time
+ * @srs REQ-SETTINGS-009
  *
  * Server actions behind the dashboard bell, the Needs-attention panel, the
  * on-shift toggle, the staff alert number and the Staff alerts settings. Every
@@ -18,7 +20,11 @@ import {
   type StaffNotificationView,
 } from '@/services/staff-notification-service';
 import { StaffAlertNumberService } from '@/services/staff-alert-number-service';
-import type { StaffAlertRules } from '@/lib/staff-alerts/staff-alert-rules';
+import {
+  DEFAULT_MAX_RING_MINUTES,
+  type StaffAlertRules,
+  type StaffAlertSoundSettings,
+} from '@/lib/staff-alerts/staff-alert-rules';
 import type { StaffViewer } from '@/lib/staff-alerts/staff-alert-rules';
 
 interface Result<T = undefined> {
@@ -48,17 +54,31 @@ const NOT_ALLOWED = { success: false, message: 'Not allowed.' } as const;
 
 export async function listMyNotificationsAction(
   options: { limit?: number; oldestFirst?: boolean } = {}
-): Promise<Result<{ items: StaffNotificationView[]; count: number }>> {
+): Promise<
+  Result<{
+    items: StaffNotificationView[];
+    count: number;
+    /** REQ-143 — whole minutes the sound may ring; 0 = until acknowledged. Readable by every staff role. */
+    maxRingMinutes: number;
+  }>
+> {
   const ctx = await viewerFromSession();
   if (!ctx) return NOT_ALLOWED;
-  const [items, count] = await Promise.all([
+  const [items, count, sound] = await Promise.all([
     StaffNotificationService.listForViewer(ctx.viewer, {
       limit: Math.min(Math.max(options.limit ?? 50, 1), 100),
       oldestFirst: options.oldestFirst,
     }),
     StaffNotificationService.countForViewer(ctx.viewer),
+    // A settings read failure must never hide alerts: fall back to "until acknowledged".
+    StaffNotificationService.getSoundSettings().catch(() => ({
+      maxRingMinutes: DEFAULT_MAX_RING_MINUTES,
+    })),
   ]);
-  return { success: true, data: { items, count } };
+  return {
+    success: true,
+    data: { items, count, maxRingMinutes: sound.maxRingMinutes },
+  };
 }
 
 export async function acknowledgeNotificationAction(
@@ -202,4 +222,38 @@ export async function updateStaffAlertRulesAction(
   const saved = await StaffNotificationService.updateRules(rules, ctx.userId);
   revalidatePath('/dashboard/settings');
   return { success: true, data: saved };
+}
+
+// ---- alert sound settings (REQ-143, REQ-SETTINGS-009) ----
+
+export async function getAlertSoundSettingsAction(): Promise<
+  Result<StaffAlertSoundSettings>
+> {
+  const ctx = await viewerFromSession();
+  if (!ctx || !hasPermission({ roles: ctx.roles }, ['admin', 'super-admin'])) {
+    return NOT_ALLOWED;
+  }
+  return {
+    success: true,
+    data: await StaffNotificationService.getSoundSettings(),
+  };
+}
+
+export async function updateAlertSoundSettingsAction(
+  input: unknown
+): Promise<Result<StaffAlertSoundSettings>> {
+  const ctx = await viewerFromSession();
+  if (!ctx || !hasPermission({ roles: ctx.roles }, ['admin', 'super-admin'])) {
+    return NOT_ALLOWED;
+  }
+  const saved = await StaffNotificationService.updateSoundSettings(
+    {
+      maxRingMinutes: (input as { maxRingMinutes?: unknown } | null)
+        ?.maxRingMinutes,
+    },
+    ctx.userId
+  );
+  if (!saved.ok) return { success: false, message: saved.message };
+  revalidatePath('/dashboard/settings');
+  return { success: true, data: saved.settings };
 }

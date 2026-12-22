@@ -2397,3 +2397,136 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-142 implementation plan](plans/REQ-142/implementation-plan.md); [ADR-018](../docs/ADR/ADR-018-whatsapp-locked-messages-become-switchable.md); issue #1176.
 
 ---
+
+### R-105 — A staff alert is cleared, or never raised, while its order still needs staff (REQ-143)
+
+**Status:** OPEN (to be MITIGATED when REQ-143 merges)
+**Opened:** 2026-12-22 (REQ-143, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-22
+
+**The risk:** Alerts now clear when an order is processed and are not raised for an order already past `pending`/`confirmed`. If that logic acknowledges the wrong alert, runs after a status change that did not save, or the backstop misreads an order, staff stop being told about an order nobody has started, and WhatsApp escalation is also cancelled for it (see R-63).
+
+**Mitigations planned in REQ-143:** Acknowledge only after the status change is saved and never on a rejected transition (AC11); the backstop touches only `type: order`, `refModel: Order` alerts whose order exists and is past `pending`/`confirmed`, and leaves a missing order alone (AC12); the raise guard skips only when a status is present and past `pending`/`confirmed` (AC10); `acknowledgeForOrder` never throws and never fails a status change; unit tests for every branch; e2e cases for processed, rejected and cancelled routes.
+
+**Residual likelihood × impact:** low × high (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC7.2, CC7.3.
+
+**Cross-links:** [REQ-143 implementation plan](plans/REQ-143/implementation-plan.md); [ADR-019](../docs/ADR/ADR-019-staff-alert-ring-until-acknowledged-and-clear-on-process.md); issue #1216. Related: R-63 (REQ-122).
+
+---
+
+### R-106 — The alert sound does not ring in a frozen or discarded tab, or when the browser blocks audio (REQ-143)
+
+**Status:** OPEN (to be MITIGATED when REQ-143 merges)
+**Opened:** 2026-12-22 (REQ-143, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-22
+
+**The risk:** The ring must work in a hidden tab, but a browser can freeze or discard a tab (memory-saver modes), a closed browser cannot ring, and audio plays only after the user has interacted with the page. Staff who leave the dashboard in that state still miss an alert (the same business risk as R-63).
+
+**Mitigations planned in REQ-143:** Repeats come from the audio element's `ended` event, not timers (hidden tabs throttle timers); background polling plus the socket signal reach hidden tabs (AC5); a visible "Alert sound off — click to enable" control and a passive indicator when audio is blocked (AC6); the tab title shows `🔔` and the count; the limits are stated in the settings help text and the UAT briefing; WhatsApp escalation remains the backstop; a real-browser hidden-tab step is in the UAT pack because Playwright cannot throttle background tabs.
+
+**Residual likelihood × impact:** medium × medium (accepted limit: frozen or closed tabs) (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC7.2.
+
+**Cross-links:** [REQ-143 implementation plan](plans/REQ-143/implementation-plan.md); [ADR-019](../docs/ADR/ADR-019-staff-alert-ring-until-acknowledged-and-clear-on-process.md); issue #1216. Related: R-63 (REQ-122).
+
+---
+
+### R-107 — An order-status route does not clear the alert at once, so the sound keeps ringing for up to a minute (REQ-143)
+
+**Status:** OPEN (to be MITIGATED when REQ-143 merges)
+**Opened:** 2026-12-22 (REQ-143, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-22
+
+**The risk:** Order status changes in about 15 places with no single chokepoint. Staff actions (Kitchen Display, orders page, batch, cancel dialog) clear the alert immediately, but customer cancel, the expiry job, payment failure, tab and refund flows do not; a new route added later may also miss the hook. The alert then rings, and shows in the bell, until the next escalation run.
+
+**Mitigations planned in REQ-143:** The escalation backstop acknowledges alerts for processed orders at the start of every run (within one minute) and before any WhatsApp is sent (AC12); the hook list is recorded in the plan (F9) and ADR-019; an e2e case covers the backstop route. A single chokepoint was considered and rejected for this REQ (ADR-019, alternative 2).
+
+**Residual likelihood × impact:** medium × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC7.2.
+
+**Cross-links:** [REQ-143 implementation plan](plans/REQ-143/implementation-plan.md); [ADR-019](../docs/ADR/ADR-019-staff-alert-ring-until-acknowledged-and-clear-on-process.md); issue #1216. Related: R-63 (REQ-122).
+
+---
+
+### R-108 — The maximum ring time is set so alerts are effectively muted (REQ-143)
+
+**Status:** OPEN (to be MITIGATED when REQ-143 merges)
+**Opened:** 2026-12-22 (REQ-143, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-22
+
+**The risk:** An admin can set a short maximum ring time, so the sound stops before anyone notices, or can change it without a record of why.
+
+**Mitigations planned in REQ-143:** Admin and super-admin only; integer 0 to 120 validated server-side with no silent clamping; default 0 (ring until acknowledged); every change keeps history (value, user, time); the alert stays unacknowledged, visible in the bell and subject to WhatsApp escalation after the sound stops (AC8).
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC6.1, CC8.1.
+
+**Cross-links:** [REQ-143 implementation plan](plans/REQ-143/implementation-plan.md); [ADR-019](../docs/ADR/ADR-019-staff-alert-ring-until-acknowledged-and-clear-on-process.md); issue #1216.
+
+---
+
+### R-109 — Item states and the order status disagree (REQ-144)
+
+**Status:** OPEN (to be MITIGATED when REQ-144 merges)
+**Opened:** 2026-12-22 (REQ-144, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-22
+
+**The risk:** Item state is new data beside `Order.status`. If they diverge (an item behind a ready order, an order `ready` with an item not started, an event that blanks the status), the kitchen sees contradictory information and may release the wrong food.
+
+**Mitigations planned in REQ-144:** Effective item status is derived on read and is never behind the order (rules 1 to 2, ADR-020); the order status changes only through `updateOrderStatusAction`, only forward, through the existing transition table (rule 4); the derivation is one pure function with truth-table tests; every update event carries the order status; the new field has no schema default; legacy orders use the order state.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC7.1.
+
+**Cross-links:** [REQ-144 implementation plan](plans/REQ-144/implementation-plan.md); [ADR-020](../docs/ADR/ADR-020-per-item-kitchen-status-with-derived-order-status.md); issue #1215.
+
+---
+
+### R-110 — A stale or wrong item index changes the wrong item (REQ-144)
+
+**Status:** OPEN (to be MITIGATED when REQ-144 merges)
+**Opened:** 2026-12-22 (REQ-144, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-22
+
+**The risk:** Items have no id and are addressed by array index. If another user edits the order or advances items between the card loading and the action, the index can point at a different item.
+
+**Mitigations planned in REQ-144:** The client sends the index and `menuItemId`; the server validates range and id, and the write is conditional on the order status read, the item count and each sent item's `menuItemId`, so any change in between makes it fail with "This order changed, refresh and try again" and nothing is written (AC10); forward-only transitions; edit-order carry-over keeps kitchen state with its item (AC11).
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC7.1.
+
+**Cross-links:** [REQ-144 implementation plan](plans/REQ-144/implementation-plan.md); [ADR-020](../docs/ADR/ADR-020-per-item-kitchen-status-with-derived-order-status.md); issue #1215. Related: ADR-017 (item identity by index).
+
+---
+
+### R-111 — A customer receives repeated or premature order status messages from item processing (REQ-144)
+
+**Status:** OPEN (to be MITIGATED when REQ-144 merges)
+**Opened:** 2026-12-22 (REQ-144, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-22
+
+**The risk:** Item actions could call the customer notifier once per item, or tell a customer "ready" before the whole order is ready.
+
+**Mitigations planned in REQ-144:** Item actions never notify; only the derived order-level change, made through `updateOrderStatusAction`, calls the notifier, which claims each status once per order (AC2, AC3); completion stays order-level; an e2e case counts the customer messages for a three-item order.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.34; GDPR Art. 5(1)(a); SOC 2 CC2.3.
+
+**Cross-links:** [REQ-144 implementation plan](plans/REQ-144/implementation-plan.md); [ADR-020](../docs/ADR/ADR-020-per-item-kitchen-status-with-derived-order-status.md); issue #1215.
+
+---

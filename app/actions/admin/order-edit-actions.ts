@@ -4,6 +4,7 @@
  * @requirement REQ-089 - Price override, portion options, and special instructions for admin order editing
  */
 
+import { carryOverKitchenStatus } from '@/lib/order-item-status';
 import { revalidatePath } from 'next/cache';
 import { SettingsService } from '@/services';
 import { connectDB } from '@/lib/mongodb';
@@ -208,6 +209,19 @@ export async function updateOrderItemsAction(input: UpdateOrderItemsInput) {
     );
 
     // Update order
+    // REQ-144 (REQ-KITCHEN-012) — keep per-item kitchen status across an edit.
+    // Only orders already in item mode get anything; others are left alone.
+    const carried = carryOverKitchenStatus(
+      (order.items ?? []) as unknown as Parameters<
+        typeof carryOverKitchenStatus
+      >[0],
+      newItems as unknown as Parameters<typeof carryOverKitchenStatus>[1]
+    );
+    newItems.forEach((item, i) => {
+      const status = carried[i];
+      if (status) (item as { kitchenStatus?: string }).kitchenStatus = status;
+    });
+
     order.items = newItems;
     order.subtotal = newSubtotal;
     order.serviceFee = totals.serviceFee;

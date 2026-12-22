@@ -33,9 +33,18 @@ vi.mock('@/lib/socket-emit-helper', () => ({
   emitOrderCancelledEvent: vi.fn(),
 }));
 vi.mock('@/services/system-settings-service', () => ({
-  SystemSettingsService: { getBusinessDayCutoff: vi.fn().mockResolvedValue('15:00') },
+  SystemSettingsService: {
+    getBusinessDayCutoff: vi.fn().mockResolvedValue('15:00'),
+  },
 }));
-vi.mock('@/lib/business-date', () => ({ deriveBusinessDate: vi.fn(() => new Date()) }));
+vi.mock('@/lib/business-date', () => ({
+  deriveBusinessDate: vi.fn(() => new Date()),
+}));
+vi.mock('@/services/staff-notification-service', () => ({
+  StaffNotificationService: {
+    acknowledgeForOrder: vi.fn().mockResolvedValue(0),
+  },
+}));
 vi.mock('@/services/order-status-notifier', () => ({ notifyOrderStatus }));
 
 const { updateOrderStatusAction, batchUpdateOrdersAction } = await import(
@@ -90,9 +99,13 @@ describe('REQ-124 AC2: one call site for customer status messages', () => {
 
   it('a batch of three orders produces exactly three calls, one per order', async () => {
     mockFindById.mockImplementation(async (id: string) => build(id));
-    const result = await batchUpdateOrdersAction(['a', 'b', 'c'], 'updateStatus', {
-      status: 'ready',
-    });
+    const result = await batchUpdateOrdersAction(
+      ['a', 'b', 'c'],
+      'updateStatus',
+      {
+        status: 'ready',
+      }
+    );
     expect(result.success).toBe(true);
     expect(notifyOrderStatus.mock.calls).toEqual([
       ['a', 'ready'],

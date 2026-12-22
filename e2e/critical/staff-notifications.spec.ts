@@ -142,8 +142,8 @@ test.describe('[REQ-122] staff notifications', () => {
       ).toBeVisible({ timeout: 15000 });
       await evidenceShot(page, 'REQ-122', 2, 'bell-count-and-toast');
 
-      // The tab title carries the unread count.
-      await expect.poll(() => page.title()).toMatch(/^\(\d+\)/);
+      // The tab title carries the unread count (REQ-143 adds a bell while it rings).
+      await expect.poll(() => page.title()).toMatch(/^(🔔 )?\(\d+\)/);
 
       // The list names the order and links to it.
       await page.getByTestId('staff-bell').click();

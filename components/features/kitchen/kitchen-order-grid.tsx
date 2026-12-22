@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useOrderStore } from '@/stores/order-store';
 import { KitchenOrderCard } from './kitchen-order-card';
 import { subscribeToKitchen } from '@/lib/socket-client';
@@ -20,7 +20,6 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
   const { orders, setOrders, addOrder, updateOrder, removeOrder } =
     useOrderStore();
   const [flashingOrder, setFlashingOrder] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Initialize orders
   useEffect(() => {
@@ -33,7 +32,6 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
       onNewOrder: (order) => {
         addOrder(order);
         setFlashingOrder(order._id);
-        playNewOrderSound();
 
         // Remove flash after 3 seconds
         setTimeout(() => setFlashingOrder(null), 3000);
@@ -61,16 +59,6 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
 
     return () => clearInterval(interval);
   }, [router]);
-
-  // Play new order sound
-  function playNewOrderSound() {
-    if (audioRef.current) {
-      audioRef.current.play().catch(() => {
-        // Silently fail if audio can't play (file missing or browser policy)
-        console.log('Audio notification not available');
-      });
-    }
-  }
 
   // Filter to only show active orders
   const activeOrders = orders.filter((order) =>
@@ -106,9 +94,6 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
 
   return (
     <>
-      {/* Hidden audio element for new order sound */}
-      <audio ref={audioRef} src="/sounds/new-order.mp3" preload="auto" />
-
       {/* Order Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {sortedOrders.map((order) => (

@@ -1,11 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { updateOrderStatusAction } from '@/app/actions/admin/order-management-actions';
+import { updateOrderItemsKitchenStatusAction } from '@/app/actions/kitchen/order-item-actions';
+import {
+  effectiveItemStatuses,
+  itemActionError,
+  type ItemKitchenStatus,
+} from '@/lib/order-item-status';
 import { Clock, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { format, formatDistanceToNow, differenceInMinutes } from 'date-fns';
 import { useRouter } from 'next/navigation';
@@ -20,6 +26,8 @@ interface KitchenOrderCardProps {
  * Kitchen order card component
  * Large, readable display for kitchen staff
  * @requirement REQ-085 - Payment status indicator for kitchen staff awareness
+ * @requirement REQ-144 - Select items and process only those (order buttons unchanged)
+ * @srs REQ-KITCHEN-012
  */
 export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
   const [isUpdating, setIsUpdating] = useState(false);
@@ -31,6 +39,27 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
   } | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+  // REQ-144 — indices of the items ticked for the next item action.
+  const [selected, setSelected] = useState<number[]>([]);
+
+  const itemStatuses = useMemo(
+    () => effectiveItemStatuses(order.status, order.items ?? []),
+    [order.status, order.items]
+  );
+  const itemsActionable = ['pending', 'confirmed', 'preparing'].includes(
+    order.status
+  );
+  // A changed order (another device, a refresh) invalidates the ticks.
+  const itemsKey = `${order.status}|${itemStatuses.join(',')}`;
+  useEffect(() => {
+    setSelected([]);
+  }, [itemsKey]);
+  const canStart =
+    selected.length > 0 &&
+    itemActionError(order.status, itemStatuses, selected, 'preparing') === null;
+  const canReady =
+    selected.length > 0 &&
+    itemActionError(order.status, itemStatuses, selected, 'ready') === null;
 
   // Update order age every minute
   useEffect(() => {
@@ -132,6 +161,62 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
     }
   }
 
+  const STATUS_LABEL: Record<ItemKitchenStatus, string> = {
+    pending: 'Not started',
+    preparing: 'Preparing',
+    ready: 'Ready',
+  };
+
+  function toggleItem(index: number) {
+    setSelected((cur) =>
+      cur.includes(index) ? cur.filter((i) => i !== index) : [...cur, index]
+    );
+  }
+
+  // "Select all" ticks every item that can take the next action.
+  function selectAll() {
+    const target =
+      itemStatuses.some((st) => st === 'preparing') &&
+      !itemStatuses.some((st) => st === 'pending')
+        ? 'preparing'
+        : 'pending';
+    setSelected(itemStatuses.flatMap((st, i) => (st === target ? [i] : [])));
+  }
+
+  async function handleItemAction(target: 'preparing' | 'ready') {
+    setIsUpdating(true);
+    try {
+      const result = await updateOrderItemsKitchenStatusAction(
+        order._id,
+        selected.map((index) => ({
+          index,
+          menuItemId: String(order.items[index].menuItemId),
+        })),
+        target,
+        order.items.length
+      );
+      if (result.success) {
+        toast({ title: 'Success', description: result.message });
+        setSelected([]);
+        router.refresh();
+      } else {
+        toast({
+          title: 'Error',
+          description: result.error,
+          variant: 'destructive',
+        });
+      }
+    } catch {
+      toast({
+        title: 'Error',
+        description: 'Failed to update the items',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
   return (
     <Card className={`${getAgeColor()} border-2 transition-all duration-300`}>
       <CardHeader className="pb-3">
@@ -213,14 +298,33 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
             return (
               <div
                 key={index}
-                className="flex items-start justify-between bg-gray-800 p-3 rounded-lg"
+                className="flex items-start justify-between gap-3 bg-gray-800 p-3 rounded-lg"
+                data-testid={`kitchen-item-row-${index}`}
               >
+                {itemsActionable && (
+                  <input
+                    type="checkbox"
+                    className="mt-2 h-6 w-6 shrink-0"
+                    aria-label={`Select ${item.name}`}
+                    data-testid={`kitchen-item-select-${index}`}
+                    checked={selected.includes(index)}
+                    disabled={isUpdating || itemStatuses[index] === 'ready'}
+                    onChange={() => toggleItem(index)}
+                  />
+                )}
                 <div className="flex-1">
                   <div className="flex items-center gap-3">
                     <span className="text-2xl font-bold text-white">
                       {quantityDisplay}
                     </span>
                     <span className="text-xl text-white">{item.name}</span>
+                    <Badge
+                      variant="outline"
+                      className="text-sm text-gray-200"
+                      data-testid={`kitchen-item-status-${index}`}
+                    >
+                      {STATUS_LABEL[itemStatuses[index] ?? 'pending']}
+                    </Badge>
                   </div>
                   {item.customizations && item.customizations.length > 0 && (
                     <div className="mt-1 ml-12 text-gray-400">
@@ -246,6 +350,40 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
             <p className="text-lg text-yellow-100">
               {order.specialInstructions}
             </p>
+          </div>
+        )}
+
+        {/* REQ-144 — item actions; the order-level buttons below are unchanged */}
+        {itemsActionable && (order.items?.length ?? 0) > 0 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={selectAll}
+              disabled={isUpdating}
+              className="text-lg"
+              data-testid="kitchen-items-select-all"
+            >
+              Select all
+            </Button>
+            <Button
+              size="lg"
+              onClick={() => handleItemAction('preparing')}
+              disabled={isUpdating || !canStart}
+              className="text-lg bg-blue-600 hover:bg-blue-700"
+              data-testid="kitchen-items-start"
+            >
+              Start selected ({selected.length})
+            </Button>
+            <Button
+              size="lg"
+              onClick={() => handleItemAction('ready')}
+              disabled={isUpdating || !canReady}
+              className="text-lg bg-green-600 hover:bg-green-700"
+              data-testid="kitchen-items-ready"
+            >
+              Ready selected ({selected.length})
+            </Button>
           </div>
         )}
 

@@ -182,6 +182,8 @@ export async function getOrdersAction(
         portionSize: item.portionSize,
         subtotal: item.subtotal,
         customizations: item.customizations || [],
+        // REQ-144 — per-item kitchen state; undefined until the first item action.
+        kitchenStatus: item.kitchenStatus,
       })),
       total: order.total,
       paymentStatus: order.paymentStatus,

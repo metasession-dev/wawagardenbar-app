@@ -26,6 +26,7 @@ const auditLogSchema = new Schema<IAuditLog>(
         'inventory.snapshot_approved',
         'inventory.snapshot_rejected',
         'order.update',
+        'order.items.kitchen_status',
         'order.cancel',
         'order.delete',
         'order.manual_payment',

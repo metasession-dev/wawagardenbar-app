@@ -41,13 +41,12 @@ I did not write, review or approve the change under test. Name: REPLACE &nbsp; D
 
 ## Operator preparation (initial each before the run starts)
 
-| Item                                                                                                                       | Done | Initials |
-| -------------------------------------------------------------------------------------------------------------------------- | ---- | -------- |
-| Migrations applied to the environment                                                                                      | [ ]  |          |
-| Test accounts exist as listed in the briefing (credentials are in the operator's `.env.uat.local`)                         | [ ]  |          |
-| Test data loaded                                                                                                           | [ ]  |          |
-| A staff member is on shift with a verified alert number; the order alert rule is at its default (WhatsApp after 5 minutes) | [ ]  |          |
-| A test customer account has a verified WhatsApp number and consent (steps 30 to 34)                                        | [ ]  |          |
+| Item                                                                                                                      | Done | Initials |
+| ------------------------------------------------------------------------------------------------------------------------- | ---- | -------- |
+| Migrations applied to the environment                                                                                     | [ ]  |          |
+| Test accounts: set up by the agent (pre-run setup S1 to S8 in the procedure); listed under Actions taken by the agent     | [ ]  |          |
+| Test data loaded                                                                                                          | [ ]  |          |
+| The operator is available to relay the WhatsApp messages that arrive on the customer phone (sign-in PIN, status messages) | [ ]  |          |
 
 ## Actions taken by the agent (agent-executed runs only; write "None" or "n/a" otherwise)
 

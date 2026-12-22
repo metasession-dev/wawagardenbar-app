@@ -1,6 +1,6 @@
 # Release Ticket: REQ-143 — Staff alert sound rings until acknowledged; per-item kitchen processing (bundle with REQ-144)
 
-**Status:** IN PROGRESS
+**Status:** TESTED - PENDING SIGN-OFF
 **Date:** 2026-12-22
 **Requirement ID:** REQ-143
 **Risk Level:** MEDIUM
@@ -34,4 +34,8 @@ To be completed at Stage 3.
 
 ## Verification
 
-To be completed at Stage 3.
+- Integration PR #1217 merged to `develop` (merge commit `fd94e1c1`); `CI Pipeline`, `Compliance Evidence Upload` and `Deploy UAT (k3s)` succeeded.
+- Unit suite on merged `develop`: 2915 passed, 6 skipped; `tsc` and eslint clean; dependency audit and semgrep green in CI after the `papaparse` bump.
+- New e2e specs passed locally against a disposable database; CI has not yet run them (the feature e2e job did not run on PR #1217 or on `develop`). They run on the release PR critical-tier gate.
+- Not run anywhere yet: `whatsapp-order-tracking`, the inventory delta specs and `inventory-deduction-checkout` (they need data the local database lacked).
+- Details: `compliance/evidence/REQ-143/test-execution-summary.md`.

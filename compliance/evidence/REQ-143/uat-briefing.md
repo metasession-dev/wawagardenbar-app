@@ -50,13 +50,14 @@ Wawa Garden Bar is a restaurant and bar. Customers order and pay online; staff u
 
 ## 5. Accounts and prerequisites
 
-| Role                   | Account                 | What it can do                                 | How credentials are delivered   |
-| ---------------------- | ----------------------- | ---------------------------------------------- | ------------------------------- |
-| Kitchen                | the UAT kitchen account | Open the Kitchen Display and process orders    | out of band, never in this file |
-| Customer service (csr) | the UAT csr account     | See the bell and the Orders page               | out of band, never in this file |
-| Admin                  | the UAT admin account   | Open Settings and change the Maximum ring time | out of band, never in this file |
+| Role                   | Account                                                               | What it can do                                                     | How credentials are delivered                                                                  |
+| ---------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Kitchen                | the UAT kitchen test user (`UAT_TEST_KITCHEN_USERNAME` / `_PASSWORD`) | Open the Kitchen Display and process orders                        | the agent reads it from the operator's gitignored `.env.uat.local`; never copied into evidence |
+| Customer service (csr) | the UAT csr test user (`UAT_TEST_CSR_USERNAME` / `_PASSWORD`)         | See the bell and the Orders page                                   | same: `.env.uat.local`                                                                         |
+| Admin                  | the UAT admin test user (`UAT_TEST_ADMIN_USERNAME` / `_PASSWORD`)     | Open Settings and change the Maximum ring time                     | same: `.env.uat.local`                                                                         |
+| Test customer          | the UAT test customer, phone from `UAT_CUSTOMER_PHONE`                | Places the paid test orders; receives the WhatsApp status messages | same: `.env.uat.local`; payment uses the UAT Paystack test keys in that file                   |
 
-**Prerequisites the operator completes first** (initial each in the execution record): the build above is deployed to UAT; the three accounts exist; the UAT payment sandbox accepts the Paystack test card, so the agent can place and pay test orders (each "places and pays" step needs a fresh paid order with at least two items). For the WhatsApp steps (30 to 34) the operator also prepares: a staff member who is on shift with a verified alert number and the order alert rule at its default (WhatsApp after 5 minutes), and a test customer account with a verified WhatsApp number and consent, whose orders the agent places. The agent logs each order it creates under "Actions taken by the agent" in the execution record.
+**Prerequisites the operator completes first** (initial each in the execution record): the build above is deployed to UAT; the test users above exist; the UAT payment sandbox accepts the Paystack test card, so the agent can place and pay test orders (each "places and pays" step needs a fresh paid order with at least two items). For the WhatsApp steps (30 to 34) the accounts above must also be set up as follows. The agent checks this first and records the steps as BLOCKED, without changing any account or setting, if it is not true: a staff member who is on shift with a verified alert number and the order alert rule at its default (WhatsApp after 5 minutes), and a test customer account with a verified WhatsApp number and consent, whose orders the agent places. The agent logs each order it creates under "Actions taken by the agent" in the execution record.
 
 ## 6. Tester rules
 

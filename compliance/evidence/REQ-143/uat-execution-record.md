@@ -44,7 +44,7 @@ I did not write, review or approve the change under test. Name: REPLACE &nbsp; D
 | Item                                                                                                                       | Done | Initials |
 | -------------------------------------------------------------------------------------------------------------------------- | ---- | -------- |
 | Migrations applied to the environment                                                                                      | [ ]  |          |
-| Test accounts created as listed in the briefing                                                                            | [ ]  |          |
+| Test accounts exist as listed in the briefing (credentials are in the operator's `.env.uat.local`)                         | [ ]  |          |
 | Test data loaded                                                                                                           | [ ]  |          |
 | A staff member is on shift with a verified alert number; the order alert rule is at its default (WhatsApp after 5 minutes) | [ ]  |          |
 | A test customer account has a verified WhatsApp number and consent (steps 30 to 34)                                        | [ ]  |          |

@@ -32,12 +32,12 @@ tested_sha: c482855974de25a6c7f351d5bf4542959cfe596c
 | Build under test (git SHA) | c482855974de25a6c7f351d5bf4542959cfe596c (the `develop` image deployed to UAT after PR #1218; application code is that of PR #1217, fd94e1c1; PR #1218 is documents only) |
 | Environment / URL          | UAT, https://wawagardenbar-uat.ostendo.io/                                                                                                                                |
 | Executed by                | Claude Code, model claude-sonnet-5-5 (the agent)                                                                                                                          |
-| Reviewed by                | Pending: the human reviewer on the portal                                                                                                                                 |
+| Reviewed by                | Ade Thompson                                                                                                                                                              |
 | Started                    | 2026-12-22 16:25 UTC                                                                                                                                                      |
 | Finished                   | 2026-12-22 17:45 UTC                                                                                                                                                      |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For a manual run the tester signs; for an agent-executed run the human reviewer signs:
-I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
+I did not write, review or approve the change under test. Name: Ade Thompson &nbsp; Date: 2026-12-22
 
 ## Operator preparation (initial each before the run starts)
 
@@ -160,14 +160,14 @@ Anything done differently from the procedure, and why. Write "None" if there wer
 | REQ-144 AC9                                                       | 29             | PASS (deviation D1)                                                                |
 | REQ-143 AC10, AC12 (escalation backstop), REQ-144 AC7, AC10, AC11 | none           | not testable by a person; covered by the e2e and unit tests named in the procedure |
 
-**Recommendation:** [ ] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject
+**Recommendation:** [x] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject
 
-**Reviewer decision** (agent-executed runs): [ ] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
+**Reviewer decision** (agent-executed runs): [x] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
 
 ## Sign-off
 
 | Role                                                        | Name                                       | Date       |
 | ----------------------------------------------------------- | ------------------------------------------ | ---------- |
 | Tester (manual run) or agent executor                       | Claude Code (claude-sonnet-5-5), the agent | 2026-12-22 |
-| Reviewer (agent-executed run; write "n/a" for a manual run) |                                            |            |
-| Operator                                                    |                                            |            |
+| Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson                               | 2026-12-22 |
+| Operator                                                    | Metasession Dev                            | 2026-12-22 |

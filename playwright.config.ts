@@ -63,6 +63,12 @@ const AGGREGATE_SPECS = [
   // each other's saves.
   'whatsapp-notification-settings',
   'staff-alert-rules',
+  // REQ-143: shared staff alerts and the staff-alert-sound setting; each spec
+  // acknowledges every open alert at its start, so none may overlap another.
+  'staff-alert-ring',
+  'staff-alert-action',
+  'staff-alert-clear-on-process',
+  'staff-alert-sound-settings',
   'whatsapp-template-status',
 ];
 const aggregateProjects = AGGREGATE_SPECS.map((name, i) => ({

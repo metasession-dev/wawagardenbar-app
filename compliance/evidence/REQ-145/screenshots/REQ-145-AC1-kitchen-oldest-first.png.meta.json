@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-145",
+  "ac": 1,
+  "slug": "kitchen-oldest-first",
+  "specFile": "e2e/critical/kitchen-display-oldest-first.spec.ts",
+  "capturedAt": "2026-12-23T15:57:40.391Z"
+}

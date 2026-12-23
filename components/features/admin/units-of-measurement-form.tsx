@@ -146,7 +146,7 @@ export function UnitsOfMeasurementForm({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             {/* REQ-147: the 12-column row keeps its width and scrolls inside the card */}
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <div className="min-w-[640px] space-y-3">
                 {fields.map((field, index) => {
                   const isActive = form.watch(`units.${index}.isActive`);

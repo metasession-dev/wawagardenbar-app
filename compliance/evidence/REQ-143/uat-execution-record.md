@@ -171,3 +171,26 @@ Anything done differently from the procedure, and why. Write "None" if there wer
 | Tester (manual run) or agent executor                       | Claude Code (claude-sonnet-5-5), the agent | 2026-12-22 |
 | Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson                               | 2026-12-22 |
 | Operator                                                    | Metasession Dev                            | 2026-12-22 |
+
+## Addendum 2026-12-23: re-run for AC14 (staff without an email)
+
+DEF-1 (the kitchen test account has no email, so every status or item action failed after saving) was fixed by PR #1226 (merge `614ed053`, REQ-143 AC14). The fix was deployed to https://wawagardenbar-uat.ostendo.io/ (the UAT pod was replaced and the Deploy UAT run for `614ed053` succeeded) and the repro was run again with the real kitchen test account, the one that has no email. Credentials were read from the gitignored `.env.uat.local` by script and are not recorded here.
+
+| Step | Result | What the agent did and saw                                                                                                                                                                                                                                                                                      | Evidence                                        |
+| ---- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 35   | PASS   | Placed and paid order `WG2612230001` (table T21). As the kitchen test account, pressed the order-level "Start Preparing" on the Kitchen Display. No "Failed to update" message appeared and the card refreshed to both items "Preparing" without a reload. This is the exact action that failed before the fix. | `uat/REQ-143-AC14-no-email-kitchen-account.png` |
+| 35b  | PASS   | Placed and paid order `WG2612230002` (table T22). As the kitchen test account, selected item 1, pressed "Start selected", then "Ready selected". No error after either press; item 1 showed "Ready".                                                                                                            | `uat/REQ-143-AC14-no-email-item-flow.png`       |
+
+**Not repeated:** steps 17 and 20 to 29 were not run again with the kitchen account. They passed as the CSR account on 2026-12-22 and use the same two actions that step 35 and 35b now show working for the no-email account. This is a judgement by the agent; the reviewer may ask for the full repeat.
+
+**Clean-up:** both test orders were cancelled afterwards from the Orders page (2 selected, 2 cancelled, 0 open).
+
+**Defect status:** DEF-1 is closed for the kitchen account on UAT. The `refund-flow` e2e test failed once on the `develop` run of `614ed053` (a duplicate `refund.requested` audit row); it does not use the changed code path and is being re-run.
+
+**Reviewer decision for this addendum** (agent-executed run): [ ] The agent's results are accepted &nbsp; [ ] A manual re-run is required
+
+| Role           | Name                                       | Date       |
+| -------------- | ------------------------------------------ | ---------- |
+| Agent executor | Claude Code (claude-sonnet-5-5), the agent | 2026-12-23 |
+| Reviewer       |                                            |            |
+| Operator       |                                            |            |

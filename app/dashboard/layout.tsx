@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth-middleware';
 import { getRoles } from '@/lib/session';
-import { DashboardNav } from '@/components/features/admin/dashboard-nav';
+import {
+  DashboardNav,
+  DashboardMobileNav,
+} from '@/components/features/admin/dashboard-nav';
 import { Breadcrumb } from '@/components/shared/breadcrumb';
 import { StaffNotificationBell } from '@/components/features/admin/staff-notification-bell';
 import { OnShiftToggle } from '@/components/features/admin/on-shift-toggle';
@@ -50,24 +53,31 @@ export default async function DashboardLayout({
       />
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
+      {/* REQ-147: min-w-0 lets the column shrink instead of pushing content off the screen */}
+      <div className="flex min-w-0 flex-1 flex-col min-h-0 overflow-hidden">
         {/* Top Bar */}
-        <header className="flex h-16 items-center border-b bg-card px-6">
-          <div className="flex flex-1 items-center justify-between">
-            <h2 className="text-2xl font-bold">Dashboard</h2>
-            <div className="flex items-center gap-4">
-              {/* REQ-122 — on-shift toggle and the staff notification bell */}
-              <OnShiftToggle />
-              <StaffNotificationBell />
-            </div>
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-card px-3 sm:h-16 sm:px-6">
+          {/* REQ-147: below lg the sidebar is a drawer opened from here */}
+          <DashboardMobileNav
+            userEmail={session.email}
+            userRoles={getRoles(session)}
+            permissions={session.permissions}
+          />
+          <h2 className="min-w-0 truncate text-lg font-bold sm:text-2xl">
+            Dashboard
+          </h2>
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
+            {/* REQ-122 — on-shift toggle and the staff notification bell */}
+            <OnShiftToggle />
+            <StaffNotificationBell />
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 min-h-0 overflow-y-auto bg-background">
-          <div className="p-6">
+        {/* Page Content. overflow-x-hidden is a safety net only: pages must fit. */}
+        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-background">
+          <div className="p-3 sm:p-4 lg:p-6">
             {/* Breadcrumb Navigation */}
-            <div className="mb-6">
+            <div className="mb-4 sm:mb-6">
               <Breadcrumb />
             </div>
 

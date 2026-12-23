@@ -20,7 +20,7 @@ Staff and customers use the app on phones (REQ-147, issue #1237). The dashboard 
 
 ## Decision
 
-1. **Navigation:** below `md` (768px) the dashboard sidebar is hidden and the same content (`DashboardNavContent`, filtered by the existing `filterNavItems`) opens in a left `Sheet` drawer from an "Open navigation" button in the header. From `md` up the sidebar is unchanged. One source of nav items serves both.
+1. **Navigation:** below `lg` (1024px) the dashboard sidebar is hidden and the same content (`DashboardNavContent`, filtered by the existing `filterNavItems`) opens in a left `Sheet` drawer from an "Open navigation" button in the header. From `lg` up the sidebar is unchanged. (#1237 said `md`; `lg` was chosen so a tablet in portrait, 768px, keeps its full width for content instead of 512px beside a 256px sidebar.) One source of nav items serves both.
 2. **Shell:** the content column has `min-w-0`; `<main>` has `overflow-x-hidden` only as a safety net; padding is responsive (`p-3 sm:p-4 lg:p-6`).
 3. **Page rules** (named in #1237 Part C and used for every dashboard page from now on):
    - P1, header rows stack on phones;

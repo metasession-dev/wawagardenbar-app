@@ -29,6 +29,7 @@ Operator decisions (2026-12-23):
 - D2. On phones (below `sm`, 640px) menu items are **compact rows** (thumbnail, name, price, add button). Tablets and desktops keep the image cards.
 - D3. Dashboard pages must display correctly on small, medium and large screens. Test widths: 375, 768, 1280.
 - D4. Ship it with #1235 and #1236 as one release (operator, 2026-12-23), which overrides #1237's suggestion of three PRs. Each Part is still its own commit.
+- D6. (Agent, during implementation.) The sidebar shows from `lg` (1024px), not `md` as #1237 wrote. Reason: at 768px a 256px sidebar leaves 512px for content, which would force many pages to scroll sideways; with `lg`, AC9 holds as written (the drawer at 375px and 768px).
 - D5. (Bundle eligibility.) The payment-method grid change on `app/dashboard/orders/express/create-order/page.tsx` (#1237 Part C, around line 1106) moves to REQ-146. REQ-147 does not edit that file.
 
 Facts from the code (checked 2026-12-23 on `develop` at 26b1c552):
@@ -66,7 +67,7 @@ Facts from the code (checked 2026-12-23 on `develop` at 26b1c552):
 
 - **In scope (per #1237):**
   - **Part A, `/menu`:** `app/menu/page.tsx`, `components/features/menu/menu-content.tsx`, `category-navigation.tsx` (rewritten, same export and props), `menu-grid.tsx`, `menu-item.tsx`, `menu-item-detail-modal.tsx`, `menu-skeleton.tsx`, `app/globals.css` (`no-scrollbar` utility), new `lib/menu-navigation.ts` (pure helpers, section 10).
-  - **Part B, dashboard shell:** `components/features/admin/dashboard-nav.tsx` (desktop `hidden md:flex shrink-0`, new `DashboardMobileNav` drawer), `app/dashboard/layout.tsx`, `components/features/admin/staff-notification-bell.tsx`, `components/features/admin/on-shift-toggle.tsx`, `components/shared/breadcrumb.tsx`.
+  - **Part B, dashboard shell:** `components/features/admin/dashboard-nav.tsx` (desktop `hidden lg:flex shrink-0`, new `DashboardMobileNav` drawer), `app/dashboard/layout.tsx`, `components/features/admin/staff-notification-bell.tsx`, `components/features/admin/on-shift-toggle.tsx`, `components/shared/breadcrumb.tsx`.
   - **Part C, page fixes:** the files listed in #1237 Part C (Expenses, Pending, Uploaded and their dialogs; menu, daily report, order queue, settings form, inventory report, reports, rewards, menu categories form, order analytics, issued rewards, close-tab, inventory locations, price update, units of measurement, and the header-row list), plus `components/ui/date-range-picker.tsx`. **Except** `app/dashboard/orders/express/create-order/page.tsx` (D5).
 - **Out of scope:** new features on any page; visual redesign beyond layout classes; the kitchen display grid (REQ-145) and serving header (REQ-146); `staff-pot-client.tsx:706` (7-day grid); admin data tables' column content.
 
@@ -161,7 +162,7 @@ N/A — this REQ does not introduce or change AI behaviour.
 3. New test ids: `menu-category-nav`, `menu-search`, `menu-main-categories`, `menu-subcategories`. No existing test id is renamed or removed.
 4. One element per item card with responsive classes; never render a mobile and a desktop copy of anything that has a test id.
 5. The main pills are `<button role="tab" aria-selected>` inside `role="tablist" aria-label="Menu sections"`, so the accessible role stays `tab`.
-6. The drawer trigger is `<Button aria-label="Open navigation" className="md:hidden">`; `SheetContent side="left"` holds an `sr-only` `SheetTitle` "Dashboard navigation".
+6. The drawer trigger is `<Button aria-label="Open navigation" className="lg:hidden">`; `SheetContent side="left"` holds an `sr-only` `SheetTitle` "Dashboard navigation".
 7. Commit Part A, Part B and Part C separately, each `Ref: REQ-147`.
 
 ## 11. Sign-off

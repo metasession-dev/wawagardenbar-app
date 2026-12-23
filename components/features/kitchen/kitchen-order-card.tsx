@@ -220,8 +220,8 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
   return (
     <Card className={`${getAgeColor()} border-2 transition-all duration-300`}>
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
             <ServingHeader order={order} variant="kitchen" />
             <h2 className="text-3xl font-bold text-white mb-1">
               {order.orderNumber}
@@ -244,7 +244,7 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
               )}
             </div>
           </div>
-          <div className="text-right">
+          <div className="shrink-0 text-right">
             {getPriorityBadge()}
             {order.paymentStatus === 'paid' && (
               <div

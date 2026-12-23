@@ -19,6 +19,10 @@ spec_path: e2e/critical/kitchen-item-processing.spec.ts, e2e/critical/kitchen-it
 - **Spec path(s):** see the list above.
 - **ACs covered:** every AC in `test-scope.md` except where `test-plan.md` says unit-only (REQ-144 AC11).
 
+## Amendment 2026-12-23 (bundle with REQ-143 AC14)
+
+The item action `updateOrderItemsKitchenStatusAction` failed for a staff account with no email because its audit write required a non-empty identity. REQ-143 AC14 fixes it for the bundle: a shared fallback in `AuditLogService.createLog` and `auditIdentity(session)` in the action. The item path is covered by `e2e/critical/staff-no-email-processing.spec.ts` (REQ-143 AC14, item start and ready) and by two unit tests in `__tests__/actions/kitchen/order-item-actions.test.ts`. No REQ-144 acceptance criterion changes.
+
 ## Scenario reconciliation against issue #1215
 
 The issue's "E2E test scope" list is the minimum for this REQ. This table maps each numbered scenario to the test that covers it, or says what does not.

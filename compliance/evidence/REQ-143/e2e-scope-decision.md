@@ -3,7 +3,7 @@ req: REQ-143
 generated_by: e2e-test-engineer
 generated_at: 2026-12-22T09:13:50Z
 e2e_required: true
-spec_path: e2e/critical/staff-alert-ring.spec.ts, e2e/critical/staff-alert-action.spec.ts, e2e/critical/staff-alert-clear-on-process.spec.ts, e2e/critical/staff-alert-sound-settings.spec.ts
+spec_path: e2e/critical/staff-alert-ring.spec.ts, e2e/critical/staff-alert-action.spec.ts, e2e/critical/staff-alert-clear-on-process.spec.ts, e2e/critical/staff-alert-sound-settings.spec.ts, e2e/critical/staff-no-email-processing.spec.ts
 ---
 
 # E2E scope decision — REQ-143
@@ -18,6 +18,10 @@ spec_path: e2e/critical/staff-alert-ring.spec.ts, e2e/critical/staff-alert-actio
 - **Rationale:** N/A — covered below.
 - **Spec path(s):** see the list above.
 - **ACs covered:** every AC in `test-scope.md` except where `test-plan.md` says unit-only (REQ-144 AC11).
+
+## Amendment 2026-12-23: AC14
+
+`e2e/critical/staff-no-email-processing.spec.ts` (3 tests, critical tier) covers AC14: a kitchen user with no email presses the order-level Start Preparing on the Kitchen Display, a kitchen user starts and readies an item, and a csr user presses Start Preparing on the Orders page; each asserts no "Failed to update" message, the saved order or item status, and an audit entry whose identity is non-empty. It fails without the fix (3 of 3) and passes with it. The spec is not in `AGGREGATE_SPECS`: it changes no shop-wide setting and uses its own throwaway staff and orders.
 
 ## Scenario reconciliation against issue #1216
 

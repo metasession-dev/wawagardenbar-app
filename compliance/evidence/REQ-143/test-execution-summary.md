@@ -7,6 +7,21 @@
 
 CI as of: 51066780715/1 @ fd94e1c1 (develop CI Pipeline success; Compliance Evidence Upload success), 2026-12-22. The feature e2e jobs did not run on PR #1217 or on the `develop` push, so CI has not run the new e2e specs; the release PR critical-tier gate is where they run in CI.
 
+## Amendment 2026-12-23: AC14 (staff without an email)
+
+The agent-executed UAT found that a staff account with no email could not complete order or item status changes (the audit write failed after the change was saved). The operator chose to fix it in this release; REQ-143 gains AC14 and the Stage 3 evidence is recompiled. The CI stamp and the executions table above describe the original build (`fd94e1c1`) and are regenerated once CI has run on the fix.
+
+| Check                                                                                              | Result                                                                                  |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Unit, full suite (`npx vitest run`)                                                                | 298 files passed, 2 skipped; 2930 tests passed, 6 skipped (was 2915; 15 added for AC14) |
+| New unit tests fail without the fix                                                                | 6 of 6 fail on the old code, pass on the new                                            |
+| Type check (`tsc --noEmit`)                                                                        | clean                                                                                   |
+| Lint on the changed files                                                                          | 0 errors                                                                                |
+| E2E `staff-no-email-processing.spec.ts` (local, disposable database)                               | 3 tests passed; the same 3 fail on the old code                                         |
+| E2E sweep: `kitchen-item-processing*`, `staff-alert-clear-on-process`, `staff-no-email-processing` | 17 passed                                                                               |
+| CI                                                                                                 | pending: the amendment PR and the release PR run                                        |
+| UAT re-run with the real kitchen test account (steps 17, 20 to 29, new step 35)                    | pending: after the fix is deployed to UAT                                               |
+
 ## Test design
 
 **Layers planned:** unit, type-check, lint, e2e (UI, real app and database), UAT.

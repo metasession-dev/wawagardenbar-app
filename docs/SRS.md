@@ -1866,6 +1866,7 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 **Behaviour:** Admin actions (create/update/delete/approve/cancel across user/menu/order/inventory/expense/reward/settings/tab) write `userId/userEmail/userRole/action/resource/resourceId/details/ipAddress/createdAt`, visible in the audit-logs table (newest first, action-coloured).
 
 - **Given** an admin performs a price override, **When** they open `/dashboard/audit-logs`, **Then** a matching entry appears with the actor, action and timestamp.
+- **Given** a staff member with no email (an email is optional for staff) processes an order, **When** the change is written to the audit log, **Then** the entry records a non-empty identity (email, then name, then phone, then `user:<id>`) and the change completes without an error. (REQ-143 AC14)
 
 ---
 

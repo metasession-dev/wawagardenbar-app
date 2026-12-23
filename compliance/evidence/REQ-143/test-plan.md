@@ -20,3 +20,8 @@ risk_class: 'MEDIUM'
 | `e2e/critical/staff-alert-clear-on-process.spec.ts`             | e2e              | AC10, AC11, AC12, AC13            |
 | `e2e/critical/staff-alert-sound-settings.spec.ts`               | e2e              | AC8                               |
 | `e2e/critical/staff-notifications.spec.ts`                      | e2e (regression) | AC1, AC9                          |
+| `e2e/critical/staff-no-email-processing.spec.ts`                | e2e              | AC14                              |
+| `__tests__/lib/audit-identity.test.ts`                          | unit             | AC14                              |
+| `__tests__/services/audit-log-service.no-email.test.ts`         | unit             | AC14                              |
+| `__tests__/actions/kitchen/order-item-actions.test.ts`          | unit             | AC14 (and REQ-144)                |
+| `__tests__/actions/admin/order-management-actions.test.ts`      | unit             | AC14                              |

@@ -62,6 +62,7 @@ Facts from the code that this plan depends on (checked 2026-12-22 on `develop` a
 | AC11 | **Given** an order with an unacknowledged order alert, **When** staff move it to `preparing`, `ready`, `completed` or `cancelled` from the Kitchen Display, the orders page, a batch action or the cancel dialog, **Then** the alert is acknowledged at once (also when the acting user's role is not a recipient role), every device stops ringing, and no further WhatsApp escalation is sent.                                                                          | REQ-DASH-010 (new)         | state transition         |
 | AC12 | **Given** an order with an unacknowledged order alert is moved past `pending`/`confirmed` by any other route (customer cancel, expiry job, payment failure, tab or refund flows), **When** the next escalation run happens (within one minute), **Then** the alert is acknowledged as `system:order-processed` before any WhatsApp is sent for it.                                                                                                                        | REQ-DASH-010 (new)         | error guessing           |
 | AC13 | **Given** the orders page, **When** staff process an order there, **Then** its UI and whole-order behaviour are unchanged apart from the alert clearing (AC11).                                                                                                                                                                                                                                                                                                           | REQ-ORDMGT-001 (unchanged) | risk-based               |
+| AC14 | **Given** a staff account with no email address (an email is optional for staff), **When** that user starts an order from the Kitchen Display (order-level or item-level) or from the Orders page, or batch-changes, cancels or notes an order, **Then** the change completes with no error message, the page refreshes, and the audit entry records a non-empty identity (email, then name, then phone, then `user:<id>`).                                               |
 
 ## 2. Scope
 
@@ -105,6 +106,7 @@ Facts from the code that this plan depends on (checked 2026-12-22 on `develop` a
 | AC10       | REQ-DASH-003 (existing)   | updated   | No alert for an order already past `pending`/`confirmed`                                         |
 | AC11, AC12 | REQ-DASH-010 (new)        | added     | Alert cleared when the order is processed; escalation backstop                                   |
 | AC13       | REQ-ORDMGT-001 (existing) | unchanged | Trace only                                                                                       |
+| AC14       | REQ-AUDIT-001 (existing)  | updated   | Audit entries carry a non-empty identity for staff with no email (amendment 2026-12-23)          |
 
 SRS updated in this cycle (`docs/SRS.md`, summary table and heading blocks, drafted by the agent for operator review at the Stage 3 sign-off). IDs checked against `docs/SRS.md`: REQ-DASH-006 to 008 and REQ-SETTINGS-001 to 008 already exist, so the next free IDs are REQ-DASH-009, REQ-DASH-010 and REQ-SETTINGS-009. Unrelated drift found: REQ-ORDMGT-011, 012, 015 and 016 appear in only one of the summary table and the headings (not fixed here).
 
@@ -226,6 +228,16 @@ Do not edit `getOrdersAction`: REQ-144 changes its item serialiser in its own co
 - `listMyNotificationsAction` returns `maxRingMinutes` with the list, so every staff role can read it without a settings permission.
 
 15. **Settings form.** A small card on `/dashboard/settings`: number input, help text stating the hidden-tab and closed-browser limits, Save button, toast on success or error, matching `StaffAlertRulesForm`.
+
+## Amendment 2026-12-23: AC14 (staff without an email)
+
+Found by the agent-executed UAT of this bundle: the UAT kitchen test account has no email, and every order status or item action by it saved the change and then failed with "Failed to update ..." because `AuditLogService.createLog` requires a non-empty `userEmail` and the actions passed `session.email || ''`. The pattern pre-dates this REQ (REQ-143 and REQ-144 did not change it) but the new item action copied it. The operator chose to fix it in this release, which amends REQ-143's scope (scope-expansion option (b)); Stage 3 evidence is recompiled.
+
+- `lib/audit-identity.ts` `auditIdentity(source)`: email, then name, then phone, then `user:<id>`, never empty.
+- `AuditLogService.createLog` never stores an empty identity (the shared fallback), so no caller can break the log again.
+- The order status, batch, cancel and note actions in `order-management-actions.ts` and the item action in `order-item-actions.ts` pass `auditIdentity(session)`.
+- Tests: unit (`audit-identity`, `audit-log-service.no-email`, `order-item-actions`, `order-management-actions`) and e2e `staff-no-email-processing.spec.ts`. UAT re-run with the real kitchen test account.
+- Other call sites that pass `session.email || ''` (profile, incidents, tabs) are not changed here; they are protected by the shared service fallback.
 
 ## Bundle note: file overlap with REQ-144
 

@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-147",
+  "ac": 9,
+  "slug": "dashboard-drawer-375",
+  "specFile": "e2e/critical/responsive-layout-dashboard.spec.ts",
+  "capturedAt": "2026-12-23T15:51:04.206Z"
+}

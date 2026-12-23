@@ -61,3 +61,14 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* REQ-147: hide the scrollbar on rows that scroll sideways on phones. */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

@@ -340,7 +340,7 @@ export function PointsConversionSettings() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Button
                 type="submit"
                 disabled={isLoading || rate === currentRate}

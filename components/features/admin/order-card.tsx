@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { formatTableLabel } from '@/lib/serving-label';
 
 interface OrderCardProps {
   order: any;
@@ -218,7 +219,7 @@ export function OrderCard({
                 {order.tableNumber && (
                   <>
                     <span>•</span>
-                    <span>Table {order.tableNumber}</span>
+                    <span>{formatTableLabel(order.tableNumber)}</span>
                   </>
                 )}
                 {order.tabId && (

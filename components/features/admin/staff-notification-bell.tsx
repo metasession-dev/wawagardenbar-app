@@ -118,8 +118,13 @@ export function StaffNotificationBell() {
           data-testid="staff-bell-enable-sound"
           className="border-destructive text-destructive"
         >
-          <BellOff className="mr-1 h-4 w-4" />
-          Alert sound off — click to enable
+          <BellOff className="h-4 w-4 sm:mr-1" />
+          <span className="hidden sm:inline">
+            Alert sound off — click to enable
+          </span>
+          <span className="sr-only sm:hidden">
+            Alert sound off — click to enable
+          </span>
         </Button>
       )}
       {ringing && (
@@ -129,8 +134,9 @@ export function StaffNotificationBell() {
           onClick={ring.silence}
           data-testid="staff-bell-silence"
         >
-          <VolumeX className="mr-1 h-4 w-4" />
-          Silence
+          <VolumeX className="h-4 w-4 sm:mr-1" />
+          <span className="hidden sm:inline">Silence</span>
+          <span className="sr-only sm:hidden">Silence</span>
         </Button>
       )}
       <Popover open={open} onOpenChange={setOpen}>
@@ -154,7 +160,10 @@ export function StaffNotificationBell() {
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-96 p-0">
+        <PopoverContent
+          align="end"
+          className="w-[calc(100vw-1.5rem)] max-w-96 p-0"
+        >
           <div className="flex items-center justify-between border-b px-4 py-3">
             <p className="text-sm font-medium">Notifications</p>
             {count > 0 && (

@@ -162,14 +162,13 @@ export function MenuCategoriesForm({
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList
-                  className="grid w-full"
-                  style={{
-                    gridTemplateColumns: `repeat(${enabled.length}, minmax(0, 1fr))`,
-                  }}
-                >
+                <TabsList className="flex h-auto w-full justify-start overflow-x-auto no-scrollbar">
                   {enabled.map((main) => (
-                    <TabsTrigger key={main.slug} value={main.slug}>
+                    <TabsTrigger
+                      key={main.slug}
+                      value={main.slug}
+                      className="shrink-0"
+                    >
                       {main.label}
                     </TabsTrigger>
                   ))}

@@ -1,0 +1,55 @@
+{
+  "approvalRelease": {
+    "version": "REQ-145"
+  },
+  "coreRelease": {
+    "version": "REQ-145"
+  },
+  "generator": {
+    "generatedAt": "2026-12-23T15:32:19Z",
+    "name": "devaudit-installer",
+    "repository": "metasession-dev/wawagardenbar-app",
+    "version": "0.0.0"
+  },
+  "manifestHash": "sha256:f4a97c501c2c5d3f06b8d7db796b4c77dacecebc336924bea54d2b2ca40df16e",
+  "members": [
+    {
+      "commitFrom": null,
+      "commitTo": null,
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Bundled REQ REQ-146",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": null,
+      "version": "REQ-146"
+    },
+    {
+      "commitFrom": null,
+      "commitTo": null,
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Bundled REQ REQ-147",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": null,
+      "version": "REQ-147"
+    }
+  ],
+  "nonReleaseWorkItems": [],
+  "schemaVersion": 2
+}

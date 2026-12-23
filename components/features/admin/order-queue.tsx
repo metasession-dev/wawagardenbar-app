@@ -197,9 +197,11 @@ export function OrderQueue({ initialOrders }: OrderQueueProps) {
       <CardContent>
         {/* Tabs for filtering */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-          <TabsList className="grid w-full grid-cols-7">
-            <TabsTrigger value="all">All ({orders.length})</TabsTrigger>
-            <TabsTrigger value="active">
+          <TabsList className="flex h-auto w-full justify-start overflow-x-auto no-scrollbar">
+            <TabsTrigger className="shrink-0" value="all">
+              All ({orders.length})
+            </TabsTrigger>
+            <TabsTrigger className="shrink-0" value="active">
               Active (
               {
                 orders.filter((o) =>
@@ -208,21 +210,21 @@ export function OrderQueue({ initialOrders }: OrderQueueProps) {
               }
               )
             </TabsTrigger>
-            <TabsTrigger value="pending">
+            <TabsTrigger className="shrink-0" value="pending">
               Pending ({orders.filter((o) => o.status === 'pending').length})
             </TabsTrigger>
-            <TabsTrigger value="confirmed">
+            <TabsTrigger className="shrink-0" value="confirmed">
               Confirmed ({orders.filter((o) => o.status === 'confirmed').length}
               )
             </TabsTrigger>
-            <TabsTrigger value="preparing">
+            <TabsTrigger className="shrink-0" value="preparing">
               Preparing ({orders.filter((o) => o.status === 'preparing').length}
               )
             </TabsTrigger>
-            <TabsTrigger value="ready">
+            <TabsTrigger className="shrink-0" value="ready">
               Ready ({orders.filter((o) => o.status === 'ready').length})
             </TabsTrigger>
-            <TabsTrigger value="completed">
+            <TabsTrigger className="shrink-0" value="completed">
               Completed ({orders.filter((o) => o.status === 'completed').length}
               )
             </TabsTrigger>

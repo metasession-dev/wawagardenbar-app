@@ -140,7 +140,7 @@ export function ExpensesPageClient({ userRole }: ExpensesPageClientProps) {
           </CardHeader>
           <CardContent>
             <div
-              className="text-2xl font-bold"
+              className="break-words text-2xl font-bold"
               data-testid="expense-summary-direct-costs"
             >
               ₦
@@ -164,7 +164,7 @@ export function ExpensesPageClient({ userRole }: ExpensesPageClientProps) {
           </CardHeader>
           <CardContent>
             <div
-              className="text-2xl font-bold"
+              className="break-words text-2xl font-bold"
               data-testid="expense-summary-operating-expenses"
             >
               ₦
@@ -188,7 +188,7 @@ export function ExpensesPageClient({ userRole }: ExpensesPageClientProps) {
           </CardHeader>
           <CardContent>
             <div
-              className="text-2xl font-bold"
+              className="break-words text-2xl font-bold"
               data-testid="expense-summary-total-expenses"
             >
               ₦
@@ -207,7 +207,7 @@ export function ExpensesPageClient({ userRole }: ExpensesPageClientProps) {
 
       {/* Actions Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <DatePickerWithRange value={dateRange} onChange={setDateRange} />
           <div className="flex gap-1">
             <Button
@@ -239,7 +239,7 @@ export function ExpensesPageClient({ userRole }: ExpensesPageClientProps) {
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <CSVImportButton />
           <Button variant="outline" size="sm" asChild>
             <Link href="/dashboard/expenses/uploaded">View Uploaded</Link>
@@ -273,12 +273,12 @@ export function ExpensesPageClient({ userRole }: ExpensesPageClientProps) {
         </CardHeader>
         <CardContent>
           {selectedExpenseIds.size > 0 && (
-            <div className="mb-4 flex items-center justify-between rounded-md border bg-muted/50 px-4 py-2">
+            <div className="mb-4 flex flex-col gap-2 rounded-md border bg-muted/50 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-sm font-medium">
                 {selectedExpenseIds.size} expense
                 {selectedExpenseIds.size === 1 ? '' : 's'} selected
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   size="sm"

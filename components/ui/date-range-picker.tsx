@@ -50,16 +50,16 @@ export function DateRangePicker({
 
   const formatDateRange = (range: DateRange | undefined) => {
     if (!range) return placeholder;
-    
+
     const { from, to } = range;
-    
+
     if (from) {
       if (to) {
         return `${format(from, 'MMM dd, yyyy')} - ${format(to, 'MMM dd, yyyy')}`;
       }
       return format(from, 'MMM dd, yyyy');
     }
-    
+
     return placeholder;
   };
 
@@ -79,19 +79,38 @@ export function DateRangePicker({
           {formatDateRange(date)}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="range"
-          selected={date}
-          onSelect={handleSelect}
-          numberOfMonths={2}
-          disabled={(date) => {
-            if (minDate && date < minDate) return true;
-            if (maxDate && date > maxDate) return true;
-            return false;
-          }}
-          initialFocus
-        />
+      <PopoverContent
+        className="w-auto max-w-[calc(100vw-1.5rem)] p-0"
+        align="start"
+      >
+        {/* REQ-147: one month on phones, two from sm */}
+        <div className="sm:hidden">
+          <Calendar
+            mode="range"
+            selected={date}
+            onSelect={handleSelect}
+            numberOfMonths={1}
+            disabled={(date) => {
+              if (minDate && date < minDate) return true;
+              if (maxDate && date > maxDate) return true;
+              return false;
+            }}
+            initialFocus
+          />
+        </div>
+        <div className="hidden sm:block">
+          <Calendar
+            mode="range"
+            selected={date}
+            onSelect={handleSelect}
+            numberOfMonths={2}
+            disabled={(date) => {
+              if (minDate && date < minDate) return true;
+              if (maxDate && date > maxDate) return true;
+              return false;
+            }}
+          />
+        </div>
       </PopoverContent>
     </Popover>
   );

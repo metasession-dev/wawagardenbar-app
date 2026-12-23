@@ -8,6 +8,7 @@
 'use client';
 
 import Link from 'next/link';
+import { AlertCircle } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
@@ -63,15 +64,20 @@ export function OnShiftToggle() {
           await queryClient.invalidateQueries({ queryKey: KEY });
         }}
       />
-      <Label htmlFor="on-shift" className="cursor-pointer text-sm">
+      <Label
+        htmlFor="on-shift"
+        className="hidden cursor-pointer text-sm sm:inline"
+      >
         On shift
       </Label>
       {!data.alertPhoneVerified && (
         <Link
           href="/dashboard/account"
+          aria-label="Verify number"
           className="text-xs text-muted-foreground underline"
         >
-          Verify number
+          <span className="hidden sm:inline">Verify number</span>
+          <AlertCircle className="h-4 w-4 sm:hidden" aria-hidden="true" />
         </Link>
       )}
     </div>

@@ -99,7 +99,7 @@ export function Breadcrumb() {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex items-center space-x-1 text-sm text-muted-foreground"
+      className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-sm text-muted-foreground"
     >
       {/* Home/Dashboard Link */}
       <Link
@@ -118,7 +118,10 @@ export function Breadcrumb() {
           <Fragment key={item.href}>
             <ChevronRight className="h-4 w-4 flex-shrink-0" />
             {isLast ? (
-              <span className="font-medium text-foreground" aria-current="page">
+              <span
+                className="min-w-0 break-words font-medium text-foreground"
+                aria-current="page"
+              >
                 {item.label}
               </span>
             ) : (

@@ -21,7 +21,10 @@ import {
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { IReward } from '@/interfaces';
-import { expireRewardAction, getRewardDetailsAction } from '@/app/actions/admin/issued-rewards-actions';
+import {
+  expireRewardAction,
+  getRewardDetailsAction,
+} from '@/app/actions/admin/issued-rewards-actions';
 
 interface IssuedRewardsTableProps {
   rewards: IReward[];
@@ -67,7 +70,9 @@ function formatRewardValue(reward: IReward): string {
 /**
  * Get status badge variant
  */
-function getStatusVariant(status: string): 'default' | 'secondary' | 'destructive' {
+function getStatusVariant(
+  status: string
+): 'default' | 'secondary' | 'destructive' {
   switch (status) {
     case 'active':
       return 'default';
@@ -83,7 +88,10 @@ function getStatusVariant(status: string): 'default' | 'secondary' | 'destructiv
 /**
  * Issued rewards table component
  */
-export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTableProps) {
+export function IssuedRewardsTable({
+  rewards,
+  onRefresh,
+}: IssuedRewardsTableProps) {
   const { toast } = useToast();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedReward, setSelectedReward] = useState<any>(null);
@@ -93,7 +101,7 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
     setIsLoading(true);
     try {
       const result = await getRewardDetailsAction(reward._id.toString());
-      
+
       if (result.success && result.data) {
         setSelectedReward(result.data);
         setDetailsOpen(true);
@@ -128,7 +136,7 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
     setIsLoading(true);
     try {
       const result = await expireRewardAction(reward._id.toString());
-      
+
       if (result.success) {
         toast({
           title: 'Success',
@@ -172,7 +180,10 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
           <TableBody>
             {rewards.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground">
+                <TableCell
+                  colSpan={8}
+                  className="text-center text-muted-foreground"
+                >
                   No rewards found
                 </TableCell>
               </TableRow>
@@ -198,7 +209,9 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="font-medium">{formatRewardValue(reward)}</span>
+                      <span className="font-medium">
+                        {formatRewardValue(reward)}
+                      </span>
                     </TableCell>
                     <TableCell>
                       <Badge variant={getStatusVariant(reward.status)}>
@@ -256,7 +269,7 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
               Complete information about this reward
             </DialogDescription>
           </DialogHeader>
-          
+
           {selectedReward && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -312,7 +325,7 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">
                     Issued Date
@@ -349,7 +362,9 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
                   <p className="text-sm">
                     #{selectedReward.earnedFromOrder.orderNumber} - ₦
                     {selectedReward.earnedFromOrder.total.toLocaleString()} on{' '}
-                    {new Date(selectedReward.earnedFromOrder.date).toLocaleDateString()}
+                    {new Date(
+                      selectedReward.earnedFromOrder.date
+                    ).toLocaleDateString()}
                   </p>
                 </div>
               )}
@@ -361,8 +376,11 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
                   </label>
                   <p className="text-sm">
                     #{selectedReward.usedInOrder.orderNumber} - Discount: ₦
-                    {selectedReward.usedInOrder.discountApplied.toLocaleString()} on{' '}
-                    {new Date(selectedReward.usedInOrder.date).toLocaleDateString()}
+                    {selectedReward.usedInOrder.discountApplied.toLocaleString()}{' '}
+                    on{' '}
+                    {new Date(
+                      selectedReward.usedInOrder.date
+                    ).toLocaleDateString()}
                   </p>
                 </div>
               )}
@@ -372,7 +390,9 @@ export function IssuedRewardsTable({ rewards, onRefresh }: IssuedRewardsTablePro
                   <label className="text-sm font-medium text-muted-foreground">
                     Reward Rule
                   </label>
-                  <p className="text-sm font-medium">{selectedReward.ruleName}</p>
+                  <p className="text-sm font-medium">
+                    {selectedReward.ruleName}
+                  </p>
                   {selectedReward.ruleDescription && (
                     <p className="text-sm text-muted-foreground mt-1">
                       {selectedReward.ruleDescription}

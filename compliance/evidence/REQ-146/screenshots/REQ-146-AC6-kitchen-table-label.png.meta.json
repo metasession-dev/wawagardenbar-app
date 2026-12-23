@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-146",
+  "ac": 6,
+  "slug": "kitchen-table-label",
+  "specFile": "e2e/critical/express-sit-in-pay-now.spec.ts",
+  "capturedAt": "2026-12-23T15:57:36.466Z"
+}

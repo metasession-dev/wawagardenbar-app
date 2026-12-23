@@ -19,6 +19,7 @@ export const revalidate = 300;
 interface MenuPageProps {
   searchParams: Promise<{
     category?: string;
+    mainCategory?: string;
     search?: string;
     tableNumber?: string;
   }>;
@@ -46,11 +47,12 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
   return (
     <MainLayout>
       <TableNumberSetter tableNumber={params.tableNumber} />
-      <Container size="xl" className="py-8">
+      <Container size="xl" className="py-4 sm:py-8">
         <Suspense fallback={<MenuSkeleton />}>
           <MenuContent
             initialCategories={categoriesPromise}
             selectedCategory={params.category}
+            selectedMainCategory={params.mainCategory}
             searchQuery={params.search}
             categoryLabels={categoryLabels}
           />

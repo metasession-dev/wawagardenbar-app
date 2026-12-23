@@ -37,12 +37,18 @@ export function UploadedExpensesList() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<any>(null);
-  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'rejected'>('pending');
+  const [statusFilter, setStatusFilter] = useState<
+    'pending' | 'approved' | 'rejected'
+  >('pending');
   const { toast } = useToast();
 
   async function fetchExpenses() {
     setLoading(true);
-    const result = await listUploadedExpensesAction({ status: statusFilter }, page, 50);
+    const result = await listUploadedExpensesAction(
+      { status: statusFilter },
+      page,
+      50
+    );
     if (result.success && result.data) {
       setExpenses(result.data.expenses);
       setPagination(result.data.pagination);
@@ -60,7 +66,11 @@ export function UploadedExpensesList() {
       toast({ title: 'Success', description: result.message });
       fetchExpenses();
     } else {
-      toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      toast({
+        title: 'Error',
+        description: result.error,
+        variant: 'destructive',
+      });
     }
   }
 
@@ -72,7 +82,11 @@ export function UploadedExpensesList() {
       setSelectedIds([]);
       fetchExpenses();
     } else {
-      toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      toast({
+        title: 'Error',
+        description: result.error,
+        variant: 'destructive',
+      });
     }
   }
 
@@ -82,7 +96,11 @@ export function UploadedExpensesList() {
       toast({ title: 'Success', description: result.message });
       fetchExpenses();
     } else {
-      toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      toast({
+        title: 'Error',
+        description: result.error,
+        variant: 'destructive',
+      });
     }
   }
 
@@ -94,7 +112,11 @@ export function UploadedExpensesList() {
       setSelectedIds([]);
       fetchExpenses();
     } else {
-      toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      toast({
+        title: 'Error',
+        description: result.error,
+        variant: 'destructive',
+      });
     }
   }
 
@@ -120,11 +142,14 @@ export function UploadedExpensesList() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm font-medium">Status:</label>
-          <Select value={statusFilter} onValueChange={(value: any) => setStatusFilter(value)}>
-            <SelectTrigger className="w-[180px]">
+          <Select
+            value={statusFilter}
+            onValueChange={(value: any) => setStatusFilter(value)}
+          >
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -136,7 +161,7 @@ export function UploadedExpensesList() {
         </div>
 
         {selectedIds.length > 0 && statusFilter === 'pending' && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button onClick={handleBulkApprove}>
               <Check className="mr-2 h-4 w-4" />
               Approve Selected ({selectedIds.length})
@@ -151,7 +176,9 @@ export function UploadedExpensesList() {
 
       {expenses.length === 0 ? (
         <div className="text-center py-12 border rounded-lg">
-          <p className="text-muted-foreground">No {statusFilter} expenses found</p>
+          <p className="text-muted-foreground">
+            No {statusFilter} expenses found
+          </p>
         </div>
       ) : (
         <>
@@ -188,22 +215,32 @@ export function UploadedExpensesList() {
                         />
                       </TableCell>
                     )}
-                    <TableCell>{format(new Date(expense.date), 'MMM dd, yyyy')}</TableCell>
-                    <TableCell className="max-w-[300px] truncate">{expense.description}</TableCell>
+                    <TableCell>
+                      {format(new Date(expense.date), 'MMM dd, yyyy')}
+                    </TableCell>
+                    <TableCell className="max-w-[300px] truncate">
+                      {expense.description}
+                    </TableCell>
                     <TableCell>₦{expense.amount.toLocaleString()}</TableCell>
-                    <TableCell>₦{expense.transactionFee.toLocaleString()}</TableCell>
+                    <TableCell>
+                      ₦{expense.transactionFee.toLocaleString()}
+                    </TableCell>
                     <TableCell>
                       {expense.category ? (
                         <Badge variant="outline">{expense.category}</Badge>
                       ) : (
-                        <span className="text-muted-foreground text-sm">Not set</span>
+                        <span className="text-muted-foreground text-sm">
+                          Not set
+                        </span>
                       )}
                     </TableCell>
                     <TableCell>
                       {expense.expenseType ? (
                         <Badge variant="outline">{expense.expenseType}</Badge>
                       ) : (
-                        <span className="text-muted-foreground text-sm">Not set</span>
+                        <span className="text-muted-foreground text-sm">
+                          Not set
+                        </span>
                       )}
                     </TableCell>
                     <TableCell>
@@ -212,8 +249,8 @@ export function UploadedExpensesList() {
                           expense.status === 'approved'
                             ? 'default'
                             : expense.status === 'rejected'
-                            ? 'destructive'
-                            : 'secondary'
+                              ? 'destructive'
+                              : 'secondary'
                         }
                       >
                         {expense.status}
@@ -256,11 +293,11 @@ export function UploadedExpensesList() {
           </div>
 
           {pagination && pagination.pages > 1 && (
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted-foreground">
                 Showing {expenses.length} of {pagination.total} expenses
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   onClick={() => setPage(page - 1)}

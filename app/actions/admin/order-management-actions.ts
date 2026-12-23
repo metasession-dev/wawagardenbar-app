@@ -34,6 +34,7 @@ import {
   emitOrderUpdatedEvent,
   emitOrderCancelledEvent,
 } from '@/lib/socket-emit-helper';
+import { auditIdentity } from '@/lib/audit-identity';
 
 export interface ActionResult<T = unknown> {
   success: boolean;
@@ -445,7 +446,7 @@ export async function updateOrderStatusAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) ?? 'unknown',
       action: 'order.update',
       resource: 'order',
@@ -575,7 +576,7 @@ export async function batchUpdateOrdersAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) ?? 'unknown',
       action: 'order.update',
       resource: 'order',
@@ -699,7 +700,7 @@ export async function cancelOrderAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) ?? 'unknown',
       action: 'order.cancel',
       resource: 'order',
@@ -867,7 +868,7 @@ export async function addOrderNoteAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || 'admin',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) || 'admin',
       action: 'order.update' as any,
       resource: 'order',
@@ -929,7 +930,7 @@ export async function toggleOrderReconciliationAction(
 
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) || 'admin',
       action: 'order.update' as any,
       resource: 'order',

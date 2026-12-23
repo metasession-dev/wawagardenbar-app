@@ -35,7 +35,8 @@ export function uniqueStaffUsername(prefix: string): string {
 /** Insert a staff member holding exactly `roles` (and the union of their default permissions). */
 export async function createStaff(
   prefix: string,
-  roles: StaffRole[]
+  roles: StaffRole[],
+  opts: { withEmail?: boolean } = {}
 ): Promise<ThrowawayStaff> {
   const username = uniqueStaffUsername(prefix);
   const now = new Date();
@@ -45,7 +46,10 @@ export async function createStaff(
     const result = await db.collection('users').insertOne({
       username,
       password,
-      email: `${username}@test.wawagardenbar.com`,
+      // REQ-143 (AC14): an email is optional for staff; omit it on request.
+      ...(opts.withEmail === false
+        ? {}
+        : { email: `${username}@test.wawagardenbar.com` }),
       firstName: 'E2E',
       lastName: 'Roles',
       role: getPrimaryRole({ roles }),

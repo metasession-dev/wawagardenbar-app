@@ -27,6 +27,7 @@ import {
 import { sessionOptions, SessionData } from '@/lib/session';
 import { OrderService } from '@/services';
 import { OrderStatus } from '@/interfaces';
+import { formatTableLabel } from '@/lib/serving-label';
 
 export const metadata: Metadata = {
   title: 'Orders - Wawa Garden Bar',
@@ -201,7 +202,9 @@ function OrderCard({ order }: { order: any }) {
             </span>
             {order.orderType === 'dine-in' &&
               order.dineInDetails?.tableNumber && (
-                <span>• Table {order.dineInDetails.tableNumber}</span>
+                <span>
+                  • {formatTableLabel(order.dineInDetails.tableNumber)}
+                </span>
               )}
             {order.orderType === 'delivery' &&
               order.deliveryDetails?.address && (

@@ -1,9 +1,11 @@
 /**
  * @requirement REQ-KITCHEN-010, REQ-KITCHEN-011 (REQ-124 AC4, AC5)
+ * @requirement REQ-146 — free-text table labels
  */
 import { describe, it, expect } from 'vitest';
 import {
   firstNameOf,
+  formatTableLabel,
   servingLabel,
   servingNameOf,
   formatDeliveryAddress,
@@ -101,5 +103,40 @@ describe('formatDeliveryAddress', () => {
     ).toBe('12 Bode St, Flat 2, Ikeja, Lagos');
     expect(formatDeliveryAddress(' 5 Road ')).toBe('5 Road');
     expect(formatDeliveryAddress(null)).toBe('');
+  });
+});
+
+describe('formatTableLabel — REQ-146', () => {
+  it('[REQ-146][AC6] a table starting with a digit reads "Table …"', () => {
+    expect(formatTableLabel('12')).toBe('Table 12');
+    expect(formatTableLabel('4B')).toBe('Table 4B');
+    expect(formatTableLabel(7)).toBe('Table 7');
+  });
+
+  it('[REQ-146][AC6] a descriptive table reads as written', () => {
+    expect(formatTableLabel('Patio 3')).toBe('Patio 3');
+    expect(formatTableLabel('Bar stool by window')).toBe('Bar stool by window');
+    expect(formatTableLabel('A4')).toBe('A4');
+  });
+
+  it('trims the input', () => {
+    expect(formatTableLabel('  Patio 3 ')).toBe('Patio 3');
+    expect(formatTableLabel(' 12 ')).toBe('Table 12');
+  });
+
+  it('[REQ-146][AC6] servingLabel uses it for a dine-in order', () => {
+    expect(
+      servingLabel({ orderType: 'dine-in', tableNumber: '12', name: 'Ada Obi' })
+    ).toBe('Table 12 · Ada');
+    expect(
+      servingLabel({
+        orderType: 'dine-in',
+        tableNumber: 'Patio 3',
+        name: 'Ada Obi',
+      })
+    ).toBe('Patio 3 · Ada');
+    expect(servingLabel({ orderType: 'dine-in', tableNumber: 'Patio 3' })).toBe(
+      'Patio 3 · No name'
+    );
   });
 });

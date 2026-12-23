@@ -24,6 +24,16 @@ export interface ServingLabelInput {
   name?: string | null;
 }
 
+/**
+ * @requirement REQ-146 — a table is free text. A table starting with a digit is
+ * a table number and reads `Table 12`; anything else (`Patio 3`, `Bar stool by
+ * window`) is shown as written, never as "Table Patio 3".
+ */
+export function formatTableLabel(table: string | number): string {
+  const t = String(table).trim();
+  return /^\d/.test(t) ? `Table ${t}` : t;
+}
+
 /** `Table 7 · Ada`, `Pickup · Ada`, `Delivery · Ada`; `No name` when missing. */
 export function servingLabel(input: ServingLabelInput): string {
   const first = firstNameOf(input.name) ?? NO_NAME;
@@ -41,7 +51,9 @@ export function servingLabel(input: ServingLabelInput): string {
     case 'pay-now':
       return `Counter · ${first}`;
     default:
-      return table ? `Table ${table} · ${first}` : `Dine-in · ${first}`;
+      return table
+        ? `${formatTableLabel(table)} · ${first}`
+        : `Dine-in · ${first}`;
   }
 }
 

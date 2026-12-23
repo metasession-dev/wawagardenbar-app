@@ -31,6 +31,7 @@ import {
   type MenuItemForReconcile,
 } from '@/lib/order-line-totals';
 import type { SelectedCustomization } from '@/lib/customization-validation';
+import { normaliseSitInTable } from '@/lib/sit-in-table';
 
 interface ActionResult<T = unknown> {
   success: boolean;
@@ -314,6 +315,12 @@ export async function expressCreateOrderAction(params: {
   orderType?: 'dine-in' | 'pickup' | 'delivery' | 'pay-now';
   tabId?: string;
   tableNumber?: string;
+  /**
+   * @requirement REQ-146 — "Sit-in & Pay Now": a seated customer who pays at
+   * once. Saved as a paid dine-in order with a required free-text table and
+   * never added to a tab.
+   */
+  sitInPayNow?: boolean;
   paymentMethod?: 'cash' | 'transfer' | 'card';
   paymentReference?: string;
   customerName?: string;
@@ -338,6 +345,32 @@ export async function expressCreateOrderAction(params: {
 
     if (!params.items || params.items.length === 0) {
       return { success: false, error: 'At least one item is required' };
+    }
+
+    // REQ-146: a sit-in pay-now order is a paid dine-in order with a table and
+    // no tab. Checked here, not only on the screen. The Settings > Order
+    // toggles are customer-only, so no order-type setting is consulted.
+    if (params.sitInPayNow) {
+      if (params.tabId) {
+        return {
+          success: false,
+          error: 'A sit-in pay-now order cannot be added to a tab',
+        };
+      }
+      if (params.orderType && params.orderType !== 'dine-in') {
+        return {
+          success: false,
+          error: 'A sit-in pay-now order must be a dine-in order',
+        };
+      }
+      if (!params.paymentMethod) {
+        return { success: false, error: 'Payment method is required' };
+      }
+      const table = normaliseSitInTable(params.tableNumber);
+      if (!table.ok) {
+        return { success: false, error: table.error };
+      }
+      params = { ...params, orderType: 'dine-in', tableNumber: table.value };
     }
 
     // REQ-135 (#1072): a Pickup order stores its time as preferredPickupTime.

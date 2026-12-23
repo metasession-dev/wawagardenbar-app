@@ -108,7 +108,10 @@ test.describe('[REQ-128] refunds', () => {
     await withMongo((db) =>
       db.collection('auditlogs').deleteMany({
         action: { $in: ['refund.requested', 'refund.approved'] },
-        userId: { $in: [new ObjectId(manager.id)] },
+        $or: [
+          { userId: { $in: [new ObjectId(manager.id)] } },
+          { resourceId: { $in: orders.map((o) => o._id.toString()) } },
+        ],
       })
     );
     await restoreSecret();
@@ -272,10 +275,27 @@ test.describe('[REQ-128] refunds', () => {
           })
           .toArray()
       );
+      // Three rows: the customer's own request (written when the WhatsApp
+      // customer asked to cancel; the customer has no email, which the audit
+      // log records under a fallback identity since REQ-143 AC14), the
+      // manager's approval, and the refund the approval opened.
       expect(audit.map((a: any) => a.action).sort()).toEqual([
         'refund.approved',
         'refund.requested',
+        'refund.requested',
       ]);
+      const requested = audit.filter(
+        (a: any) => a.action === 'refund.requested'
+      );
+      expect(
+        requested.filter((a: any) => a.details?.kind === 'request')
+      ).toHaveLength(1);
+      expect(
+        requested.filter((a: any) => a.details?.source === 'request_approval')
+      ).toHaveLength(1);
+      expect(
+        audit.every((a: any) => String(a.userEmail ?? '').length > 0)
+      ).toBe(true);
     } finally {
       await context.close();
     }

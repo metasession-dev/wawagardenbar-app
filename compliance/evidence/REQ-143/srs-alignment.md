@@ -10,21 +10,22 @@ Checked against `docs/SRS.md` at the merge of PR #1217 (fd94e1c1): every item be
 
 ## ACs traced
 
-| AC   | SRS item         | Action this cycle                                               |
-| ---- | ---------------- | --------------------------------------------------------------- |
-| AC1  | REQ-DASH-004     | updated (sound only from the bell; Kitchen Display grid silent) |
-| AC2  | REQ-DASH-009     | added (new)                                                     |
-| AC3  | REQ-DASH-009     | added (new)                                                     |
-| AC4  | REQ-DASH-009     | added (new)                                                     |
-| AC5  | REQ-DASH-009     | added (new)                                                     |
-| AC6  | REQ-DASH-009     | added (new)                                                     |
-| AC7  | REQ-DASH-009     | added (new)                                                     |
-| AC8  | REQ-SETTINGS-009 | added (new)                                                     |
-| AC9  | REQ-DASH-004     | updated (Action needed badge and action line)                   |
-| AC10 | REQ-DASH-003     | updated (no alert for an order past pending/confirmed)          |
-| AC11 | REQ-DASH-010     | added (new)                                                     |
-| AC12 | REQ-DASH-010     | added (new)                                                     |
-| AC13 | REQ-ORDMGT-001   | unchanged (trace only)                                          |
+| AC   | SRS item         | Action this cycle                                                      |
+| ---- | ---------------- | ---------------------------------------------------------------------- |
+| AC1  | REQ-DASH-004     | updated (sound only from the bell; Kitchen Display grid silent)        |
+| AC2  | REQ-DASH-009     | added (new)                                                            |
+| AC3  | REQ-DASH-009     | added (new)                                                            |
+| AC4  | REQ-DASH-009     | added (new)                                                            |
+| AC5  | REQ-DASH-009     | added (new)                                                            |
+| AC6  | REQ-DASH-009     | added (new)                                                            |
+| AC7  | REQ-DASH-009     | added (new)                                                            |
+| AC8  | REQ-SETTINGS-009 | added (new)                                                            |
+| AC9  | REQ-DASH-004     | updated (Action needed badge and action line)                          |
+| AC10 | REQ-DASH-003     | updated (no alert for an order past pending/confirmed)                 |
+| AC11 | REQ-DASH-010     | added (new)                                                            |
+| AC12 | REQ-DASH-010     | added (new)                                                            |
+| AC13 | REQ-ORDMGT-001   | unchanged (trace only)                                                 |
+| AC14 | REQ-AUDIT-001    | updated (audit identity for staff with no email; amendment 2026-12-23) |
 
 ## SRS drift (advisory)
 

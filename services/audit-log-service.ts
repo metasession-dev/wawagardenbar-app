@@ -2,6 +2,7 @@ import { connectDB } from '../lib/mongodb';
 import AuditLogModel from '../models/audit-log-model';
 import { IAuditLog, AuditAction } from '../interfaces/audit-log.interface';
 import { Types } from 'mongoose';
+import { auditIdentity } from '../lib/audit-identity';
 
 export interface CreateAuditLogInput {
   userId: string;
@@ -35,7 +36,9 @@ export class AuditLogService {
 
     const log = await AuditLogModel.create({
       userId: new Types.ObjectId(input.userId),
-      userEmail: input.userEmail,
+      // REQ-143 (AC14): an email is optional for staff; never store an empty value
+      userEmail:
+        input.userEmail?.trim() || auditIdentity({ userId: input.userId }),
       userRole: input.userRole,
       action: input.action,
       resource: input.resource,
@@ -225,7 +228,10 @@ export class AuditLogService {
     });
 
     const logsByUser = byUser.map(
-      (item: { _id: { userId: string; userEmail: string }; count: number }) => ({
+      (item: {
+        _id: { userId: string; userEmail: string };
+        count: number;
+      }) => ({
         userId: item._id.userId.toString(),
         userEmail: item._id.userEmail,
         count: item.count,

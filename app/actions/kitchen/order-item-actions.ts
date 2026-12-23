@@ -29,6 +29,7 @@ import {
   type ItemAction,
   type ItemKitchenStatus,
 } from '@/lib/order-item-status';
+import { auditIdentity } from '@/lib/audit-identity';
 
 export interface ItemActionResult {
   success: boolean;
@@ -138,7 +139,7 @@ export async function updateOrderItemsKitchenStatusAction(
     if (written.matchedCount === 0) return { success: false, error: CHANGED };
 
     // The event always carries the order status (the grid reads it).
-    const actor = session.email || getPrimaryRole(session) || 'unknown';
+    const actor = auditIdentity(session);
     await emitOrderUpdatedEvent(
       orderId,
       { status: loadedStatus, itemStatuses: next },
@@ -167,7 +168,7 @@ export async function updateOrderItemsKitchenStatusAction(
 
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) ?? 'unknown',
       action: 'order.items.kitchen_status',
       resource: 'order',

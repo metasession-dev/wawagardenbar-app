@@ -23,6 +23,8 @@ Extracted from `compliance/plans/REQ-143/implementation-plan.md` §1.
 | AC11 | Processing or cancelling an order acknowledges its alert for every role                    | REQ-DASH-010               | unit + e2e   | state transition                                         |
 | AC12 | Escalation backstop clears alerts of orders moved by other routes                          | REQ-DASH-010               | unit + e2e   | error guessing                                           |
 | AC13 | Orders page behaves as before apart from the alert clearing                                | REQ-ORDMGT-001 (unchanged) | unit + e2e   | risk-based                                               |
+| AC14 | Staff without an email can process orders; audit entry has a non-empty identity            | REQ-AUDIT-001              | unit + e2e   | equivalence partitioning                                 |
 | AC8  | Maximum ring time setting (0 to 120, history, rejected values, admin only, ring times out) | added                      | unit + e2e   | Maximum ring time setting                                |
 | AC10 | No alert for an order already past pending/confirmed                                       | updated                    | unit + e2e   | No alert for an order already past `pending`/`confirmed` |
 | AC13 | Orders page behaves as before apart from the alert clearing                                | unchanged                  | unit + e2e   | Trace only                                               |
+| AC14 | Staff without an email can process orders; audit entry has a non-empty identity            | updated                    | unit + e2e   | Audit identity for staff with no email                   |

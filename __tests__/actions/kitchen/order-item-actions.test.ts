@@ -199,3 +199,24 @@ describe('rejections write nothing', () => {
     );
   });
 });
+
+describe('[REQ-143][AC14] a staff session with no email', () => {
+  it('processes items and writes an audit entry with a non-empty identity', async () => {
+    session.value = {
+      userId: 'u1',
+      name: 'Kitchen Kemi',
+      roles: ['kitchen'],
+      role: 'kitchen',
+    };
+    const r = await act(ID, pick(0), 'preparing', 3);
+    expect(r.success).toBe(true);
+    expect(createLog).toHaveBeenCalledTimes(1);
+    expect(createLog.mock.calls[0][0].userEmail).toBe('Kitchen Kemi');
+  });
+  it('falls back to the user id when the session has no email or name', async () => {
+    session.value = { userId: 'u1', roles: ['kitchen'], role: 'kitchen' };
+    const r = await act(ID, pick(0), 'preparing', 3);
+    expect(r.success).toBe(true);
+    expect(createLog.mock.calls[0][0].userEmail).toBe('user:u1');
+  });
+});

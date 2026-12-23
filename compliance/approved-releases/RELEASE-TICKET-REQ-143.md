@@ -1,6 +1,6 @@
 # Release Ticket: REQ-143 — Staff alert sound rings until acknowledged; per-item kitchen processing (bundle with REQ-144)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** RELEASED
 **Date:** 2026-12-22
 **Requirement ID:** REQ-143
 **Risk Level:** MEDIUM

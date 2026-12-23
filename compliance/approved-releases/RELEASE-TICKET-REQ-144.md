@@ -1,6 +1,6 @@
 # Release Ticket: REQ-144 — Process individual items on the Kitchen Display (bundle with REQ-143)
 
-**Status:** TESTED - PENDING SIGN-OFF
+**Status:** RELEASED
 **Date:** 2026-12-22
 **Requirement ID:** REQ-144
 **Risk Level:** MEDIUM
@@ -39,3 +39,5 @@ To be completed at Stage 3.
 - New e2e specs passed locally against a disposable database; CI has not yet run them (the feature e2e job did not run on PR #1217 or on `develop`). They run on the release PR critical-tier gate.
 - Not run anywhere yet: `whatsapp-order-tracking`, the inventory delta specs and `inventory-deduction-checkout` (they need data the local database lacked).
 - Details: `compliance/evidence/REQ-144/test-execution-summary.md`.
+**Release PR:** #1219
+**Released with bundle:** REQ-143 (closed out 2026-12-23)

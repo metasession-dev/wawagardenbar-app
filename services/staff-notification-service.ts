@@ -17,6 +17,7 @@ import StaffNotificationModel, {
   type StaffNotificationRefModel,
 } from '@/models/staff-notification-model';
 import SystemSettingsModel from '@/models/system-settings-model';
+import OrderModel from '@/models/order-model';
 import UserModel from '@/models/user-model';
 import { STAFF_ROLES } from '@/interfaces/user.interface';
 import { WhatsAppService } from '@/lib/whatsapp';
@@ -28,17 +29,26 @@ import {
   dueLevels,
   isInQuietHours,
   mergeStaffAlertRules,
+  mergeStaffAlertSoundSettings,
+  parseMaxRingMinutes,
   minutesWaiting,
   resolveRecipients,
   staffAlertPath,
+  STAFF_ALERT_ACTIONS,
   STAFF_ALERT_LABELS,
   type AlertRecipientCandidate,
+  type StaffAlertSoundSettings,
   type StaffAlertRules,
   type StaffAlertType,
   type StaffViewer,
 } from '@/lib/staff-alerts/staff-alert-rules';
 
 const RULES_KEY = 'staff-alert-rules';
+const SOUND_KEY = 'staff-alert-sound';
+/** REQ-143 — `acknowledgedBy` for an alert cleared by the escalation backstop, not by a person. */
+export const ORDER_PROCESSED_ACTOR = 'system:order-processed';
+/** An order alert is only needed while the order has not been started. */
+const ORDER_NOT_STARTED = ['pending', 'confirmed'];
 const ESCALATION_BATCH = 200;
 
 export interface StaffNotificationView {
@@ -46,6 +56,8 @@ export interface StaffNotificationView {
   type: StaffAlertType;
   title: string;
   link: string;
+  /** REQ-143 — what staff must do, shown under the title; the title itself is unchanged. */
+  action: string;
   createdAt: string;
   minutesWaiting: number;
 }
@@ -73,12 +85,13 @@ function toView(doc: IStaffNotification, now: Date): StaffNotificationView {
     type: doc.type,
     title: doc.title,
     link: doc.link,
+    action: STAFF_ALERT_ACTIONS[doc.type],
     createdAt: new Date(doc.createdAt).toISOString(),
     minutesWaiting: minutesWaiting(new Date(doc.createdAt), now),
   };
 }
 
-async function emitPoke(id: string, type: StaffAlertType): Promise<void> {
+async function emitPoke(id: string, type: string): Promise<void> {
   try {
     // The payload carries no content: clients refetch through an authenticated,
     // role-scoped action (R-66), so the open socket room leaks nothing.
@@ -156,6 +169,48 @@ export class StaffNotificationService {
       .sort((a, b) => a.label.localeCompare(b.label));
   }
 
+  // ---- alert sound settings (REQ-SETTINGS-009) ----
+
+  static async getSoundSettings(): Promise<StaffAlertSoundSettings> {
+    await connectDB();
+    const setting = await SystemSettingsModel.findOne({ key: SOUND_KEY });
+    return mergeStaffAlertSoundSettings(setting?.value);
+  }
+
+  /** Validate and save the maximum ring time, keeping history. Rejects bad values, never clamps. */
+  static async updateSoundSettings(
+    input: { maxRingMinutes: unknown },
+    adminUserId: string
+  ): Promise<
+    | { ok: true; settings: StaffAlertSoundSettings }
+    | { ok: false; message: string }
+  > {
+    const parsed = parseMaxRingMinutes(input?.maxRingMinutes);
+    if (!parsed.ok) return parsed;
+    await connectDB();
+    const value: StaffAlertSoundSettings = { maxRingMinutes: parsed.value };
+    await SystemSettingsModel.findOneAndUpdate(
+      { key: SOUND_KEY },
+      {
+        $set: {
+          value,
+          updatedBy: new Types.ObjectId(adminUserId),
+          updatedAt: new Date(),
+        },
+        $push: {
+          changeHistory: {
+            value,
+            changedBy: new Types.ObjectId(adminUserId),
+            changedAt: new Date(),
+            reason: 'Alert sound settings updated',
+          },
+        },
+      },
+      { upsert: true, new: true }
+    );
+    return { ok: true, settings: value };
+  }
+
   // ---- raise (REQ-DASH-003) ----
 
   /**
@@ -206,8 +261,12 @@ export class StaffNotificationService {
     _id: unknown;
     orderNumber?: string;
     origin?: string;
+    status?: string;
   }): Promise<void> {
     if (order.origin !== 'customer') return;
+    // REQ-143 (REQ-DASH-003) — an order staff have already started, finished or
+    // cancelled needs no alert. A missing status is treated as not started.
+    if (order.status && !ORDER_NOT_STARTED.includes(order.status)) return;
     await this.raise('order', {
       refModel: 'Order',
       refId: String(order._id),
@@ -268,6 +327,8 @@ export class StaffNotificationService {
       { _id: id, ...viewerFilter(viewer) },
       { $set: { acknowledgedAt: now, acknowledgedBy: viewer.id } }
     );
+    // REQ-143 — tell other devices at once so they stop ringing (R-66: no content).
+    if (updated) void emitPoke(id, String(updated.type ?? 'ack'));
     return Boolean(updated);
   }
 
@@ -280,7 +341,9 @@ export class StaffNotificationService {
       viewerFilter(viewer),
       { $set: { acknowledgedAt: now, acknowledgedBy: viewer.id } }
     );
-    return result.modifiedCount ?? 0;
+    const changed = result.modifiedCount ?? 0;
+    if (changed > 0) void emitPoke('all', 'ack');
+    return changed;
   }
 
   /** REQ-DASH-004 — opening the linked item acknowledges it. */
@@ -294,7 +357,86 @@ export class StaffNotificationService {
       { refId, ...viewerFilter(viewer) },
       { $set: { acknowledgedAt: now, acknowledgedBy: viewer.id } }
     );
-    return result.modifiedCount ?? 0;
+    const changed = result.modifiedCount ?? 0;
+    if (changed > 0) void emitPoke(refId, 'ack');
+    return changed;
+  }
+
+  /**
+   * REQ-143 (REQ-DASH-010) — an order was processed, so its order alerts are no
+   * longer needed. Server-only and NOT role-scoped: staff of any role may be the
+   * one who processes the order. `actor` is the acting user's id, or
+   * `ORDER_PROCESSED_ACTOR` from the escalation backstop. Never throws: it must
+   * not fail the order action that calls it.
+   */
+  static async acknowledgeForOrder(
+    orderId: string,
+    actor: string,
+    now: Date = new Date()
+  ): Promise<number> {
+    try {
+      await connectDB();
+      const result = await StaffNotificationModel.updateMany(
+        {
+          type: 'order',
+          refModel: 'Order',
+          refId: String(orderId),
+          acknowledgedAt: null,
+        },
+        { $set: { acknowledgedAt: now, acknowledgedBy: actor } }
+      );
+      const changed = result.modifiedCount ?? 0;
+      if (changed > 0) void emitPoke(String(orderId), 'order');
+      return changed;
+    } catch (error) {
+      console.error('[StaffNotification] acknowledgeForOrder failed:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * REQ-143 (REQ-DASH-010) — the backstop for every route that is not a staff
+   * action (customer cancel, expiry job, payment failure, tab and refund flows):
+   * unacknowledged order alerts whose order exists and is no longer
+   * `pending`/`confirmed` are acknowledged before anything is sent. An order
+   * that cannot be found is left alone. Never throws.
+   */
+  private static async acknowledgeProcessedOrderAlerts(): Promise<number> {
+    try {
+      const open = await StaffNotificationModel.find({
+        acknowledgedAt: null,
+        type: 'order',
+        refModel: 'Order',
+      })
+        .sort({ createdAt: 1 })
+        .limit(ESCALATION_BATCH)
+        .lean<IStaffNotification[]>();
+      const ids = [
+        ...new Set(
+          open.map((n) => n.refId).filter((id) => Types.ObjectId.isValid(id))
+        ),
+      ];
+      if (ids.length === 0) return 0;
+      const orders = await OrderModel.find({ _id: { $in: ids } })
+        .select('status')
+        .lean<Array<{ _id: unknown; status?: string }>>();
+      let cleared = 0;
+      for (const o of orders) {
+        if (o.status && !ORDER_NOT_STARTED.includes(o.status)) {
+          cleared += await this.acknowledgeForOrder(
+            String(o._id),
+            ORDER_PROCESSED_ACTOR
+          );
+        }
+      }
+      return cleared;
+    } catch (error) {
+      console.error(
+        '[StaffNotification] order-processed backstop failed:',
+        error
+      );
+      return 0;
+    }
   }
 
   // ---- escalation (REQ-WA-014) ----
@@ -312,6 +454,8 @@ export class StaffNotificationService {
     let checked = 0;
     try {
       await connectDB();
+      // REQ-143 — clear alerts for orders already being worked on before any send.
+      await this.acknowledgeProcessedOrderAlerts();
       const pending = await StaffNotificationModel.find({
         acknowledgedAt: null,
         escalationLevel: { $lt: 2 },

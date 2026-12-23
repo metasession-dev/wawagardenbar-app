@@ -20,6 +20,8 @@ const N = vi.hoisted(() => ({
   acknowledgeByRef: vi.fn(),
   getRules: vi.fn(),
   updateRules: vi.fn(),
+  getSoundSettings: vi.fn().mockResolvedValue({ maxRingMinutes: 0 }),
+  updateSoundSettings: vi.fn(),
 }));
 vi.mock('@/services/staff-notification-service', () => ({
   StaffNotificationService: N,
@@ -121,7 +123,7 @@ describe('AC2: reads are scoped to the caller roles', () => {
     });
     expect(r).toEqual({
       success: true,
-      data: { items: [{ id: 'n1' }], count: 7 },
+      data: { items: [{ id: 'n1' }], count: 7, maxRingMinutes: 0 },
     });
     expect(N.listForViewer).toHaveBeenCalledWith(
       { id: 'u1', roles: expect.arrayContaining(['csr', 'manager']) },

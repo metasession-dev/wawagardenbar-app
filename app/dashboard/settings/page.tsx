@@ -2,6 +2,7 @@ import { SettingsService } from '@/services';
 import { SystemSettingsService } from '@/services/system-settings-service';
 import { StaffNotificationService } from '@/services/staff-notification-service';
 import { StaffAlertRulesForm } from '@/components/features/admin/staff-alert-rules-form';
+import { AlertSoundSettingsForm } from '@/components/features/admin/alert-sound-settings-form';
 import { WhatsAppNotificationSwitches } from '@/components/features/admin/whatsapp-notification-switches';
 import {
   Card,
@@ -69,12 +70,15 @@ export default async function SettingsPage() {
   ]);
 
   // REQ-122 — staff alert rules and the staff list for the named-users picker
-  const [staffAlertRules, staffOptions, whatsAppSwitches] = await Promise.all([
-    StaffNotificationService.getRules(),
-    StaffNotificationService.listStaffOptions(),
-    // REQ-125 — admin switches for WhatsApp notifications
-    SystemSettingsService.getWhatsAppNotificationSwitches(),
-  ]);
+  const [staffAlertRules, staffOptions, whatsAppSwitches, alertSoundSettings] =
+    await Promise.all([
+      StaffNotificationService.getRules(),
+      StaffNotificationService.listStaffOptions(),
+      // REQ-125 — admin switches for WhatsApp notifications
+      SystemSettingsService.getWhatsAppNotificationSwitches(),
+      // REQ-143 — maximum ring time for the alert sound
+      StaffNotificationService.getSoundSettings(),
+    ]);
 
   // REQ-131 — the Messaging health link is for admin and super-admin only.
   const viewer = await getCurrentSession();
@@ -270,6 +274,9 @@ export default async function SettingsPage() {
 
       {/* REQ-125 — WhatsApp message switches (Settings, Notifications) */}
       <WhatsAppNotificationSwitches initialSettings={whatsAppSwitches} />
+
+      {/* REQ-143 — Alert sound: maximum ring time */}
+      <AlertSoundSettingsForm initialSettings={alertSoundSettings} />
 
       {/* REQ-122 — Staff alerts (Settings, Notifications) */}
       <StaffAlertRulesForm

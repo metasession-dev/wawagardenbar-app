@@ -139,15 +139,17 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-AUTHA-008    | Staff alert number with WhatsApp PIN verification and consent                                                                                      | Must     | regression | `models/user-model.ts`, `send-whatsapp-pin.ts`; REQ-122                                                                                                  |
 | REQ-DASH-001     | Super-admin dashboard overview stats                                                                                                               | Should   | regression | `app/dashboard/page.tsx:53`; REQ-007                                                                                                                     |
 | REQ-DASH-002     | Admin redirected from `/dashboard` to `/orders`                                                                                                    | Must     | smoke      | `app/dashboard/page.tsx:303`                                                                                                                             |
-| REQ-DASH-003     | Staff notification model and raise rules (paid customer orders, support)                                                                           | Must     | regression | `models/staff-notification-model.ts`, `services/staff-notification-service.ts`; REQ-122, REQ-131 (messaging_health alert type)                           |
-| REQ-DASH-004     | Dashboard bell: live count, sound, toast, tab badge, acknowledge                                                                                   | Must     | regression | `app/dashboard/layout.tsx`; REQ-122                                                                                                                      |
+| REQ-DASH-003     | Staff notification model and raise rules (paid customer orders not yet started, support)                                                           | Must     | regression | `models/staff-notification-model.ts`, `services/staff-notification-service.ts`; REQ-122, REQ-131 (messaging_health alert type), REQ-143                  |
+| REQ-DASH-004     | Dashboard bell: live count, the only alert sound, action badge, toast, tab badge, acknowledge                                                      | Must     | regression | `app/dashboard/layout.tsx`; REQ-122, REQ-143                                                                                                             |
 | REQ-DASH-005     | Needs-attention panel on the dashboard overview and the orders landing page                                                                        | Should   | regression | `app/dashboard/page.tsx`, `app/dashboard/orders/page.tsx`; REQ-122                                                                                       |
 | REQ-DASH-006     | On-shift toggle in the top bar                                                                                                                     | Should   | regression | `app/dashboard/layout.tsx`; REQ-122                                                                                                                      |
 | REQ-DASH-007     | Dashboard menu shows a Support link to the roles that can open the Support queue                                                                   | Should   | critical   | `components/features/admin/dashboard-nav.tsx`, `app/dashboard/support/layout.tsx`; REQ-130                                                               |
 | REQ-DASH-008     | Admin success and error messages are shown as visible toasts                                                                                       | Should   | regression | `lib/admin-toast.ts`, `components/shared/providers.tsx`; #1043                                                                                           |
+| REQ-DASH-009     | Alert sound rings until acknowledged: hidden tab, rings at load, silence, sound-off control, maximum ring time                                     | Must     | regression | `components/features/admin/staff-notification-bell.tsx`, `lib/staff-alerts/alert-ring.ts`, `hooks/use-alert-ring.ts`; REQ-143                            |
+| REQ-DASH-010     | Order alert cleared when the order is processed (staff actions at once; other routes by the escalation backstop)                                   | Must     | regression | `app/actions/admin/order-management-actions.ts`, `services/staff-notification-service.ts`; REQ-143                                                       |
 | REQ-ORDMGT-001   | Order queue with filters + real-time                                                                                                               | Must     | smoke      | `app/dashboard/orders/page.tsx`, `order-management-actions.ts:42`                                                                                        |
 | REQ-ORDMGT-002   | Order detail: timeline, payment, actions                                                                                                           | Should   | regression | `app/dashboard/orders/[orderId]/page.tsx`                                                                                                                |
-| REQ-ORDMGT-003   | Edit order items (unpaid only)                                                                                                                     | Should   | regression | `app/actions/admin/order-edit-actions.ts:33`                                                                                                             |
+| REQ-ORDMGT-003   | Edit order items (unpaid only); unchanged items keep their kitchen state                                                                           | Should   | regression | `app/actions/admin/order-edit-actions.ts:33`; REQ-144                                                                                                    |
 | REQ-ORDMGT-004   | Price override with reason → audit                                                                                                                 | Should   | regression | `payment-actions.ts:129`                                                                                                                                 |
 | REQ-ORDMGT-005   | Cancel order: reason required, paid blocked                                                                                                        | Should   | regression | `order-management-actions.ts`                                                                                                                            |
 | REQ-ORDMGT-006   | Manual payment recording                                                                                                                           | Should   | regression | `order-payment-actions.ts:16`                                                                                                                            |
@@ -184,6 +186,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-KITCHEN-009  | Kitchen and live queues show staff orders and paid customer orders only (paid-only gate)                                                           | Must     | regression | `services/order-service.ts`, `app/dashboard/kitchen*`, `order-management-actions.ts`; REQ-123                                                            |
 | REQ-KITCHEN-010  | Serving check header (Table N · FirstName) on kitchen, order card and queue                                                                        | Must     | regression | `lib/serving-label.ts`, `kitchen-order-card.tsx`, `order-card.tsx`, `order-queue.tsx`; REQ-124                                                           |
 | REQ-KITCHEN-011  | Delivery address and instructions on the kitchen card                                                                                              | Should   | regression | `components/features/kitchen/kitchen-order-card.tsx`; REQ-124                                                                                            |
+| REQ-KITCHEN-012  | Kitchen Display: select individual items and process only those; order status follows the items                                                    | Must     | regression | `components/features/kitchen/kitchen-order-card.tsx`, `app/actions/kitchen/order-item-actions.ts`, `lib/order-item-status.ts`; REQ-144                   |
 | REQ-MENUMGT-001  | Menu item list + stats (super-admin)                                                                                                               | Should   | regression | `app/dashboard/menu/page.tsx`                                                                                                                            |
 | REQ-MENUMGT-002  | Create menu item (+ optional inventory)                                                                                                            | Should   | regression | `app/actions/admin/menu-actions.ts:60`                                                                                                                   |
 | REQ-MENUMGT-003  | Edit item incl. customization inventory links                                                                                                      | Should   | regression | `menu/[itemId]/edit/page.tsx`; REQ-030                                                                                                                   |
@@ -248,6 +251,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-SETTINGS-006 | Staff alert rules with defaults and quiet hours                                                                                                    | Should   | regression | `notification-settings-form.tsx`, `services/system-settings-service.ts`; REQ-122                                                                         |
 | REQ-SETTINGS-007 | WhatsApp message switches in Settings, each with purpose, importance and consequences; admin-only, audited                                         | Must     | regression | `components/features/admin/*`, `services/system-settings-service.ts`; REQ-125                                                                            |
 | REQ-SETTINGS-008 | WhatsApp as an admin notification channel for the daily incident summary and incident alerts                                                       | Should   | regression | `components/features/admin/notification-settings-form.tsx`, `services/system-settings-service.ts`, `lib/scheduled-jobs.ts`; REQ-131                      |
+| REQ-SETTINGS-009 | Maximum ring time for the staff alert sound (0 = until acknowledged), admin-only, with history                                                     | Should   | regression | `components/features/admin/alert-sound-settings-form.tsx`, `services/staff-notification-service.ts`; REQ-143                                             |
 | REQ-AUDIT-001    | Admin actions appear in audit log                                                                                                                  | Should   | regression | `app/dashboard/audit-logs/page.tsx`, `AuditLogService`                                                                                                   |
 | REQ-API-001      | Public API requires valid key (401)                                                                                                                | Must     | smoke      | `lib/api-key-validator.ts:39`; REQ-007                                                                                                                   |
 | REQ-API-002      | Insufficient scope → 403                                                                                                                           | Must     | smoke      | `api-key-validator.ts`                                                                                                                                   |
@@ -844,19 +848,22 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 #### REQ-DASH-003 — Staff notification model and raise rules · **Must** · regression
 
-**Source:** `models/staff-notification-model.ts`, `services/staff-notification-service.ts`, `services/order-service.ts` (`updatePaymentStatus`), `services/support-ticket-service.ts`; cross-ref REQ-122.
-**Behaviour:** `StaffNotificationService.raise(type, ref, title)` creates a notification (type order, booking, event, support, refund or system; target roles and users; acknowledgement fields; escalation level) according to the rule for that type. It is called when a customer-origin order becomes paid and when a support ticket is created or receives a customer reply. Staff-created orders raise nothing. Booking and refund callers arrive with their own REQs.
+**Source:** `models/staff-notification-model.ts`, `services/staff-notification-service.ts` (`raiseForPaidOrder`), `services/order-service.ts` (`markOrderPaid`), `services/support-ticket-service.ts`; cross-ref REQ-122, REQ-143.
+**Behaviour:** `StaffNotificationService.raise(type, ref, title)` creates a notification (type order, booking, event, support, refund or system; target roles and users; acknowledgement fields; escalation level) according to the rule for that type. It is called when a customer-origin order becomes paid and when a support ticket is created or receives a customer reply. Staff-created orders raise nothing. A paid customer order raises an alert only while its status is still `pending` or `confirmed`: an order staff have already started, finished or cancelled needs no alert (REQ-143). Booking and refund callers arrive with their own REQs.
 
-- **Given** a customer-origin order becomes paid, **Then** one notification is raised for the order rule's roles.
+- **Given** a customer-origin order in `pending` or `confirmed` becomes paid, **Then** one notification is raised for the order rule's roles.
+- **Given** a customer-origin order already in `preparing`, `ready`, `completed` or `cancelled` becomes paid, **Then** no notification is raised.
 - **Given** a staff-created order is paid, **Then** no notification is raised.
 - **Given** a customer reply on a support ticket, **Then** one support notification is raised.
 
 #### REQ-DASH-004 — Dashboard bell, sound and acknowledge · **Must** · regression
 
-**Source:** `app/dashboard/layout.tsx`, `lib/socket-emit-helper.ts`; cross-ref REQ-122.
-**Behaviour:** The top bar shows a bell with the user's unread count (any of their roles in `targetRoles`, or their id in `targetUserIds`). A new alert is signalled live over the `staff-notification` socket event (an id and a type only; the content is fetched through an authenticated, role-scoped action, and the list also refreshes every 30 seconds). The bell then plays `/sounds/new-order.mp3` and shows a toast for an alert that is new to that user, and prefixes the tab title with `(n)`. Opening the linked item, from the bell or directly, acknowledges it. The dropdown lists title, age and link, with Acknowledge and Acknowledge all; opening the linked item also acknowledges it.
+**Source:** `app/dashboard/layout.tsx`, `components/features/admin/staff-notification-bell.tsx`, `lib/socket-emit-helper.ts`, `lib/staff-alerts/staff-alert-rules.ts` (`STAFF_ALERT_ACTIONS`); cross-ref REQ-122, REQ-143.
+**Behaviour:** The top bar of every dashboard page (the Kitchen Display included) shows a bell with the user's unread count (any of their roles in `targetRoles`, or their id in `targetUserIds`). A new alert is signalled live over the `staff-notification` socket event (an id and a type only; the content is fetched through an authenticated, role-scoped action, and the list also refreshes every 30 seconds, also while the tab is hidden). The bell is the only place that plays an alert sound, for every alert type; how it rings is REQ-DASH-009. The Kitchen Display flashes a new order card but makes no sound of its own. The bell shows a toast for an alert that is new to that tab and prefixes the tab title with `(n)`. Each unacknowledged alert in the list (and in the needs-attention panel) shows an "Action needed" badge, a one-line action for its type (order: "Start preparing this paid order"; booking: "Confirm or decline this booking request"; event: "Reply to this event request"; support: "Reply to the customer"; refund: "Approve or reject this refund"; system: "Check this system problem") and its title as secondary text. The stored title and the WhatsApp `staff_alert` label are unchanged. The dropdown lists title, age and link, with Acknowledge and Acknowledge all. Opening the linked item, from the bell or directly, acknowledges it. Every acknowledgement emits a `staff-notification` signal, so other devices refresh at once.
 
 - **Given** a csr on the dashboard, **When** a customer order is paid, **Then** the bell count increases, a toast shows and the item links to the order.
+- **Given** a kitchen user on `/dashboard/kitchen-display`, **When** a customer order is paid, **Then** the new card flashes, the bell rings, and no other audio element plays.
+- **Given** an unacknowledged order alert, **When** the user opens the bell, **Then** it shows "Action needed" and "Start preparing this paid order".
 - **Given** an unacknowledged item, **When** the user opens its link, **Then** it is acknowledged.
 
 #### REQ-DASH-005 — Needs-attention panel · **Should** · regression
@@ -892,6 +899,30 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 - **Given** an admin changes their password, revokes an API key or saves notification settings, **When** the action finishes, **Then** a toast with the success or error message is visible.
 
+#### REQ-DASH-009 — Alert sound rings until acknowledged · **Must** · regression
+
+**Source:** `components/features/admin/staff-notification-bell.tsx`, `lib/staff-alerts/alert-ring.ts`, `hooks/use-alert-ring.ts`, `hooks/use-staff-notifications.ts`; cross-ref REQ-143, REQ-SETTINGS-009.
+**Behaviour:** While the user has at least one unacknowledged alert, the bell's sound (`/sounds/new-order.mp3`, 7.8 s) repeats until every alert is acknowledged, the user silences it, or the maximum ring time (REQ-SETTINGS-009) has passed in that tab. One audio element per tab plays it, so several alerts never overlap. Alerts already waiting when a page loads ring too. The ring works while the tab is hidden or the window is minimised, once sound has been enabled in that tab. The sound repeats from the audio element's end event, not from timers, and the list keeps polling in the background. When the browser blocks audio, the top bar shows "Alert sound off — click to enable" until the user clicks it or interacts with the page; then a waiting alert starts ringing. While ringing, a Silence button next to the bell stops the sound in that tab without acknowledging anything; a newer alert rings again. The tab title shows 🔔 while ringing. The ring stops within one clip after the last alert is acknowledged, on this device or another. Each open dashboard tab rings. A tab the browser has frozen or discarded, or a closed browser, cannot ring; WhatsApp escalation (REQ-WA-014) remains the backstop.
+
+- **Given** an unacknowledged alert and sound enabled, **When** 10 seconds pass, **Then** the sound is still repeating.
+- **Given** two unacknowledged alerts, **Then** only one sound plays at a time.
+- **Given** a ringing bell, **When** the user acknowledges the last alert, **Then** the sound stops within one clip.
+- **Given** two devices showing the same alert, **When** it is acknowledged on one, **Then** the other stops ringing on the socket signal.
+- **Given** an unacknowledged alert when a dashboard page loads, **When** sound is enabled, **Then** it rings.
+- **Given** the dashboard tab is hidden and sound was enabled, **When** a new alert is raised, **Then** the tab starts ringing.
+- **Given** the browser blocked audio, **When** an alert is waiting, **Then** the sound-off control shows; **When** it is clicked, **Then** the alert rings and the control disappears.
+- **Given** a ringing bell, **When** Silence is pressed, **Then** the sound stops and the count is unchanged; **When** a newer alert arrives, **Then** it rings.
+
+#### REQ-DASH-010 — Order alert cleared when the order is processed · **Must** · regression
+
+**Source:** `app/actions/admin/order-management-actions.ts` (`updateOrderStatusAction`, `batchUpdateOrdersAction`, `cancelOrderAction`), `services/staff-notification-service.ts` (`acknowledgeForOrder`, `runEscalation`); cross-ref REQ-143, REQ-WA-014.
+**Behaviour:** When staff move an order to `preparing`, `ready`, `completed` or `cancelled` from the Kitchen Display (whole order or per item, REQ-KITCHEN-012), the orders page, a batch action or the cancel dialog, its unacknowledged order alerts are acknowledged after the change is saved. This applies whatever the acting user's roles. `acknowledgedBy` holds the acting user's id, every device stops ringing, and no further WhatsApp escalation is sent. An order moved past `pending`/`confirmed` by any other route (customer cancel, expiry job, payment failure, tab or refund flows) has its alerts acknowledged as `system:order-processed` by the escalation run (every minute), before any WhatsApp is sent for it. A failed status change clears nothing, and the clearing never fails a status change.
+
+- **Given** an order with an open alert, **When** a kitchen user starts it on the Kitchen Display, **Then** the alert disappears from every user's bell and no WhatsApp escalation is sent.
+- **Given** an order with an open alert for kitchen and csr, **When** an admin cancels it on the orders page, **Then** the alert is acknowledged.
+- **Given** an open alert whose order the customer cancelled, **When** the escalation run happens, **Then** the alert is acknowledged as `system:order-processed` and no WhatsApp is sent.
+- **Given** a status change rejected by the transition table, **Then** the alert stays open.
+
 ---
 
 ## Feature Area 10 — Order Management (ORDMGT)
@@ -913,9 +944,10 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 #### REQ-ORDMGT-003 — Edit order items · **Should** · regression
 
-**Source:** `app/actions/admin/order-edit-actions.ts:33` (unpaid-only :47; available-item check :78; customization validation :103)
+**Source:** `app/actions/admin/order-edit-actions.ts:33` (unpaid-only :47; available-item check :78; customization validation :103); cross-ref REQ-144.
 
 - **Given** an unpaid order, **When** the admin adds/removes an item, **Then** totals recompute; **Given** a paid order, **When** edit is attempted, **Then** it is blocked with "cannot edit paid orders".
+- **Given** an order with per-item kitchen progress (REQ-KITCHEN-012), **When** its items are edited, **Then** each kept item (same menu item and portion) keeps its kitchen state and each new item is "Not started".
 
 #### REQ-ORDMGT-004 — Price override · **Should** · regression
 
@@ -1234,6 +1266,19 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 **Behaviour:** A delivery order's kitchen card shows the delivery address and delivery instructions.
 
 - **Given** a delivery order, **When** the kitchen card renders, **Then** the address and instructions are visible.
+
+#### REQ-KITCHEN-012 — Process individual items on the Kitchen Display · **Must** · regression
+
+**Source:** `components/features/kitchen/kitchen-order-card.tsx`, `app/actions/kitchen/order-item-actions.ts`, `lib/order-item-status.ts`, `models/order-model.ts` (`items[].kitchenStatus`); cross-ref REQ-144, REQ-DASH-010.
+**Behaviour:** On a Kitchen Display order card, each item has a checkbox and a status badge: "Not started", "Preparing" or "Ready". Staff tick items and press "Start selected (n)" (only for items not started) or "Ready selected (n)" (only for items preparing); "Select all" ticks every item that can take the next step. Only the selected items change. The order follows its items: it becomes `preparing` when its first item starts and `ready` when its last item is ready. That change goes through the normal order status change, so status history, the audit log, the customer status message (once per status) and REQ-DASH-010 apply once, never per item. Completion stays an order-level step. The existing order-level buttons work as before; an order-level Mark Ready or a later status shows every item as ready. An order with no per-item progress, including orders created before this feature, shows every item at the order's state. Item state is stored on the order and shown the same after a reload and on other displays. An action based on an out-of-date view (items edited or advanced elsewhere) is rejected with "This order changed, refresh and try again" and changes nothing. Roles: csr, kitchen, manager, admin, super-admin. The orders page is unchanged.
+
+- **Given** a confirmed order with items A and B, **When** staff select A and press Start selected, **Then** A shows Preparing, B shows Not started and the order is `preparing`.
+- **Given** A preparing and B not started, **When** staff ready A, **Then** the order stays `preparing`; **When** B is started and readied, **Then** the order is `ready`.
+- **Given** an order with some items preparing, **When** staff press the order-level Mark Ready, **Then** every item shows Ready.
+- **Given** an order created before this feature, **When** it is started per item, **Then** it renders and the other items show Not started.
+- **Given** two Kitchen Displays, **When** an item is started on one, **Then** the other shows it after the update event.
+- **Given** a stale card, **When** staff act on an item that was edited away, **Then** the action is rejected and nothing changes.
+- **Given** item progress on an order, **When** a customer is messaged, **Then** it is only for order-level status changes, once per status.
 
 ---
 
@@ -1799,6 +1844,16 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 - **Given** an admin account with only the legacy `role: admin`, **Then** it receives the summary like an account with `roles: [admin]`.
 - **Given** a csr or customer session, **When** they call the settings action, **Then** it is rejected.
 
+#### REQ-SETTINGS-009 — Maximum ring time for the staff alert sound · **Should** · regression
+
+**Source:** `components/features/admin/alert-sound-settings-form.tsx`, `app/actions/staff-notifications/staff-notification-actions.ts`, `services/staff-notification-service.ts` (SystemSettings key `staff-alert-sound`); cross-ref REQ-143, REQ-DASH-009.
+**Behaviour:** Settings has a "Maximum ring time" (whole minutes, 0 to 120; default 0, meaning ring until acknowledged). When it is above 0, a ring that has lasted that long in a tab stops by itself and the alerts stay unacknowledged; a newer alert starts a new ring. Invalid values are rejected with a message and not saved. Every change keeps history (value, user, time). Only admin and super-admin can read or change it through the settings actions; every staff role receives the value with their notification list. The help text states that a frozen or closed browser tab cannot ring.
+
+- **Given** no setting saved, **Then** the ring lasts until acknowledged.
+- **Given** an admin saves 2 minutes, **When** an alert stays unacknowledged for more than 2 minutes in a tab, **Then** that tab stops ringing and the count is unchanged.
+- **Given** an admin enters 121, -1 or 1.5, **Then** it is rejected and the stored value is unchanged.
+- **Given** a csr or kitchen session, **When** they call the settings save action, **Then** it is rejected.
+
 ---
 
 ## Feature Area 20 — Audit Logs (AUDIT)
@@ -1811,6 +1866,7 @@ Replicates the Daily Report's revenue / costs / gross-profit / items shape but s
 **Behaviour:** Admin actions (create/update/delete/approve/cancel across user/menu/order/inventory/expense/reward/settings/tab) write `userId/userEmail/userRole/action/resource/resourceId/details/ipAddress/createdAt`, visible in the audit-logs table (newest first, action-coloured).
 
 - **Given** an admin performs a price override, **When** they open `/dashboard/audit-logs`, **Then** a matching entry appears with the actor, action and timestamp.
+- **Given** a staff member with no email (an email is optional for staff) processes an order, **When** the change is written to the audit log, **Then** the entry records a non-empty identity (email, then name, then phone, then `user:<id>`) and the change completes without an error. (REQ-143 AC14)
 
 ---
 

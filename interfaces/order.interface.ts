@@ -65,6 +65,13 @@ export interface IOrderItem {
   paidAt?: Date;
   /** REQ-139: the partial-payment row (on the tab or order) that paid this line. */
   paidViaPaymentId?: Types.ObjectId;
+  /**
+   * REQ-144 (REQ-KITCHEN-012) — per-item kitchen state. Absent on every order
+   * until the first item action (no schema default on purpose: a default would
+   * make every old and new order look like item mode). Read it only through
+   * `effectiveItemStatuses` in `lib/order-item-status.ts`.
+   */
+  kitchenStatus?: 'pending' | 'preparing' | 'ready';
 }
 
 export interface IDeliveryDetails {

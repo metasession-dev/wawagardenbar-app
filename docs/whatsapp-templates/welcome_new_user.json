@@ -9,7 +9,7 @@
     "example": []
   },
   "body": {
-    "text": "Hi 👋 thanks for reaching out. We're a garden bar + kitchen serving food, drinks and good times. Place an order, book a private event, or chat with our team — we're here from {{1}} to {{2}}.",
+    "text": "Hi 👋 thanks for reaching out. We're a garden bar + kitchen serving food, drinks and good times. Place an order, book a private event, or chat with our team. We're open from {{1}} to {{2}}, so say hello anytime.",
     "example": ["11:00 AM", "11:00 PM"]
   },
   "footer": "Wawa Garden Bar",

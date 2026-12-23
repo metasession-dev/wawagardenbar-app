@@ -1,6 +1,7 @@
 /**
  * @requirement REQ-122 - Needs-attention panel
- * @srs REQ-DASH-005
+ * @requirement REQ-143 - Each item is shown as an action for staff
+ * @srs REQ-DASH-005, REQ-DASH-004
  *
  * Unacknowledged items the caller can see, oldest first, with the minutes each
  * has waited.
@@ -29,12 +30,26 @@ export function NeedsAttentionPanel() {
               key={item.id}
               className="flex items-center justify-between gap-4 py-2"
             >
-              <Link
-                href={item.link}
-                className="truncate text-sm font-medium hover:underline"
-              >
-                {item.title}
-              </Link>
+              <div className="min-w-0">
+                <span
+                  className="mr-2 inline-block rounded bg-destructive px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-destructive-foreground"
+                  data-testid="needs-attention-action-badge"
+                >
+                  Action needed
+                </span>
+                <span
+                  className="text-sm font-semibold"
+                  data-testid="needs-attention-action"
+                >
+                  {item.action}
+                </span>
+                <Link
+                  href={item.link}
+                  className="block truncate text-xs text-muted-foreground hover:underline"
+                >
+                  {item.title}
+                </Link>
+              </div>
               <span
                 className="shrink-0 text-xs text-muted-foreground"
                 data-testid="needs-attention-wait"

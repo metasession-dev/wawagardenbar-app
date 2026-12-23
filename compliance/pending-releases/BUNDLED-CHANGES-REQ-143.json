@@ -1,0 +1,48 @@
+{
+  "approvalRelease": {
+    "version": "REQ-143"
+  },
+  "coreRelease": {
+    "version": "REQ-143"
+  },
+  "generator": {
+    "generatedAt": "2026-12-22T08:05:04Z",
+    "name": "devaudit-installer",
+    "repository": "metasession-dev/wawagardenbar-app",
+    "version": "0.0.0"
+  },
+  "manifestHash": "sha256:361ecffffce5b3fece68a6266cbd22d612e60fb1786139f5e2d66f5f09eefdff",
+  "members": [
+    {
+      "commitFrom": null,
+      "commitTo": null,
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Bundled REQ REQ-144",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": null,
+      "version": "REQ-144"
+    }
+  ],
+  "nonReleaseWorkItems": [
+    {
+      "kind": "housekeeping_commit",
+      "reference": "48e10023",
+      "title": "docs: record the welcome template submissions (production and UAT)"
+    },
+    {
+      "kind": "housekeeping_commit",
+      "reference": "7a7002ce",
+      "title": "docs: reword welcome_new_user so the body does not end with a placeholder"
+    }
+  ],
+  "schemaVersion": 2
+}

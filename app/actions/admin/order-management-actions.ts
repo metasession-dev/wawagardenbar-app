@@ -25,6 +25,7 @@ import InventoryService from '@/services/inventory-service';
 import { deriveBusinessDate } from '@/lib/business-date';
 import { SystemSettingsService } from '@/services/system-settings-service';
 import { notifyOrderStatus } from '@/services/order-status-notifier';
+import { StaffNotificationService } from '@/services/staff-notification-service';
 import { resolveServingInfo } from '@/lib/serving-info';
 import { canTransition } from '@/lib/order-status-transitions';
 import { shouldAutoMarkCash } from '@/lib/order-cash-mark';
@@ -33,6 +34,7 @@ import {
   emitOrderUpdatedEvent,
   emitOrderCancelledEvent,
 } from '@/lib/socket-emit-helper';
+import { auditIdentity } from '@/lib/audit-identity';
 
 export interface ActionResult<T = unknown> {
   success: boolean;
@@ -181,6 +183,8 @@ export async function getOrdersAction(
         portionSize: item.portionSize,
         subtotal: item.subtotal,
         customizations: item.customizations || [],
+        // REQ-144 — per-item kitchen state; undefined until the first item action.
+        kitchenStatus: item.kitchenStatus,
       })),
       total: order.total,
       paymentStatus: order.paymentStatus,
@@ -442,7 +446,7 @@ export async function updateOrderStatusAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) ?? 'unknown',
       action: 'order.update',
       resource: 'order',
@@ -466,6 +470,15 @@ export async function updateOrderStatusAction(
     // change. Batch updates call this action per order, so they are covered.
     // Never throws and never fails the status change.
     await notifyOrderStatus(order._id.toString(), newStatus);
+
+    // REQ-143 (REQ-DASH-010) — the order has been processed, so its staff alert is
+    // no longer needed. After the save only; never throws, never fails the change.
+    if (newStatus !== 'pending' && newStatus !== 'confirmed') {
+      await StaffNotificationService.acknowledgeForOrder(
+        order._id.toString(),
+        session.userId
+      );
+    }
 
     revalidatePath('/dashboard/orders');
     revalidatePath('/dashboard/kitchen-display');
@@ -543,6 +556,11 @@ export async function batchUpdateOrdersAction(
               note: data?.cancelReason || 'Batch cancellation',
             });
             await order.save();
+            // REQ-143 (REQ-DASH-010) — a cancelled order needs no staff alert.
+            await StaffNotificationService.acknowledgeForOrder(
+              orderId,
+              session.userId
+            );
             results.success++;
           } else {
             results.failed++;
@@ -558,7 +576,7 @@ export async function batchUpdateOrdersAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) ?? 'unknown',
       action: 'order.update',
       resource: 'order',
@@ -682,7 +700,7 @@ export async function cancelOrderAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) ?? 'unknown',
       action: 'order.cancel',
       resource: 'order',
@@ -695,6 +713,12 @@ export async function cancelOrderAction(
 
     // Emit Socket.io event
     await emitOrderCancelledEvent(order._id.toString(), reason);
+
+    // REQ-143 (REQ-DASH-010) — a cancelled order needs no staff alert.
+    await StaffNotificationService.acknowledgeForOrder(
+      order._id.toString(),
+      session.userId
+    );
 
     revalidatePath('/dashboard/orders');
     revalidatePath('/dashboard/kitchen-display');
@@ -844,7 +868,7 @@ export async function addOrderNoteAction(
     // Create audit log
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || 'admin',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) || 'admin',
       action: 'order.update' as any,
       resource: 'order',
@@ -906,7 +930,7 @@ export async function toggleOrderReconciliationAction(
 
     await AuditLogService.createLog({
       userId: session.userId,
-      userEmail: session.email || '',
+      userEmail: auditIdentity(session),
       userRole: getPrimaryRole(session) || 'admin',
       action: 'order.update' as any,
       resource: 'order',

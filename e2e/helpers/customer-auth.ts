@@ -229,10 +229,16 @@ export async function seedVerifiedCustomer(opts?: {
     isDefault?: boolean;
   }>;
 }): Promise<SeededCustomerForSession> {
-  const stamp = Date.now().toString(36).slice(-8);
+  // Parallel workers can start two specs in the same millisecond, so the clock
+  // alone is not unique: add random characters to the stamp and the phone.
+  const stamp = `${Date.now().toString(36).slice(-5)}${Math.random()
+    .toString(36)
+    .slice(2, 5)}`;
   const phone =
     opts?.phone ||
-    `+234${Date.now().toString().slice(-9)}${Math.floor(Math.random() * 10)}`;
+    `+234${Date.now().toString().slice(-7)}${Math.floor(Math.random() * 1000)
+      .toString()
+      .padStart(3, '0')}`;
   const email = opts?.email || `e2e-customer-${stamp}@e2e.local`;
   const name = opts?.name || `E2E Customer ${stamp}`;
 

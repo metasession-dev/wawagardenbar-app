@@ -58,6 +58,11 @@ vi.mock('@/services', () => ({
   },
 }));
 
+vi.mock('@/services/staff-notification-service', () => ({
+  StaffNotificationService: {
+    acknowledgeForOrder: vi.fn().mockResolvedValue(0),
+  },
+}));
 vi.mock('@/services/inventory-service', () => ({
   default: {},
 }));
@@ -494,5 +499,36 @@ describe('REQ-132: completing an order keeps an existing payment record (#1118)'
 
     expect(order.paymentStatus).toBe('pending');
     expect(order.paymentMethod).toBe('card');
+  });
+});
+
+describe('[REQ-143][AC14] updateOrderStatusAction with a staff session that has no email', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCookies.mockResolvedValue({});
+    mockGetIronSession.mockResolvedValue({
+      userId: 'kitchen-1',
+      role: 'kitchen',
+    });
+    mockConnectDB.mockResolvedValue(undefined);
+    mockCreateLog.mockResolvedValue(undefined);
+  });
+
+  it('writes the audit entry with a non-empty identity', async () => {
+    const order: Record<string, unknown> = {
+      _id: 'order-1',
+      status: 'confirmed',
+      inventoryDeducted: true,
+      statusHistory: [] as unknown[],
+      save: vi.fn().mockResolvedValue(undefined),
+    };
+    (order.statusHistory as unknown[]).push = vi.fn();
+    mockFindById.mockResolvedValue(order);
+
+    const result = await updateOrderStatusAction('order-1', 'preparing');
+
+    expect(result.success).toBe(true);
+    expect(mockCreateLog).toHaveBeenCalled();
+    expect(mockCreateLog.mock.calls[0][0].userEmail).toBe('user:kitchen-1');
   });
 });

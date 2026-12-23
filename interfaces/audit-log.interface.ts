@@ -14,6 +14,7 @@ export type AuditAction =
   | 'menu.delete'
   | 'inventory.update'
   | 'order.update'
+  | 'order.items.kitchen_status'
   | 'order.cancel'
   | 'order.delete'
   | 'order.manual_payment'

@@ -310,6 +310,65 @@ export const STAFF_ALERT_LABELS: Record<StaffAlertType, string> = {
 };
 
 /**
+ * REQ-143 (REQ-DASH-004) — the in-app action line shown under an alert, so it
+ * reads as something staff must do. `STAFF_ALERT_LABELS` above stays as it is:
+ * it is also the first variable of the approved `staff_alert` WhatsApp template.
+ */
+export const STAFF_ALERT_ACTIONS: Record<StaffAlertType, string> = {
+  order: 'Start preparing this paid order',
+  booking: 'Confirm or decline this booking request',
+  event: 'Reply to this event request',
+  support: 'Reply to the customer',
+  refund: 'Approve or reject this refund',
+  system: 'Check this system problem',
+};
+
+/** REQ-143 (REQ-SETTINGS-009) — the longest the alert sound may be set to ring, in minutes. */
+export const MAX_RING_MINUTES_LIMIT = 120;
+
+/** REQ-143 (REQ-SETTINGS-009) — 0 means ring until the alert is acknowledged. */
+export const DEFAULT_MAX_RING_MINUTES = 0;
+
+export interface StaffAlertSoundSettings {
+  maxRingMinutes: number;
+}
+
+/**
+ * Validate a maximum ring time. Only a whole number from 0 to 120 is accepted:
+ * anything else is rejected, never clamped, so a typo cannot silently mute alerts.
+ */
+export function parseMaxRingMinutes(
+  value: unknown
+): { ok: true; value: number } | { ok: false; message: string } {
+  if (
+    typeof value !== 'number' ||
+    !Number.isInteger(value) ||
+    value < 0 ||
+    value > MAX_RING_MINUTES_LIMIT
+  ) {
+    return {
+      ok: false,
+      message: `Enter a whole number of minutes from 0 to ${MAX_RING_MINUTES_LIMIT}. 0 means ring until acknowledged.`,
+    };
+  }
+  return { ok: true, value };
+}
+
+/** Read the stored sound settings; anything missing or invalid falls back to the default. */
+export function mergeStaffAlertSoundSettings(
+  stored: unknown
+): StaffAlertSoundSettings {
+  const raw =
+    stored && typeof stored === 'object'
+      ? (stored as { maxRingMinutes?: unknown }).maxRingMinutes
+      : undefined;
+  const parsed = parseMaxRingMinutes(raw);
+  return {
+    maxRingMinutes: parsed.ok ? parsed.value : DEFAULT_MAX_RING_MINUTES,
+  };
+}
+
+/**
  * Dashboard path (without a leading slash) that opens an item. The same path
  * fills the `staff_alert` template's URL button (`/dashboard/{{1}}`).
  */

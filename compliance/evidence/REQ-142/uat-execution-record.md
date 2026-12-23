@@ -15,12 +15,12 @@ tested_sha: 32519cae1f3ebd002cef7df9dc800686377a9e0f
 | Build under test (git SHA) | 32519cae1f3ebd002cef7df9dc800686377a9e0f                 |
 | Environment / URL          | UAT, https://wawagardenbar-uat.ostendo.io/               |
 | Executed by                | Claude Code (claude-sonnet-5-5), account UAT super-admin |
-| Reviewed by                | Pending (operator)                                       |
+| Reviewed by                | Ade Thompson                                             |
 | Started                    | 2026-12-19                                               |
 | Finished                   | 2026-12-19                                               |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For an agent-executed run the human reviewer signs:
-I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
+I did not write, review or approve the change under test. Name: Ade Thompson &nbsp; Date: 2026-12-19
 
 ## Operator preparation (initial each before the run starts)
 
@@ -77,12 +77,12 @@ AC1 to AC4 and AC7 are covered by automated tests (see the procedure).
 
 **Recommendation:** [x] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject
 
-**Reviewer decision** (agent-executed runs): [ ] The agent's results are accepted &nbsp; [ ] A manual re-run is required
+**Reviewer decision** (agent-executed runs): [x] The agent's results are accepted &nbsp; [ ] A manual re-run is required
 
 ## Sign-off
 
 | Role                                                        | Name                            | Date       |
 | ----------------------------------------------------------- | ------------------------------- | ---------- |
 | Tester (manual run) or agent executor                       | Claude Code (claude-sonnet-5-5) | 2026-12-19 |
-| Reviewer (agent-executed run; write "n/a" for a manual run) |                                 |            |
-| Operator                                                    |                                 |            |
+| Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson                    | 2026-12-19 |
+| Operator                                                    | Metasession Dev                 | 2026-12-19 |

@@ -188,6 +188,7 @@ describe('AC2 and AC3: reads and acknowledgement are scoped to the caller', () =
         type: 'order',
         title: 'New order WG1',
         link: '/dashboard/orders/o1',
+        action: 'Start preparing this paid order',
         createdAt: '2026-11-16T12:00:00.000Z',
         minutesWaiting: 10,
       },

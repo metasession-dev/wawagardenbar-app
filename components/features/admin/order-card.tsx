@@ -190,7 +190,7 @@ export function OrderCard({
       )}
 
       <CardHeader className={showCheckbox ? 'pl-12' : ''}>
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <div
               className={`w-3 h-3 rounded-full ${getStatusColor(order.status)}`}
@@ -239,7 +239,7 @@ export function OrderCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {showReconciliation && (
               <div
                 className="flex items-center gap-1.5"

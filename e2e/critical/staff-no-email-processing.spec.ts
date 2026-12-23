@@ -99,7 +99,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
   }) => {
     tagTest('REQ-143', 14);
     const o = await seed();
-    const { m, context, page } = await noEmailStaff(browser, ['kitchen']);
+    const { context, page } = await noEmailStaff(browser, ['kitchen']);
     try {
       await page.goto('/dashboard/kitchen-display');
       const c = card(page, o.orderNumber);
@@ -128,7 +128,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
   }) => {
     tagTest('REQ-143', 14);
     const o = await seed();
-    const { m, context, page } = await noEmailStaff(browser, ['kitchen']);
+    const { context, page } = await noEmailStaff(browser, ['kitchen']);
     try {
       await page.goto('/dashboard/kitchen-display');
       const c = card(page, o.orderNumber);
@@ -155,7 +155,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
   }) => {
     tagTest('REQ-143', 14);
     const o = await seed();
-    const { m, context, page } = await noEmailStaff(browser, ['csr']);
+    const { context, page } = await noEmailStaff(browser, ['csr']);
     try {
       await page.goto('/dashboard/orders');
       const oc = page.locator(`[data-order-number="${o.orderNumber}"]`);

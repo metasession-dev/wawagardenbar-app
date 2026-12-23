@@ -3,8 +3,8 @@
  * @srs REQ-AUDIT-001, REQ-KITCHEN-012, REQ-ORDMGT-001
  *
  * An email is optional for staff accounts. The audit entry written for an order
- * or item status change must carry a non-empty identity (the display name, which is the username
- * at admin login, when there is no email), so the change completes without an error and the page
+ * or item status change must carry a non-empty identity (the display name when there is
+ * no email), so the change completes without an error and the page
  * refreshes. Found on UAT, where the kitchen test account has no email: every
  * Kitchen Display action beyond the first and the order-level Start Preparing
  * showed "Failed to update ..." after the change had been saved.
@@ -31,6 +31,10 @@ import {
   type ThrowawayStaff,
 } from '../helpers/staff-roles';
 import { seedKitchenOrder } from '../helpers/staff-alert-seed';
+
+// createStaff gives every throwaway user the name E2E Roles; admin login puts it
+// in the session, so it is what an account with no email is recorded as.
+const STAFF_DISPLAY_NAME = 'E2E Roles';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -111,7 +115,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
         .toBeGreaterThan(0);
       for (const r of await auditRows(o._id, 'order.update')) {
         expect(r.userEmail).toBeTruthy();
-        expect(r.userEmail).toBe(m.username);
+        expect(r.userEmail).toBe(STAFF_DISPLAY_NAME);
       }
       await evidenceShot(page, 'REQ-143', 14, 'start-preparing-no-email');
     } finally {
@@ -139,7 +143,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
       await noErrorToast(page);
       const rows = await auditRows(o._id, 'order.items.kitchen_status');
       expect(rows.length).toBe(2);
-      for (const r of rows) expect(r.userEmail).toBe(m.username);
+      for (const r of rows) expect(r.userEmail).toBe(STAFF_DISPLAY_NAME);
       await evidenceShot(page, 'REQ-143', 14, 'item-ready-no-email');
     } finally {
       await context.close();
@@ -165,7 +169,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
         .poll(async () => (await auditRows(o._id, 'order.update')).length)
         .toBeGreaterThan(0);
       for (const r of await auditRows(o._id, 'order.update'))
-        expect(r.userEmail).toBe(m.username);
+        expect(r.userEmail).toBe(STAFF_DISPLAY_NAME);
       await evidenceShot(page, 'REQ-143', 14, 'orders-page-no-email');
     } finally {
       await context.close();

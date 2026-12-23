@@ -87,11 +87,11 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
   return (
     <>
       {/* Order Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
         {sortedOrders.map((order) => (
           <div
             key={order._id}
-            className={`transition-all duration-300 ${
+            className={`min-w-0 transition-all duration-300 ${
               flashingOrder === order._id ? 'animate-pulse scale-105' : ''
             }`}
           >

@@ -220,10 +220,10 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
   return (
     <Card className={`${getAgeColor()} border-2 transition-all duration-300`}>
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 basis-40">
             <ServingHeader order={order} variant="kitchen" />
-            <h2 className="text-3xl font-bold text-white mb-1">
+            <h2 className="mb-1 break-words text-3xl font-bold text-white">
               {order.orderNumber}
             </h2>
             <div className="flex items-center gap-3 text-gray-300">
@@ -244,7 +244,7 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
               )}
             </div>
           </div>
-          <div className="text-right">
+          <div className="ml-auto shrink-0 text-right">
             {getPriorityBadge()}
             {order.paymentStatus === 'paid' && (
               <div
@@ -312,12 +312,14 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
                     onChange={() => toggleItem(index)}
                   />
                 )}
-                <div className="flex-1">
-                  <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="text-2xl font-bold text-white">
                       {quantityDisplay}
                     </span>
-                    <span className="text-xl text-white">{item.name}</span>
+                    <span className="min-w-0 break-words text-xl text-white">
+                      {item.name}
+                    </span>
                     <Badge
                       variant="outline"
                       className="text-sm text-gray-200"
@@ -347,7 +349,7 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
             <p className="text-lg font-semibold text-yellow-200 mb-1">
               Special Instructions:
             </p>
-            <p className="text-lg text-yellow-100">
+            <p className="break-words text-lg text-yellow-100">
               {order.specialInstructions}
             </p>
           </div>

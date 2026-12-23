@@ -277,9 +277,12 @@ test.describe('[REQ-147] responsive /menu', () => {
     tagTest('REQ-147', 8);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto(`/menu?mainCategory=${seeded.main}`);
-    await card(page, seeded.inItem.id).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
+    // A click before hydration does nothing, so retry until the dialog opens.
+    await expect(async () => {
+      await card(page, seeded.inItem.id).click();
+      await expect(dialog).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
     await expect(
       dialog.getByRole('button', { name: /add to cart/i })
     ).toBeInViewport();
@@ -294,7 +297,10 @@ test.describe('[REQ-147] responsive /menu', () => {
     tagTest('REQ-147', 12);
     await page.setViewportSize(DESKTOP);
     await page.goto(`/menu?mainCategory=${seeded.main}`);
-    await card(page, seeded.inItem.id).click();
+    await expect(async () => {
+      await card(page, seeded.inItem.id).click();
+      await expect(page.getByRole('dialog')).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
     await page
       .getByRole('dialog')
       .getByRole('button', { name: /add to cart/i })

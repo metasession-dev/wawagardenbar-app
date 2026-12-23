@@ -242,8 +242,8 @@ export function ExpenseList({
     <div className="space-y-4">
       {/* Filters */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 items-center gap-2">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <div className="relative w-full flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search description, supplier, reference, amount..."
@@ -254,7 +254,7 @@ export function ExpenseList({
           </div>
 
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Expense type" />
             </SelectTrigger>
             <SelectContent>
@@ -267,7 +267,7 @@ export function ExpenseList({
           </Select>
 
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
@@ -286,7 +286,7 @@ export function ExpenseList({
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="h-10 w-[160px] justify-between"
+                  className="h-10 w-full justify-between sm:w-[160px]"
                 >
                   Tags
                   {tagFilter.size > 0 && (
@@ -335,7 +335,7 @@ export function ExpenseList({
       </div>
 
       {/* Table */}
-      <div className="rounded-md border">
+      <div className="max-w-full rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>

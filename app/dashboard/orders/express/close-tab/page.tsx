@@ -289,7 +289,7 @@ export default function ExpressCloseTabPage() {
                 <CardTitle className="text-lg">Payment</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-3">
                   <Button
                     variant={paymentType === 'cash' ? 'default' : 'outline'}
                     className="h-14 flex-col gap-1"

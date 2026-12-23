@@ -145,112 +145,115 @@ export function UnitsOfMeasurementForm({
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-3">
-              {fields.map((field, index) => {
-                const isActive = form.watch(`units.${index}.isActive`);
-                return (
-                  <div
-                    key={field.id}
-                    className="grid grid-cols-12 gap-2 items-end p-3 rounded-md border bg-muted/30"
-                  >
-                    <FormField
-                      control={form.control}
-                      name={`units.${index}.id`}
-                      render={({ field }) => (
-                        <FormItem className="col-span-3">
-                          <FormLabel className="text-xs">ID</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="kg"
-                              aria-label={`Unit ID for row ${index + 1}`}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`units.${index}.label`}
-                      render={({ field }) => (
-                        <FormItem className="col-span-4">
-                          <FormLabel className="text-xs">Label</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="Kilograms (kg)"
-                              aria-label={`Unit label for row ${index + 1}`}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`units.${index}.category`}
-                      render={({ field }) => (
-                        <FormItem className="col-span-3">
-                          <FormLabel className="text-xs">Category</FormLabel>
-                          <Select
-                            value={field.value}
-                            onValueChange={field.onChange}
-                          >
+            {/* REQ-147: the 12-column row keeps its width and scrolls inside the card */}
+            <div className="overflow-x-auto">
+              <div className="min-w-[640px] space-y-3">
+                {fields.map((field, index) => {
+                  const isActive = form.watch(`units.${index}.isActive`);
+                  return (
+                    <div
+                      key={field.id}
+                      className="grid grid-cols-12 gap-2 items-end p-3 rounded-md border bg-muted/30"
+                    >
+                      <FormField
+                        control={form.control}
+                        name={`units.${index}.id`}
+                        render={({ field }) => (
+                          <FormItem className="col-span-3">
+                            <FormLabel className="text-xs">ID</FormLabel>
                             <FormControl>
-                              <SelectTrigger
-                                aria-label={`Unit category for row ${index + 1}`}
-                              >
-                                <SelectValue placeholder="Pick a category" />
-                              </SelectTrigger>
+                              <Input
+                                {...field}
+                                placeholder="kg"
+                                aria-label={`Unit ID for row ${index + 1}`}
+                              />
                             </FormControl>
-                            <SelectContent>
-                              {UOM_CATEGORIES.map((c) => (
-                                <SelectItem key={c} value={c}>
-                                  {CATEGORY_LABEL[c]}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`units.${index}.isActive`}
-                      render={({ field }) => (
-                        <FormItem className="col-span-1 flex items-center pb-2 gap-2">
-                          <FormControl>
-                            <Checkbox
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                              aria-label={`Active toggle for row ${index + 1}`}
-                            />
-                          </FormControl>
-                          {isActive ? (
-                            <Badge variant="default">Active</Badge>
-                          ) : (
-                            <Badge variant="secondary">Inactive</Badge>
-                          )}
-                        </FormItem>
-                      )}
-                    />
-                    <div className="col-span-1 flex justify-end pb-2">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => remove(index)}
-                        aria-label={`Remove row ${index + 1}`}
-                        disabled={fields.length === 1}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`units.${index}.label`}
+                        render={({ field }) => (
+                          <FormItem className="col-span-4">
+                            <FormLabel className="text-xs">Label</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                placeholder="Kilograms (kg)"
+                                aria-label={`Unit label for row ${index + 1}`}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`units.${index}.category`}
+                        render={({ field }) => (
+                          <FormItem className="col-span-3">
+                            <FormLabel className="text-xs">Category</FormLabel>
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <FormControl>
+                                <SelectTrigger
+                                  aria-label={`Unit category for row ${index + 1}`}
+                                >
+                                  <SelectValue placeholder="Pick a category" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {UOM_CATEGORIES.map((c) => (
+                                  <SelectItem key={c} value={c}>
+                                    {CATEGORY_LABEL[c]}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`units.${index}.isActive`}
+                        render={({ field }) => (
+                          <FormItem className="col-span-1 flex items-center pb-2 gap-2">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                aria-label={`Active toggle for row ${index + 1}`}
+                              />
+                            </FormControl>
+                            {isActive ? (
+                              <Badge variant="default">Active</Badge>
+                            ) : (
+                              <Badge variant="secondary">Inactive</Badge>
+                            )}
+                          </FormItem>
+                        )}
+                      />
+                      <div className="col-span-1 flex justify-end pb-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => remove(index)}
+                          aria-label={`Remove row ${index + 1}`}
+                          disabled={fields.length === 1}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
 
             <div className="flex items-center justify-between">

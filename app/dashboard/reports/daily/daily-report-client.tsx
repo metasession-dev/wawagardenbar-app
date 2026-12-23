@@ -262,7 +262,7 @@ export function DailyReportClient({ userRole }: DailyReportClientProps = {}) {
       {/* Header with Date Selector */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Daily Financial Report
           </h2>
           <p className="text-muted-foreground">
@@ -295,7 +295,7 @@ export function DailyReportClient({ userRole }: DailyReportClientProps = {}) {
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Calendar className="h-5 w-5 text-muted-foreground" />
               <span className="text-sm font-medium">Report Period:</span>
             </div>
@@ -647,13 +647,25 @@ export function DailyReportClient({ userRole }: DailyReportClientProps = {}) {
 
           {/* Detailed Sections */}
           <Tabs defaultValue="overview" className="space-y-4">
-            <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="revenue">Revenue</TabsTrigger>
-              <TabsTrigger value="costs">Costs</TabsTrigger>
-              <TabsTrigger value="expenses">Expenses</TabsTrigger>
-              <TabsTrigger value="overrides">Price Overrides</TabsTrigger>
-              <TabsTrigger value="charts">Charts</TabsTrigger>
+            <TabsList className="flex h-auto w-full justify-start overflow-x-auto no-scrollbar">
+              <TabsTrigger className="shrink-0" value="overview">
+                Overview
+              </TabsTrigger>
+              <TabsTrigger className="shrink-0" value="revenue">
+                Revenue
+              </TabsTrigger>
+              <TabsTrigger className="shrink-0" value="costs">
+                Costs
+              </TabsTrigger>
+              <TabsTrigger className="shrink-0" value="expenses">
+                Expenses
+              </TabsTrigger>
+              <TabsTrigger className="shrink-0" value="overrides">
+                Price Overrides
+              </TabsTrigger>
+              <TabsTrigger className="shrink-0" value="charts">
+                Charts
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview" className="space-y-4">

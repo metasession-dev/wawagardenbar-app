@@ -364,7 +364,7 @@ export function EditExpenseDialog({
             />
 
             {/* Type + Category */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="expenseType"
@@ -465,7 +465,7 @@ export function EditExpenseDialog({
             />
 
             {/* Qty + Unit + Amount */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="quantity"
@@ -559,7 +559,7 @@ export function EditExpenseDialog({
             />
 
             {/* REQ-105 — transaction fee + receipt/reference numbers */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="transactionFee"

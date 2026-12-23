@@ -4,7 +4,10 @@ import { Plus, BarChart3, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { RewardStatsCards, RewardCharts } from '@/components/features/admin/rewards';
+import {
+  RewardStatsCards,
+  RewardCharts,
+} from '@/components/features/admin/rewards';
 import { PointsConversionSettings } from '@/components/features/admin/rewards/points-conversion-settings';
 import {
   getRewardStatisticsAction,
@@ -44,7 +47,11 @@ async function RewardsAnalytics() {
     getTopPerformingRulesAction(10),
   ]);
 
-  if (!overTimeResult.success || !byTypeResult.success || !topRulesResult.success) {
+  if (
+    !overTimeResult.success ||
+    !byTypeResult.success ||
+    !topRulesResult.success
+  ) {
     return (
       <Card>
         <CardContent className="pt-6">
@@ -94,14 +101,16 @@ export default async function RewardsDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Rewards Management</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Rewards Management
+          </h1>
           <p className="text-muted-foreground mt-1">
             Manage reward rules and track redemptions
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link href="/dashboard/rewards/issued">
               <BarChart3 className="mr-2 h-4 w-4" />

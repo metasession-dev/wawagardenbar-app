@@ -489,7 +489,7 @@ export function EditPendingGroupDialog({
                     className="rounded-md border p-3 space-y-2"
                   >
                     {/* Row 1: Type + Category */}
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <FormField
                         control={form.control}
                         name={`items.${index}.expenseType`}
@@ -551,12 +551,12 @@ export function EditPendingGroupDialog({
                       />
                     </div>
                     {/* Row 2: Description + numeric fields + delete */}
-                    <div className="grid grid-cols-[2fr_0.8fr_0.8fr_1.1fr_1.1fr_auto] gap-2 items-start">
+                    <div className="grid grid-cols-2 gap-2 items-start sm:grid-cols-[2fr_0.8fr_0.8fr_1.1fr_1.1fr_auto]">
                       <FormField
                         control={form.control}
                         name={`items.${index}.description`}
                         render={({ field: f }) => (
-                          <FormItem>
+                          <FormItem className="col-span-2 sm:col-span-1">
                             <FormLabel className="text-xs text-muted-foreground">
                               Description
                             </FormLabel>

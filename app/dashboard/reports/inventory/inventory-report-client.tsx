@@ -55,7 +55,9 @@ export function InventoryReportClient() {
     totalValue: 0,
     needsReorder: 0,
   });
-  const [filter, setFilter] = useState<'all' | 'in-stock' | 'low-stock' | 'out-of-stock'>('all');
+  const [filter, setFilter] = useState<
+    'all' | 'in-stock' | 'low-stock' | 'out-of-stock'
+  >('all');
   const [error, setError] = useState<string | null>(null);
 
   const fetchInventoryReport = async () => {
@@ -87,9 +89,20 @@ export function InventoryReportClient() {
   }, []);
 
   const exportToCSV = () => {
-    const headers = ['Item Name', 'Location', 'Current Stock', 'Min Stock', 'Max Stock', 'Unit', 'Status', 'Cost/Unit', 'Total Value', 'Supplier'];
+    const headers = [
+      'Item Name',
+      'Location',
+      'Current Stock',
+      'Min Stock',
+      'Max Stock',
+      'Unit',
+      'Status',
+      'Cost/Unit',
+      'Total Value',
+      'Supplier',
+    ];
     const rows: (string | number)[][] = [];
-    filteredInventory.forEach(item => {
+    filteredInventory.forEach((item) => {
       rows.push([
         item.menuItemName,
         '',
@@ -103,7 +116,7 @@ export function InventoryReportClient() {
         item.supplier || 'N/A',
       ]);
       if (item.trackByLocation && item.locations.length > 0) {
-        item.locations.forEach(loc => {
+        item.locations.forEach((loc) => {
           rows.push([
             `  ${item.menuItemName}`,
             loc.locationName,
@@ -122,7 +135,7 @@ export function InventoryReportClient() {
 
     const csvContent = [
       headers.join(','),
-      ...rows.map(row => row.join(',')),
+      ...rows.map((row) => row.join(',')),
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -133,9 +146,10 @@ export function InventoryReportClient() {
     a.click();
   };
 
-  const filteredInventory = filter === 'all' 
-    ? inventory 
-    : inventory.filter(item => item.status === filter);
+  const filteredInventory =
+    filter === 'all'
+      ? inventory
+      : inventory.filter((item) => item.status === filter);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -155,28 +169,29 @@ export function InventoryReportClient() {
   };
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Inventory Report</h2>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Inventory Report
+          </h2>
           <p className="text-muted-foreground">
             Stock levels, usage, and reorder recommendations
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={fetchInventoryReport}
             disabled={loading}
           >
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
+            />
             {loading ? 'Loading...' : 'Refresh'}
           </Button>
-          <Button
-            onClick={exportToCSV}
-            disabled={inventory.length === 0}
-          >
+          <Button onClick={exportToCSV} disabled={inventory.length === 0}>
             <Download className="mr-2 h-4 w-4" />
             Export CSV
           </Button>
@@ -215,7 +230,10 @@ export function InventoryReportClient() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.inStock}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.totalItems > 0 ? Math.round((stats.inStock / stats.totalItems) * 100) : 0}% of total
+              {stats.totalItems > 0
+                ? Math.round((stats.inStock / stats.totalItems) * 100)
+                : 0}
+              % of total
             </p>
           </CardContent>
         </Card>
@@ -227,9 +245,7 @@ export function InventoryReportClient() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.lowStock}</div>
-            <p className="text-xs text-muted-foreground">
-              Needs attention
-            </p>
+            <p className="text-xs text-muted-foreground">Needs attention</p>
           </CardContent>
         </Card>
 
@@ -239,7 +255,9 @@ export function InventoryReportClient() {
             <TrendingUp className="h-4 w-4 text-blue-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦{stats.totalValue.toLocaleString()}</div>
+            <div className="text-2xl font-bold">
+              ₦{stats.totalValue.toLocaleString()}
+            </div>
             <p className="text-xs text-muted-foreground">
               Current inventory value
             </p>
@@ -248,7 +266,7 @@ export function InventoryReportClient() {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant={filter === 'all' ? 'default' : 'outline'}
           onClick={() => setFilter('all')}
@@ -306,14 +324,23 @@ export function InventoryReportClient() {
                 </thead>
                 <tbody>
                   {filteredInventory.map((item) => {
-                    const percentage = getStockPercentage(item.currentStock, item.maximumStock);
+                    const percentage = getStockPercentage(
+                      item.currentStock,
+                      item.maximumStock
+                    );
                     const totalValue = item.currentStock * item.costPerUnit;
-                    const hasLocations = item.trackByLocation && item.locations.length > 0;
+                    const hasLocations =
+                      item.trackByLocation && item.locations.length > 0;
 
                     return (
                       <>
-                        <tr key={item._id} className={`border-b hover:bg-muted/50 ${hasLocations ? 'border-b-0' : ''}`}>
-                          <td className="p-2 font-medium">{item.menuItemName}</td>
+                        <tr
+                          key={item._id}
+                          className={`border-b hover:bg-muted/50 ${hasLocations ? 'border-b-0' : ''}`}
+                        >
+                          <td className="p-2 font-medium">
+                            {item.menuItemName}
+                          </td>
                           <td className="p-2 text-right">
                             {item.currentStock} {item.unit}
                           </td>
@@ -322,14 +349,23 @@ export function InventoryReportClient() {
                             {hasLocations ? (
                               <div className="flex flex-col gap-0.5">
                                 {item.locations.map((loc) => (
-                                  <div key={loc.location} className="flex items-center justify-between gap-3 text-xs">
-                                    <span className="text-muted-foreground">{loc.locationName}</span>
-                                    <span className="font-medium tabular-nums">{loc.currentStock} {item.unit}</span>
+                                  <div
+                                    key={loc.location}
+                                    className="flex items-center justify-between gap-3 text-xs"
+                                  >
+                                    <span className="text-muted-foreground">
+                                      {loc.locationName}
+                                    </span>
+                                    <span className="font-medium tabular-nums">
+                                      {loc.currentStock} {item.unit}
+                                    </span>
                                   </div>
                                 ))}
                               </div>
                             ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
+                              <span className="text-xs text-muted-foreground">
+                                —
+                              </span>
                             )}
                           </td>
                           <td className="p-2 text-sm text-muted-foreground">
@@ -344,10 +380,12 @@ export function InventoryReportClient() {
                                     percentage > 50
                                       ? 'bg-green-500'
                                       : percentage > 20
-                                      ? 'bg-yellow-500'
-                                      : 'bg-red-500'
+                                        ? 'bg-yellow-500'
+                                        : 'bg-red-500'
                                   }`}
-                                  style={{ width: `${Math.min(percentage, 100)}%` }}
+                                  style={{
+                                    width: `${Math.min(percentage, 100)}%`,
+                                  }}
                                 />
                               </div>
                               <span className="text-xs text-muted-foreground">

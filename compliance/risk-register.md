@@ -2530,3 +2530,79 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-144 implementation plan](plans/REQ-144/implementation-plan.md); [ADR-020](../docs/ADR/ADR-020-per-item-kitchen-status-with-derived-order-status.md); issue #1215.
 
 ---
+
+### R-112 — A staff order is recorded as a paid sit-in order without its table, or in the wrong place (REQ-146)
+
+**Status:** OPEN (to be MITIGATED when REQ-146 merges)
+**Opened:** 2026-12-23 (REQ-146, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-23
+
+**The risk:** The new "Sit-in & Pay Now" option records a payment at once. If the table is missing, blank or wrong, or the order is added to a tab as well as paid, the kitchen and floor staff cannot find the customer and the money may be counted twice (paid order plus tab).
+
+**Mitigations planned in REQ-146:** The server, not only the screen, requires a trimmed table of 1 to 40 characters when `sitInPayNow` is sent, and rejects the request if it also carries a tab or has no payment method (rule 3); the order reuses the existing paid path (`completeOrderPaymentManually`) and is never passed to `addOrderToTab`; unit tests for each rejection; an e2e case checks the order is paid with no tab.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25, A.8.26; SOC 2 CC7.1, PI1.2.
+
+**Cross-links:** [REQ-146 implementation plan](plans/REQ-146/implementation-plan.md); SRS REQ-ORDMGT-022; issue #1236.
+
+---
+
+### R-113 — Existing staff order flows change when the sit-in option is added (REQ-146)
+
+**Status:** OPEN (to be MITIGATED when REQ-146 merges)
+**Opened:** 2026-12-23 (REQ-146, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-23
+
+**The risk:** The create-order screen and action are shared by Dine-in (tab), Dine-in without a tab, Pickup, Delivery and Pay Now. A change to validation or to the payload could start rejecting, or mis-recording, one of these existing flows (for example the dine-in order with no open tab, which has no table today).
+
+**Mitigations planned in REQ-146:** The table check applies only when the new flag is sent (D6), so the payload of every existing mode is unchanged (rule 9); unit tests cover dine-in without a tab and without the flag; the existing express specs are re-run (regression sweep).
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.32; SOC 2 CC8.1.
+
+**Cross-links:** [REQ-146 implementation plan](plans/REQ-146/implementation-plan.md); SRS REQ-ORDMGT-009, REQ-ORDMGT-022; issue #1236.
+
+---
+
+### R-114 — Responsive layout changes break flows or hide content (REQ-147)
+
+**Status:** OPEN (to be MITIGATED when REQ-147 merges)
+**Opened:** 2026-12-23 (REQ-147, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-23
+
+**The risk:** About 40 layout files change in one release. A changed element, label or test id can break the customer add-to-cart and checkout path, or a staff flow, and the `overflow-x-hidden` safety net on the dashboard could hide content that still does not fit, so staff cannot reach a button.
+
+**Mitigations planned in REQ-147:** Class-only changes on existing elements, no duplicated elements with test ids, and a "do not break" list of test ids and accessible names (plan F9, rules 3 to 5); a Playwright overflow check that measures the content inside `<main>` at 375, 768 and 1280px; a responsive spec over `/menu` and eight dashboard pages; the full regression project run once before the release PR; one commit per Part so a part can be reverted alone.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25, A.8.32; SOC 2 CC8.1.
+
+**Cross-links:** [REQ-147 implementation plan](plans/REQ-147/implementation-plan.md); [ADR-021](../docs/ADR/ADR-021-responsive-layout-mobile-drawer-and-overflow-rules.md); SRS REQ-DASH-011, REQ-MENU-009; issue #1237.
+
+---
+
+### R-115 — The mobile navigation drawer shows links the user's role should not see (REQ-147)
+
+**Status:** OPEN (to be MITIGATED when REQ-147 merges)
+**Opened:** 2026-12-23 (REQ-147, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-23
+
+**The risk:** The new drawer renders the dashboard navigation a second way. If it built its own list, it could show a role links that the desktop sidebar hides (for example finance pages to kitchen staff).
+
+**Mitigations planned in REQ-147:** The drawer renders the same `DashboardNavContent` with the list from the existing `filterNavItems(userRoles, permissions)`; no second list exists; page access is still enforced on the server by each page's guard; the existing `dashboard-nav` unit tests keep covering `filterNavItems`.
+
+**Residual likelihood × impact:** low × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.5.15, A.8.3; SOC 2 CC6.1.
+
+**Cross-links:** [REQ-147 implementation plan](plans/REQ-147/implementation-plan.md); [ADR-021](../docs/ADR/ADR-021-responsive-layout-mobile-drawer-and-overflow-rules.md); SRS REQ-DASH-011; issue #1237.
+
+---

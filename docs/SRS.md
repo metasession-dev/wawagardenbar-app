@@ -87,6 +87,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-MENU-006     | Cart line total = (base + Σ surcharge×portionMult)×qty                                                                                             | Must     | regression | `lib/cart-store-helpers.ts:97`; REQ-031                                                                                                                  |
 | REQ-MENU-007     | Cart persists across reload (localStorage)                                                                                                         | Should   | regression | `stores/cart-store.ts:199`                                                                                                                               |
 | REQ-MENU-008     | Displayed menu price matches whichever price would actually be charged right now                                                                   | Should   | regression | `components/features/menu/menu-item.tsx`; `menu-item-detail-modal.tsx`; `app/api/public/menu/route.ts`; REQ-102                                          |
+| REQ-MENU-009     | Menu navigation and item layout on small screens (sticky search + category bar, compact rows)                                                      | Should   | regression | `category-navigation.tsx`, `menu-item.tsx`, `lib/menu-navigation.ts`; REQ-147                                                                            |
 | REQ-CHECKOUT-001 | Multi-step checkout renders & validates per step                                                                                                   | Must     | smoke      | `components/features/checkout/checkout-form.tsx`                                                                                                         |
 | REQ-CHECKOUT-002 | Order-type-specific required fields enforced                                                                                                       | Must     | regression | `checkout/order-details-step.tsx:79`                                                                                                                     |
 | REQ-CHECKOUT-003 | Fees computed (service %, delivery tiers, VAT)                                                                                                     | Must     | regression | `services/settings-service.ts:82`                                                                                                                        |
@@ -147,6 +148,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-DASH-008     | Admin success and error messages are shown as visible toasts                                                                                       | Should   | regression | `lib/admin-toast.ts`, `components/shared/providers.tsx`; #1043                                                                                           |
 | REQ-DASH-009     | Alert sound rings until acknowledged: hidden tab, rings at load, silence, sound-off control, maximum ring time                                     | Must     | regression | `components/features/admin/staff-notification-bell.tsx`, `lib/staff-alerts/alert-ring.ts`, `hooks/use-alert-ring.ts`; REQ-143                            |
 | REQ-DASH-010     | Order alert cleared when the order is processed (staff actions at once; other routes by the escalation backstop)                                   | Must     | regression | `app/actions/admin/order-management-actions.ts`, `services/staff-notification-service.ts`; REQ-143                                                       |
+| REQ-DASH-011     | Dashboard usable on phones and tablets (navigation drawer, no sideways overflow)                                                                   | Must     | regression | `app/dashboard/layout.tsx`, `dashboard-nav.tsx`; REQ-147                                                                                                 |
 | REQ-ORDMGT-001   | Order queue with filters + real-time                                                                                                               | Must     | smoke      | `app/dashboard/orders/page.tsx`, `order-management-actions.ts:42`                                                                                        |
 | REQ-ORDMGT-002   | Order detail: timeline, payment, actions                                                                                                           | Should   | regression | `app/dashboard/orders/[orderId]/page.tsx`                                                                                                                |
 | REQ-ORDMGT-003   | Edit order items (unpaid only); unchanged items keep their kitchen state                                                                           | Should   | regression | `app/actions/admin/order-edit-actions.ts:33`; REQ-144                                                                                                    |
@@ -161,6 +163,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-ORDMGT-019   | Order `origin` and `channel` recorded and migrated                                                                                                 | Must     | regression | `models/order-model.ts`, `scripts/migrate-order-origin.ts`                                                                                               |
 | REQ-ORDMGT-020   | Delivery orders advance ready → out-for-delivery → delivered → completed                                                                           | Must     | regression | `lib/order-status-transitions.ts`, `order-management-actions.ts`, `order-card.tsx`; REQ-124                                                              |
 | REQ-ORDMGT-021   | Order detail shows the customer, never the staff member who rang it up                                                                             | Must     | regression | `lib/order-customer.ts`, `order-management-actions.ts`; #677                                                                                             |
+| REQ-ORDMGT-022   | Express create order: Sit-in & Pay Now with a required free-text table                                                                             | Must     | regression | `create-order/page.tsx`, `express-actions.ts`, `lib/sit-in-table.ts`; REQ-146                                                                            |
 | REQ-ORDMGT-013   | Delete order (soft-delete; super-admin override for live orders)                                                                                   | Could    | extended   | `order-service.ts` `deleteOrder()`; REQ-096                                                                                                              |
 | REQ-ORDMGT-014   | Delete order: independent inventory/payment revert choices                                                                                         | Could    | extended   | `order-service.ts` `deleteOrder()`; REQ-096                                                                                                              |
 | REQ-ORDMGT-017   | Order completion auto-cash-mark applies only to non-tab orders with no payment (pending or failed), never to refunded or settled ones; REQ-132     | Must     | regression | `order-management-actions.ts:376-394`; `tab-service.ts` `addOrderToTab`; REQ-108                                                                         |
@@ -354,9 +357,12 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 #### REQ-MENU-002 — Search & category filter sync to URL · **Must** · smoke
 
-**Source:** `app/menu/page.tsx:20` (reads `?category=`, `?search=`, `?tableNumber=`)
+**Source:** `app/menu/page.tsx` (reads `?mainCategory=`, `?category=`, `?search=`, `?tableNumber=`), `components/features/menu/menu-content.tsx`, `lib/menu-navigation.ts` (`resolveMenuQuery`); cross-ref REQ-147.
+**Behaviour:** The item list follows the URL, in this order: `?search=` (a non-blank term), then `?category=`, then `?mainCategory=` (only a slug of an enabled main category; any other value lists every item), else every available item. The search box in the menu bar sets `?search=` on Enter and clears the category filters.
 
 - **Given** `/menu`, **When** the visitor selects a category or types a search term, **Then** the URL gains `?category=` / `?search=` and the grid updates; an unmatched search shows an empty state.
+- **Given** `/menu?mainCategory=drinks`, **When** the page loads, **Then** only items of the Drinks main category are listed; **Given** `/menu?mainCategory=unknown`, **Then** every item is listed.
+- **Given** the visitor types "rice" in the search box and presses Enter, **Then** the URL is `/menu?search=rice` and a "Clear" control removes the search.
 
 #### REQ-MENU-003 — Item detail modal · **Must** · regression
 
@@ -364,6 +370,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 **Behaviour:** Clicking an item opens a modal with image, description, price, portion selector (full/half/quarter with surcharge pricing), customization picker, special-instructions field, and quantity stepper. "Add to Cart" is disabled until required customization groups are chosen.
 
 - **Given** an item with customizations, **When** the visitor opens its modal without choosing a required group, **Then** "Add to Cart" stays disabled until the group is selected.
+- **Given** a phone (375px wide), **When** the visitor opens an item's modal, **Then** the total and "Add to Cart" are visible at the bottom without scrolling, and the modal names the item's category by its label, not its slug (REQ-147).
 
 #### REQ-MENU-004 — Stock gating · **Should** · regression
 
@@ -405,6 +412,16 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 ## Feature Area 3 — Checkout & Payment Initiation (CHECKOUT)
 
 **Fixtures/env:** Non-empty cart (seed via localStorage as `requirements-verification.spec.ts` does); `Settings` with serviceFeePercentage, delivery tiers, tax, minimum order; for tab tests an open dine-in tab.
+
+#### REQ-MENU-009 — Menu navigation and item layout on small screens · **Should** · regression
+
+**Source:** `components/features/menu/category-navigation.tsx`, `menu-grid.tsx`, `menu-item.tsx`, `lib/menu-navigation.ts`; cross-ref REQ-147.
+**Behaviour:** A bar under the navbar stays visible while the list scrolls. It holds the search box, one row of main-category pills ("All" first) and, when a main category is chosen, one row of its subcategory chips ("All {main}" first). On phones each row scrolls sideways instead of wrapping; on desktop the rows wrap. A `?category=` with no `?mainCategory=` selects the category's parent pill. Below 640px each item is a compact row (thumbnail, name, price, Add to Cart); from 640px items are image cards in two to four columns.
+
+- **Given** `/menu` on a 375px phone, **When** it loads, **Then** the search box and the main-category pills are visible in one row and the first item is visible without scrolling.
+- **Given** the visitor chooses the Drinks pill, **Then** a row of Drinks subcategory chips appears; choosing "Beer" sets `?mainCategory=drinks&category=beer`; choosing "All" hides the chip row.
+- **Given** `/menu?category=beer`, **Then** the Drinks pill and the Beer chip are shown as selected.
+- **Given** the visitor has scrolled 1000px down the list, **Then** the bar is still shown under the navbar.
 
 #### REQ-CHECKOUT-001 — Checkout form renders & validates (one page, REQ-121) · **Must** · smoke
 
@@ -929,6 +946,15 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 **Fixtures/env:** Super-admin/admin session (gate: `orderManagement`); orders across statuses, ≥1 unpaid and ≥1 paid.
 
+#### REQ-DASH-011 — Dashboard usable on phones and tablets · **Must** · regression
+
+**Source:** `app/dashboard/layout.tsx`, `components/features/admin/dashboard-nav.tsx` (`DashboardNav`, `DashboardMobileNav`), `components/shared/breadcrumb.tsx`, the dashboard page components; cross-ref REQ-147.
+**Behaviour:** From 768px (`md`) the sidebar shows as before. Below 768px it is hidden and an "Open navigation" button in the header opens the same links, filtered by the same roles and permissions, in a drawer that closes when a link is chosen. On every dashboard page no content is wider than the screen: rows of actions and filters wrap, grids drop columns on small screens, many-tab lists scroll sideways, and tables scroll inside their own box. The header (menu button, title, on-shift toggle, bell) fits one line at 375px, and the bell's panel fits the screen.
+
+- **Given** a staff user on a 375px phone, **When** they open `/dashboard/finance/expenses`, **Then** the page does not scroll sideways and every action button can be reached.
+- **Given** the same phone, **When** they press "Open navigation" and choose Orders, **Then** the orders page opens and the drawer closes.
+- **Given** a 1280px screen, **Then** the sidebar is shown and the "Open navigation" button is not.
+
 #### REQ-ORDMGT-001 — Order queue · **Must** · smoke
 
 **Source:** `app/dashboard/orders/page.tsx`, `app/actions/admin/order-management-actions.ts:42` (filters: status, type, date range, search, paymentStatus, reconciled; pagination)
@@ -1104,6 +1130,15 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 **Fixtures/env:** Super-admin/admin session; open and closed tabs with orders; a tab with partial payments.
 
+#### REQ-ORDMGT-022 — Express create order: Sit-in & Pay Now · **Must** · regression
+
+**Source:** `app/dashboard/orders/express/create-order/page.tsx`, `app/actions/admin/express-actions.ts` (`sitInPayNow`), `lib/sit-in-table.ts`; cross-ref REQ-146, REQ-ORDMGT-009.
+**Behaviour:** The Order Type choices include "Sit-in & Pay Now" for a seated customer who pays at once. It needs a table: free text (letters, digits, spaces, punctuation), trimmed, at most 40 characters. The order is saved as `orderType: 'dine-in'` with `dineInDetails.tableNumber`, paid with the chosen method (and tip) exactly as Pay Now, and is never added to a tab. The server rejects a sit-in pay-now request with a blank or too-long table, a tab, or no payment method. The Settings > Order toggles do not apply to staff orders, so this option works whether or not dine-in is enabled for customers. Dine-in without a tab (when no tab is open) still needs no table.
+
+- **Given** staff choose "Sit-in & Pay Now", **When** the table is blank, **Then** Create Order is disabled.
+- **Given** table " Patio 3 " and Cash, **When** staff create the order, **Then** it is saved paid, dine-in, table "Patio 3", with no tab.
+- **Given** a sit-in pay-now request with no table sent straight to the action, **Then** it is rejected with "Table is required for sit-in orders" and no order is saved.
+
 #### REQ-TABMGT-001 — Tab list · **Should** · regression
 
 **Source:** `app/dashboard/orders/tabs/page.tsx` (status filter, 25/page, stats, staff-pot)
@@ -1199,6 +1234,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 **Source:** `app/dashboard/kitchen-display/page.tsx` (active statuses), `kitchen-order-grid`
 
 - **Given** active orders, **When** kitchen display loads, **Then** order cards with items, instructions and status actions render full-screen and update on `kitchen:new-order`.
+- **Given** active orders in several statuses, **When** the kitchen display renders, **Then** the cards are ordered by `createdAt`, oldest first (top left) and newest last, whatever their status; equal times keep a stable order (by id), a new order appears last, and a status change does not move a card (REQ-145, `lib/kitchen-order-sort.ts`).
 
 #### REQ-KITCHEN-002 — Kitchen permission gating · **Must** · regression
 
@@ -1259,6 +1295,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 - **Given** a dine-in order for "Ada Obi" at table 7, **Then** the kitchen card header reads "Table 7 · Ada" and shows no phone or email.
 - **Given** a tab order for tab customer "Tunde" at table 3, **Then** "Table 3 · Tunde"; with no name, "No name".
+- **Given** a dine-in order whose table is free text (REQ-146), **Then** a table starting with a digit reads "Table 4B · Ada", and any other table reads as written, "Patio 3 · Ada" (never "Table Patio 3"); a long table wraps inside the card (`formatTableLabel`).
 
 #### REQ-KITCHEN-011 — Delivery details on the kitchen card · **Should** · regression
 

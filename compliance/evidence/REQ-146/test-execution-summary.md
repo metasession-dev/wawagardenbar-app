@@ -5,7 +5,7 @@
 **Risk class:** MEDIUM
 **Issue:** #1236
 
-CI as of: not yet run (branch not pushed when this was written). Updated after the integration PR.
+CI as of: 51384171210/1 @ b2fdf220 (develop CI Pipeline success; Compliance Evidence Upload success), 2026-12-23. PR #1238 Quality Gates (including semgrep) passed. The feature e2e jobs were skipped on the PR, so CI has not yet run the new e2e specs; the release PR critical-tier gate is where they run in CI.
 
 ## Test design
 
@@ -29,7 +29,15 @@ CI as of: not yet run (branch not pushed when this was written). Updated after t
 
 ## Test executions
 
-This REQ is co-tracked in the bundle; the portal holds one release (REQ-145). Executions are rendered from `devaudit release status` after the first CI run.
+<!-- generated-by: render-test-executions.sh journey-at 2026-12-23T17:12:24Z -->
+
+| Source Release | SDLC Stage       | Execution | Suite        | Outcome | Workflow / Run                                                                                                              | Related Evidence | Incident / Remediation | Date                |
+| -------------- | ---------------- | --------- | ------------ | ------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------- | ------------------- |
+| REQ-145        | 2 implement_test | #1        | quality_gate | passed  | [Quality Gates](https://github.com/metasession-dev/wawagardenbar-app/actions/runs/51384171210) (run 51384171210, attempt 1) | None             | None                   | 2026-12-23 17:01:55 |
+
+**Final assessment:** Stage-scoped execution numbering is authoritative from first-class portal test execution records.
+
+This REQ is co-tracked in the bundle; the portal holds one release (REQ-145), so its executions are recorded there and are shown here.
 
 ## Gate results
 
@@ -50,11 +58,12 @@ This REQ is co-tracked in the bundle; the portal holds one release (REQ-145). Ex
 
 ## E2E failures & triage
 
-| Spec / check                                                       | Source | Classification             | Evidence                                                                                                                          | Disposition                       | Reference                                 |
-| ------------------------------------------------------------------ | ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------------- |
-| `menu-category-cascade` express order (REQ-082): rows after search | local  | environment / pre-existing | Fails the same way on `origin/develop` in a clean worktree against the same database; the component is not touched by this bundle | Accepted exception (pre-existing) | none yet; tracked for the release PR gate |
-| `authenticated` Section 15 (Add Expense dialog)                    | local  | environment / pre-existing | A Next dev error overlay opens over the dialog after a websocket console error; fails the same way on `origin/develop`            | Accepted exception (pre-existing) | none yet                                  |
-| `menu-availability-missing-prices` AC1                             | local  | flake                      | Failed once in the sweep, passed on isolated rerun                                                                                | none needed                       | none                                      |
+(One more spec, `menu-availability-missing-prices` AC1, failed once in the sweep and passed on an isolated rerun with no change; it is not listed as an open failure.)
+
+| Spec / check                                                       | Source | Classification | Evidence                                                                                                                          | Disposition | Reference |
+| ------------------------------------------------------------------ | ------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------- |
+| `menu-category-cascade` express order (REQ-082): rows after search | local  | seed-data gap  | Fails the same way on `origin/develop` in a clean worktree against the same database; the component is not touched by this bundle | Deferral    | #1239     |
+| `authenticated` Section 15 (Add Expense dialog)                    | local  | test bug       | A Next dev error overlay opens over the dialog after a websocket console error; fails the same way on `origin/develop`            | Deferral    | #1240     |
 
 ## Final assessment
 

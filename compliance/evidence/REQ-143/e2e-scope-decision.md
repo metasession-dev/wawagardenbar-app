@@ -70,3 +70,5 @@ I have reviewed the e2e-scope verdict above and confirm it matches the actual sc
 **Date:** 2026-12-22
 
 _Approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-22; recorded by the agent from the operator's explicit reply._
+
+_Re-approved after the 2026-12-23 AC14 amendment by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-23 ("i approve the changed evidence docs"); recorded by the agent from the operator's explicit reply._

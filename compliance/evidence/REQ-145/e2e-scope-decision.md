@@ -24,5 +24,7 @@ spec_path: e2e/critical/kitchen-display-oldest-first.spec.ts
 
 I have reviewed the e2e-scope verdict above and confirm it matches the actual scope of this REQ's diff.
 
-**Reviewer:** <operator-name>
-**Date:** <YYYY-MM-DD>
+**Reviewer:** metasession-dev (Metassession Dev)
+**Date:** 2026-12-23
+
+_Approved by metasession-dev (Metassession Dev) in the Claude Code session on 2026-12-23; recorded by the agent from the operator's explicit reply ("approved")._

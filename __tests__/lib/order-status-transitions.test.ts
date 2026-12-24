@@ -32,12 +32,15 @@ describe('allowedNextStatuses', () => {
     }
   });
 
-  it('[US-A4.2] a ready delivery order can go out for delivery, then delivered, then completed', () => {
+  // REQ-148: Delivered is no longer a step staff take; an out-for-delivery
+  // order completes with its last item. `delivered -> completed` stays only
+  // so an order a previous release left in `delivered` can be finished.
+  it('[US-A4.2][REQ-148] a ready delivery order can go out for delivery, then complete', () => {
     expect(allowedNextStatuses('ready', 'delivery')).toContain(
       'out-for-delivery'
     );
     expect(allowedNextStatuses('out-for-delivery', 'delivery')).toEqual([
-      'delivered',
+      'completed',
       'cancelled',
     ]);
     expect(allowedNextStatuses('delivered', 'delivery')).toEqual(['completed']);
@@ -65,7 +68,7 @@ describe('allowedNextStatuses', () => {
     expect(canTransition('delivered', 'delivery', 'out-for-delivery')).toBe(
       false
     );
-    expect(canTransition('out-for-delivery', 'delivery', 'completed')).toBe(
+    expect(canTransition('out-for-delivery', 'delivery', 'delivered')).toBe(
       false
     );
   });

@@ -18,71 +18,8 @@ export interface ActionResult<T = unknown> {
   error?: string;
 }
 
-/**
- * Update order status (admin/kitchen use)
- */
-export async function updateOrderStatusAction(
-  orderId: string,
-  status: OrderStatus,
-  note?: string
-): Promise<ActionResult<IOrder>> {
-  try {
-    // TODO: Add admin/kitchen authentication check
-    const cookieStore = await cookies();
-    const session = await getIronSession<SessionData>(
-      cookieStore,
-      sessionOptions
-    );
-    if (!session.userId) {
-      return {
-        success: false,
-        error: 'Authentication required',
-      };
-    }
-
-    const order = await OrderService.updateOrderStatus(orderId, status, note);
-
-    if (!order) {
-      return {
-        success: false,
-        error: 'Order not found',
-      };
-    }
-
-    // Emit status update via WebSocket
-    emitOrderStatusUpdate(orderId, status, order.estimatedWaitTime, note);
-
-    // Emit update to kitchen
-    emitOrderChange({
-      orderId,
-      status,
-      action: 'updated',
-    });
-
-    // Revalidate paths
-    revalidatePath('/orders');
-    revalidatePath(`/orders/${orderId}`);
-    revalidatePath('/admin/orders');
-
-    // Serialize Mongoose document
-    const serializedOrder = JSON.parse(JSON.stringify(order));
-
-    return {
-      success: true,
-      message: 'Order status updated successfully',
-      data: serializedOrder,
-    };
-  } catch (error) {
-    console.error('Error updating order status:', error);
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : 'Failed to update order status',
-    };
-  }
-}
+// REQ-148 (ADR-022): the unguarded updateOrderStatusAction that lived here was
+// unused and let any signed-in user set a status. Removed.
 
 /**
  * Cancel order

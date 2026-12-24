@@ -57,59 +57,69 @@ beforeEach(() => {
 });
 
 describe('orderStatusPhrase', () => {
-  it('maps each notifiable status and none for completed / cancelled / pending', () => {
+  // REQ-148: only `confirmed` and `completed` message the customer.
+  it('maps confirmed and completed, and nothing for any processing step', () => {
     expect(orderStatusPhrase('confirmed', 'pickup')).toBe('confirmed');
-    expect(orderStatusPhrase('preparing', 'pickup')).toBe('being prepared');
-    expect(orderStatusPhrase('ready', 'pickup')).toBe('ready for pickup');
-    // #1071 (REQ-128 AC8) — delivery never says pickup
-    expect(orderStatusPhrase('ready', 'delivery')).toBe(
-      'ready and waiting for a rider'
+    expect(orderStatusPhrase('completed', 'pickup')).toBe(
+      'collected. Thank you'
     );
-    expect(orderStatusPhrase('ready', 'delivery')).not.toMatch(/pickup/i);
-    expect(orderStatusPhrase('ready', 'dine-in')).toBe(
-      'ready and on its way to your table'
+    expect(orderStatusPhrase('completed', 'delivery')).toBe(
+      'delivered. Enjoy your order'
     );
-    expect(orderStatusPhrase('out-for-delivery', 'delivery')).toBe(
-      'out for delivery'
+    expect(orderStatusPhrase('completed', 'dine-in')).toBe(
+      'completed. Thank you for dining with us'
     );
-    expect(orderStatusPhrase('delivered', 'delivery')).toBe('delivered');
-    for (const s of ['completed', 'cancelled', 'pending', 'nope']) {
+    for (const s of [
+      'preparing',
+      'ready',
+      'out-for-delivery',
+      'delivered',
+      'cancelled',
+      'pending',
+      'nope',
+    ]) {
       expect(orderStatusPhrase(s, 'pickup')).toBeNull();
+      expect(orderStatusPhrase(s, 'delivery')).toBeNull();
     }
   });
 });
 
 describe('notifyOrderStatus', () => {
-  it('[US-A4.1] sends order_status_update_v2 "ready for pickup" with a token button outside the window', async () => {
-    const r = await notifyOrderStatus(ID, 'ready');
+  it('[US-A4.1] sends order_status_update_v2 "collected. Thank you" with a token button outside the window', async () => {
+    const r = await notifyOrderStatus(ID, 'completed');
     expect(r).toEqual({ sent: true, mode: 'template' });
     const arg = send.mock.calls[0][0];
     expect(arg.userId).toBe('user-1');
     expect(arg.templateKey).toBe('order_status_update_v2');
-    expect(arg.whatsapp.params).toEqual(['WG1', 'ready for pickup']);
+    expect(arg.whatsapp.params).toEqual(['WG1', 'collected. Thank you']);
     expect(arg.whatsapp.freeFormText).toBeUndefined();
     expect(arg.whatsapp.buttonParams[0].params[0]).toMatch(
       new RegExp(`^${ID}\\?t=\\d+\\.`)
     );
   });
 
-  it('[US-A4.2] a delivery order set out-for-delivery says "out for delivery"', async () => {
+  it('[US-A4.2][REQ-148][AC8] a delivery order set out-for-delivery sends no message', async () => {
     orderFindById.mockReturnValue(chain(order({ orderType: 'delivery' })));
-    await notifyOrderStatus(ID, 'out-for-delivery');
-    expect(send.mock.calls[0][0].whatsapp.params).toEqual([
-      'WG1',
-      'out for delivery',
-    ]);
+    const r = await notifyOrderStatus(ID, 'out-for-delivery');
+    expect(r).toEqual({ sent: false, reason: 'no_message_for_status' });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('[REQ-148][AC7] a completed delivery order says "delivered. Enjoy your order"', async () => {
+    orderFindById.mockReturnValue(chain(order({ orderType: 'delivery' })));
+    await notifyOrderStatus(ID, 'completed');
+    const arg = send.mock.calls[0][0];
+    expect(arg.whatsapp.params).toEqual(['WG1', 'delivered. Enjoy your order']);
   });
 
   it('uses free-form text with the tracking link inside the 24-hour window', async () => {
     inboundFindOne.mockReturnValue({
       sort: () => chain({ receivedAt: new Date(Date.now() - 60 * 60 * 1000) }),
     });
-    const r = await notifyOrderStatus(ID, 'preparing');
+    const r = await notifyOrderStatus(ID, 'confirmed');
     expect(r.mode).toBe('free_form');
     const text = send.mock.calls[0][0].whatsapp.freeFormText as string;
-    expect(text).toContain('order #WG1 is being prepared');
+    expect(text).toContain('order #WG1 is confirmed');
     expect(text).toContain(`https://app.example.com/orders/${ID}?t=`);
   });
 
@@ -118,12 +128,12 @@ describe('notifyOrderStatus', () => {
       sort: () =>
         chain({ receivedAt: new Date(Date.now() - 25 * 60 * 60 * 1000) }),
     });
-    expect((await notifyOrderStatus(ID, 'preparing')).mode).toBe('template');
+    expect((await notifyOrderStatus(ID, 'confirmed')).mode).toBe('template');
   });
 
   it('[US-A4.3] never messages for a staff-origin order', async () => {
     orderFindById.mockReturnValue(chain(order({ origin: 'staff' })));
-    expect(await notifyOrderStatus(ID, 'ready')).toEqual({
+    expect(await notifyOrderStatus(ID, 'completed')).toEqual({
       sent: false,
       reason: 'not_customer_order',
     });
@@ -131,15 +141,20 @@ describe('notifyOrderStatus', () => {
     expect(orderClaim).not.toHaveBeenCalled();
   });
 
-  it('sends nothing for completed, cancelled or an unknown order', async () => {
-    expect((await notifyOrderStatus(ID, 'completed')).reason).toBe(
-      'no_message_for_status'
-    );
-    expect((await notifyOrderStatus(ID, 'cancelled')).reason).toBe(
-      'no_message_for_status'
-    );
+  it('[REQ-148][AC7] sends nothing for preparing, ready, out-for-delivery, delivered or cancelled', async () => {
+    for (const st of [
+      'preparing',
+      'ready',
+      'out-for-delivery',
+      'delivered',
+      'cancelled',
+    ]) {
+      expect((await notifyOrderStatus(ID, st)).reason).toBe(
+        'no_message_for_status'
+      );
+    }
     orderFindById.mockReturnValue(chain(null));
-    expect((await notifyOrderStatus(ID, 'ready')).reason).toBe(
+    expect((await notifyOrderStatus(ID, 'completed')).reason).toBe(
       'order_not_found'
     );
     expect(send).not.toHaveBeenCalled();
@@ -147,12 +162,14 @@ describe('notifyOrderStatus', () => {
 
   it('sends nothing when the order has no account to message', async () => {
     orderFindById.mockReturnValue(chain(order({ userId: undefined })));
-    expect((await notifyOrderStatus(ID, 'ready')).reason).toBe('no_recipient');
+    expect((await notifyOrderStatus(ID, 'completed')).reason).toBe(
+      'no_recipient'
+    );
   });
 
   it('does not send a status twice: a lost claim sends nothing', async () => {
     orderClaim.mockReturnValue({ select: async () => null });
-    expect(await notifyOrderStatus(ID, 'ready')).toEqual({
+    expect(await notifyOrderStatus(ID, 'completed')).toEqual({
       sent: false,
       reason: 'already_notified',
     });
@@ -160,10 +177,10 @@ describe('notifyOrderStatus', () => {
   });
 
   it('claims atomically on the status with $addToSet and a $ne filter', async () => {
-    await notifyOrderStatus(ID, 'ready');
+    await notifyOrderStatus(ID, 'completed');
     const [filter, update] = orderClaim.mock.calls[0];
-    expect(filter).toEqual({ _id: ID, notifiedStatuses: { $ne: 'ready' } });
-    expect(update).toEqual({ $addToSet: { notifiedStatuses: 'ready' } });
+    expect(filter).toEqual({ _id: ID, notifiedStatuses: { $ne: 'completed' } });
+    expect(update).toEqual({ $addToSet: { notifiedStatuses: 'completed' } });
   });
 
   it('concurrent calls: only the claim winner sends', async () => {
@@ -176,8 +193,8 @@ describe('notifyOrderStatus', () => {
       },
     }));
     const [a, b] = await Promise.all([
-      notifyOrderStatus(ID, 'ready'),
-      notifyOrderStatus(ID, 'ready'),
+      notifyOrderStatus(ID, 'completed'),
+      notifyOrderStatus(ID, 'completed'),
     ]);
     expect([a.sent, b.sent].sort()).toEqual([false, true]);
     expect(send).toHaveBeenCalledTimes(1);
@@ -185,7 +202,9 @@ describe('notifyOrderStatus', () => {
 
   it('reports send_failed without throwing when no channel delivers', async () => {
     send.mockResolvedValue({ sentVia: 'none', success: false, attempts: [] });
-    expect((await notifyOrderStatus(ID, 'ready')).reason).toBe('send_failed');
+    expect((await notifyOrderStatus(ID, 'completed')).reason).toBe(
+      'send_failed'
+    );
   });
 
   it('never throws when the database or service blows up', async () => {
@@ -193,7 +212,7 @@ describe('notifyOrderStatus', () => {
       throw new Error('db down');
     });
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(await notifyOrderStatus(ID, 'ready')).toEqual({
+    expect(await notifyOrderStatus(ID, 'completed')).toEqual({
       sent: false,
       reason: 'error',
     });

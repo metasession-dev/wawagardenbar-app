@@ -29,6 +29,7 @@ import {
   type ItemAction,
   type ItemKitchenStatus,
 } from '@/lib/order-item-status';
+import { runAsKitchenProcessing } from '@/lib/kitchen-processing-context';
 import { auditIdentity } from '@/lib/audit-identity';
 
 export interface ItemActionResult {
@@ -44,7 +45,7 @@ const OBJECT_ID = /^[a-f0-9]{24}$/i;
 export async function updateOrderItemsKitchenStatusAction(
   orderId: string,
   items: Array<{ index: number; menuItemId: string }>,
-  target: 'preparing' | 'ready',
+  target: ItemAction,
   expectedItemCount: number
 ): Promise<ItemActionResult> {
   try {
@@ -70,7 +71,9 @@ export async function updateOrderItemsKitchenStatusAction(
     if (
       typeof orderId !== 'string' ||
       !OBJECT_ID.test(orderId) ||
-      (target !== 'preparing' && target !== 'ready') ||
+      (target !== 'preparing' &&
+        target !== 'ready' &&
+        target !== 'completed') ||
       !Number.isInteger(expectedItemCount) ||
       expectedItemCount < 1 ||
       !Array.isArray(items) ||
@@ -151,10 +154,8 @@ export async function updateOrderItemsKitchenStatusAction(
     // owns every order-level side effect.
     let status = loadedStatus;
     for (const step of derivedOrderSteps(loadedStatus, next)) {
-      const res = await updateOrderStatusAction(
-        orderId,
-        step,
-        'Item processing'
+      const res = await runAsKitchenProcessing(() =>
+        updateOrderStatusAction(orderId, step, 'Item processing')
       );
       if (!res.success) {
         revalidatePath('/dashboard/kitchen-display');
@@ -183,7 +184,9 @@ export async function updateOrderItemsKitchenStatusAction(
       message:
         target === 'preparing'
           ? `${indices.length} item(s) started`
-          : `${indices.length} item(s) ready`,
+          : target === 'ready'
+            ? `${indices.length} item(s) ready`
+            : `${indices.length} item(s) completed`,
       data: {
         status,
         itemStatuses: effectiveItemStatuses(

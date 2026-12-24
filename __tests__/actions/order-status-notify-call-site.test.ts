@@ -8,6 +8,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mockFindById = vi.fn();
 const notifyOrderStatus = vi.hoisted(() => vi.fn());
 
+// REQ-148: these tests exercise what a status change does, not who may call
+// it. The Kitchen Display guard has its own test (order-status-processing-guard-req148).
+vi.mock('@/lib/kitchen-processing-context', async (orig) => ({
+  ...(await orig<typeof import('@/lib/kitchen-processing-context')>()),
+  inKitchenProcessing: () => true,
+}));
+
 vi.mock('next/headers', () => ({ cookies: vi.fn().mockResolvedValue({}) }));
 vi.mock('iron-session', () => ({
   getIronSession: vi
@@ -97,20 +104,16 @@ describe('REQ-124 AC2: one call site for customer status messages', () => {
     expect(result.success).toBe(true);
   });
 
-  it('a batch of three orders produces exactly three calls, one per order', async () => {
+  // REQ-148: batch status updates were retired (processing is Kitchen Display
+  // only), so the old "three orders, three calls" check became a refusal check.
+  it('[REQ-148] a batch status update is refused and notifies nobody', async () => {
     mockFindById.mockImplementation(async (id: string) => build(id));
     const result = await batchUpdateOrdersAction(
       ['a', 'b', 'c'],
       'updateStatus',
-      {
-        status: 'ready',
-      }
+      { status: 'ready' }
     );
-    expect(result.success).toBe(true);
-    expect(notifyOrderStatus.mock.calls).toEqual([
-      ['a', 'ready'],
-      ['b', 'ready'],
-      ['c', 'ready'],
-    ]);
+    expect(result.success).toBe(false);
+    expect(notifyOrderStatus).not.toHaveBeenCalled();
   });
 });

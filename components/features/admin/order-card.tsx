@@ -1,6 +1,5 @@
 'use client';
 
-import { canTransition } from '@/lib/order-status-transitions';
 import { ServingHeader } from '@/components/features/orders/serving-header';
 import { useEffect, useState } from 'react';
 import { format, formatDistanceToNow, differenceInMinutes } from 'date-fns';
@@ -15,21 +14,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import {
-  updateOrderStatusAction,
-  toggleOrderReconciliationAction,
-} from '@/app/actions/admin/order-management-actions';
+import { toggleOrderReconciliationAction } from '@/app/actions/admin/order-management-actions';
 import { summariseSelected } from '@/lib/customization-validation';
-import {
-  Clock,
-  User,
-  Phone,
-  Mail,
-  MoreVertical,
-  CheckCircle,
-  Loader2,
-  Receipt,
-} from 'lucide-react';
+import { Clock, User, Phone, Mail, MoreVertical, Receipt } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { formatTableLabel } from '@/lib/serving-label';
@@ -56,7 +43,6 @@ export function OrderCard({
   showReconciliation,
   onReconciliationChange,
 }: OrderCardProps) {
-  const [isUpdating, setIsUpdating] = useState(false);
   const [pickupInfo, setPickupInfo] = useState<{
     pickupLabel: string;
     countdownLabel: string;
@@ -129,50 +115,6 @@ export function OrderCard({
         return 'outline';
     }
   };
-
-  async function handleStatusUpdate(newStatus: string) {
-    setIsUpdating(true);
-    try {
-      const result = await updateOrderStatusAction(order._id, newStatus);
-
-      if (result.success) {
-        if (result.warning) {
-          // REQ-066 AC9 — completion succeeded but the chokepoint logged
-          // an inventory_deduction_failed IncidentEvent. Operator must
-          // resolve the sale-point stock before the next sale of this item.
-          toast({
-            title: 'Completed — inventory not deducted',
-            description: `${result.warning} See /dashboard/incidents.`,
-            variant: 'destructive',
-            duration: 12000,
-          });
-        } else {
-          toast({
-            title: 'Success',
-            description: result.message,
-          });
-        }
-        router.refresh();
-      } else {
-        toast({
-          title: 'Error',
-          description: result.error,
-          variant: 'destructive',
-        });
-      }
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to update order status',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsUpdating(false);
-    }
-  }
-
-  const canTransitionTo = (currentStatus: string, newStatus: string) =>
-    canTransition(currentStatus, order.orderType, newStatus);
 
   return (
     <Card
@@ -302,39 +244,7 @@ export function OrderCard({
                 >
                   View Details
                 </DropdownMenuItem>
-                {canTransitionTo(order.status, 'preparing') && (
-                  <DropdownMenuItem
-                    onClick={() => handleStatusUpdate('preparing')}
-                  >
-                    Mark as Preparing
-                  </DropdownMenuItem>
-                )}
-                {canTransitionTo(order.status, 'ready') && (
-                  <DropdownMenuItem onClick={() => handleStatusUpdate('ready')}>
-                    Mark as Ready
-                  </DropdownMenuItem>
-                )}
-                {canTransitionTo(order.status, 'out-for-delivery') && (
-                  <DropdownMenuItem
-                    onClick={() => handleStatusUpdate('out-for-delivery')}
-                  >
-                    Out for Delivery
-                  </DropdownMenuItem>
-                )}
-                {canTransitionTo(order.status, 'delivered') && (
-                  <DropdownMenuItem
-                    onClick={() => handleStatusUpdate('delivered')}
-                  >
-                    Mark Delivered
-                  </DropdownMenuItem>
-                )}
-                {canTransitionTo(order.status, 'completed') && (
-                  <DropdownMenuItem
-                    onClick={() => handleStatusUpdate('completed')}
-                  >
-                    Mark as Completed
-                  </DropdownMenuItem>
-                )}
+                {/* REQ-148: no status items; orders are processed on the Kitchen Display. */}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -416,92 +326,6 @@ export function OrderCard({
             ₦{order.total.toLocaleString()}
           </div>
         </div>
-
-        {/* Quick Actions */}
-        {order.status !== 'completed' && order.status !== 'cancelled' && (
-          <div className="flex gap-2 mt-4">
-            {(order.status === 'pending' || order.status === 'confirmed') &&
-              canTransitionTo(order.status, 'preparing') && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleStatusUpdate('preparing')}
-                  disabled={isUpdating}
-                  className="flex-1"
-                >
-                  {isUpdating ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    'Start Preparing'
-                  )}
-                </Button>
-              )}
-            {canTransitionTo(order.status, 'ready') && (
-              <Button
-                size="sm"
-                onClick={() => handleStatusUpdate('ready')}
-                disabled={isUpdating}
-                className="flex-1"
-              >
-                {isUpdating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    Mark Ready
-                  </>
-                )}
-              </Button>
-            )}
-            {canTransitionTo(order.status, 'out-for-delivery') && (
-              <Button
-                size="sm"
-                onClick={() => handleStatusUpdate('out-for-delivery')}
-                disabled={isUpdating}
-                className="flex-1"
-                data-testid="order-out-for-delivery"
-              >
-                {isUpdating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  'Out for Delivery'
-                )}
-              </Button>
-            )}
-            {canTransitionTo(order.status, 'delivered') && (
-              <Button
-                size="sm"
-                onClick={() => handleStatusUpdate('delivered')}
-                disabled={isUpdating}
-                className="flex-1"
-                data-testid="order-mark-delivered"
-              >
-                {isUpdating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  'Mark Delivered'
-                )}
-              </Button>
-            )}
-            {canTransitionTo(order.status, 'completed') && (
-              <Button
-                size="sm"
-                onClick={() => handleStatusUpdate('completed')}
-                disabled={isUpdating}
-                className="flex-1"
-              >
-                {isUpdating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    Complete
-                  </>
-                )}
-              </Button>
-            )}
-          </div>
-        )}
       </CardContent>
     </Card>
   );

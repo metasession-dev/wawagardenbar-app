@@ -261,11 +261,11 @@ export function PendingExpenseGroupList({
     <div className="space-y-4">
       {/* Bulk action bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2.5">
           <span className="text-sm font-medium">
             {selectedIds.size} selected
           </span>
-          <div className="flex gap-2 ml-auto">
+          <div className="flex flex-wrap gap-2 sm:ml-auto">
             {isSuperAdmin && selectedIds.size >= 2 && (
               <Button size="sm" variant="outline" onClick={handleAssignBatch}>
                 <Layers className="h-4 w-4 mr-1" /> Create Payment Batch
@@ -292,7 +292,7 @@ export function PendingExpenseGroupList({
           <Card key={batchId} className="border-2 border-primary/20">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Layers className="h-4 w-4 text-primary" />
                   <span className="text-sm font-semibold">Payment Batch</span>
                   <Badge variant="outline" className="text-xs font-mono">
@@ -302,7 +302,7 @@ export function PendingExpenseGroupList({
                     ({batchGroups.length} groups)
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-bold">
                     ₦
                     {batchTotal.toLocaleString('en-NG', {
@@ -360,7 +360,7 @@ export function PendingExpenseGroupList({
       {ungrouped.length > 0 && (
         <div className="space-y-2">
           {batches.size > 0 && (
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="text-sm font-medium text-muted-foreground">
                 Ungrouped
               </span>

@@ -75,7 +75,10 @@ const orderItemSchema = new Schema<IOrderItem>(
     paidAt: { type: Date },
     paidViaPaymentId: { type: Schema.Types.ObjectId },
     // REQ-144: per-item kitchen state. NO default (see IOrderItem).
-    kitchenStatus: { type: String, enum: ['pending', 'preparing', 'ready'] },
+    kitchenStatus: {
+      type: String,
+      enum: ['pending', 'preparing', 'ready', 'completed'],
+    },
   },
   { _id: false }
 );

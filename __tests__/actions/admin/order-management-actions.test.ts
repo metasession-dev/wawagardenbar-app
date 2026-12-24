@@ -13,6 +13,13 @@ const mockCountDocuments = vi.fn();
 const mockFind = vi.fn();
 const mockFindById = vi.fn();
 
+// REQ-148: these tests exercise what a status change does, not who may call
+// it. The Kitchen Display guard has its own test (order-status-processing-guard-req148).
+vi.mock('@/lib/kitchen-processing-context', async (orig) => ({
+  ...(await orig<typeof import('@/lib/kitchen-processing-context')>()),
+  inKitchenProcessing: () => true,
+}));
+
 vi.mock('next/headers', () => ({
   cookies: mockCookies,
 }));

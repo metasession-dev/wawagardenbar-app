@@ -27,6 +27,7 @@ import {
 import { evidenceShot } from '../helpers/evidence';
 import { tagTest } from '../helpers/test-tags';
 import { revealFirstExpressMenuCard } from '../helpers/express-menu';
+import { pressKitchenStep, type KitchenStep } from '../helpers/kitchen-steps';
 
 const ADMIN_FILE = path.join(__dirname, '../../.auth/admin.json');
 
@@ -216,12 +217,8 @@ test.describe('REQ-108: kitchen completion must not falsely mark a tab order as 
       const card = heading.locator(
         'xpath=ancestor::div[contains(@class, "border-2")][1]'
       );
-      const btn = card.getByRole('button', {
-        name: new RegExp(buttonText, 'i'),
-      });
-      await expect(btn).toBeVisible({ timeout: 15000 });
-      await expect(btn).toBeEnabled();
-      await btn.click();
+      // REQ-148: no order-level buttons; Select all + the item step.
+      await pressKitchenStep(card, buttonText as KitchenStep);
       await expect
         .poll(
           async () => {

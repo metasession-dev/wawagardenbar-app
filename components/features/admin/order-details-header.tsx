@@ -4,6 +4,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Clock, UtensilsCrossed, ShoppingBag, Truck } from 'lucide-react';
+import { formatTableLabel } from '@/lib/serving-label';
 
 interface OrderDetailsHeaderProps {
   order: any;
@@ -90,7 +91,7 @@ export function OrderDetailsHeader({ order }: OrderDetailsHeaderProps) {
               {order.orderType === 'dine-in' && order.tableNumber && (
                 <>
                   <span>•</span>
-                  <span>Table {order.tableNumber}</span>
+                  <span>{formatTableLabel(order.tableNumber)}</span>
                 </>
               )}
 

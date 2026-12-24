@@ -8,19 +8,17 @@
  * every other status route) never need to touch items.
  */
 
-export type ItemKitchenStatus = 'pending' | 'preparing' | 'ready';
-export type ItemAction = 'preparing' | 'ready';
+export type ItemKitchenStatus = 'pending' | 'preparing' | 'ready' | 'completed';
+export type ItemAction = 'preparing' | 'ready' | 'completed';
 
 export interface KitchenItemLike {
   kitchenStatus?: ItemKitchenStatus | null;
 }
 
-const READY_ORDER_STATUSES = [
-  'ready',
-  'out-for-delivery',
-  'delivered',
-  'completed',
-];
+/** Order statuses at which every item is at least Ready. */
+const READY_ORDER_STATUSES = ['ready', 'out-for-delivery'];
+/** Order statuses at which every item is Completed (REQ-148). */
+const DONE_ORDER_STATUSES = ['delivered', 'completed'];
 
 /** Item mode: at least one item carries its own kitchen status. */
 export function isItemMode(items: readonly KitchenItemLike[]): boolean {
@@ -31,6 +29,7 @@ export function isItemMode(items: readonly KitchenItemLike[]): boolean {
 function orderModeStatus(orderStatus: string): ItemKitchenStatus {
   if (orderStatus === 'preparing') return 'preparing';
   if (READY_ORDER_STATUSES.includes(orderStatus)) return 'ready';
+  if (DONE_ORDER_STATUSES.includes(orderStatus)) return 'completed';
   return 'pending';
 }
 
@@ -51,12 +50,38 @@ export function effectiveItemStatuses(
     const status = orderModeStatus(orderStatus);
     return items.map(() => status);
   }
+  if (DONE_ORDER_STATUSES.includes(orderStatus)) {
+    return items.map(() => 'completed');
+  }
   const lift =
     orderStatus !== 'cancelled' && READY_ORDER_STATUSES.includes(orderStatus);
-  return items.map((i) => (lift ? 'ready' : (i.kitchenStatus ?? 'pending')));
+  return items.map((i) => {
+    const own = i.kitchenStatus ?? 'pending';
+    if (!lift) return own;
+    return own === 'completed' ? 'completed' : 'ready';
+  });
 }
 
-const ACTIONABLE_ORDER_STATUSES = ['pending', 'confirmed', 'preparing'];
+const ACTIONABLE_ORDER_STATUSES = [
+  'pending',
+  'confirmed',
+  'preparing',
+  'ready',
+  'out-for-delivery',
+];
+
+/** The status an item must have for each action (no step may be skipped). */
+const REQUIRED_STATUS: Record<ItemAction, ItemKitchenStatus> = {
+  preparing: 'pending',
+  ready: 'preparing',
+  completed: 'ready',
+};
+
+const STEP_ERROR: Record<ItemAction, string> = {
+  preparing: 'Only items that have not started can be started',
+  ready: 'Only items that are preparing can be marked ready',
+  completed: 'Only items that are ready can be completed',
+};
 
 /** Why an item action is not allowed, or null when it is. */
 export function itemActionError(
@@ -66,21 +91,54 @@ export function itemActionError(
   target: ItemAction
 ): string | null {
   if (!ACTIONABLE_ORDER_STATUSES.includes(orderStatus)) {
-    return 'Items can only be processed on a pending, confirmed or preparing order';
+    return 'Items can only be processed on an order that is still being worked';
   }
   if (indices.length === 0) return 'Select at least one item';
-  const required: ItemKitchenStatus =
-    target === 'preparing' ? 'pending' : 'preparing';
   for (const i of indices) {
     if (!Number.isInteger(i) || i < 0 || i >= effective.length) {
       return 'An item no longer exists on this order';
     }
-    if (effective[i] !== required) {
-      return target === 'preparing'
-        ? 'Only items that have not started can be started'
-        : 'Only items that are preparing can be marked ready';
-    }
   }
+  // REQ-148: one status at a time, checked before the per-step message.
+  if (new Set(indices.map((i) => effective[i])).size > 1) {
+    return 'Select items that are all in the same status';
+  }
+  for (const i of indices) {
+    if (effective[i] !== REQUIRED_STATUS[target]) return STEP_ERROR[target];
+  }
+  return null;
+}
+
+/**
+ * The indices that may be ticked given what is already ticked (REQ-148): with
+ * nothing ticked, every item that is not Completed; otherwise only items that
+ * share the ticked items' status.
+ */
+export function selectableIndices(
+  effective: readonly ItemKitchenStatus[],
+  ticked: readonly number[]
+): number[] {
+  const all = effective.map((_, i) => i);
+  if (ticked.length === 0)
+    return all.filter((i) => effective[i] !== 'completed');
+  const status = effective[ticked[0]];
+  return all.filter((i) => effective[i] === status && status !== 'completed');
+}
+
+/** "Select all": every item with the status of the first item not Completed. */
+export function selectAllIndices(
+  effective: readonly ItemKitchenStatus[]
+): number[] {
+  const first = effective.find((s) => s !== 'completed');
+  if (!first) return [];
+  return effective.map((s, i) => (s === first ? i : -1)).filter((i) => i >= 0);
+}
+
+/** The action that moves items out of this status, or null for Completed. */
+export function nextItemAction(status: ItemKitchenStatus): ItemAction | null {
+  if (status === 'pending') return 'preparing';
+  if (status === 'preparing') return 'ready';
+  if (status === 'ready') return 'completed';
   return null;
 }
 
@@ -101,24 +159,36 @@ export function statusesAfterAction(
 /**
  * The order status steps implied by the item statuses, in the order they must
  * be applied (each through `updateOrderStatusAction`). Empty when nothing
- * changes. The order moves forward only.
+ * changes. The order moves forward only: preparing when the first item starts,
+ * ready when every item is Ready or Completed, completed when every item is
+ * Completed (REQ-148).
  */
 export function derivedOrderSteps(
   orderStatus: string,
   effective: readonly ItemKitchenStatus[]
-): Array<'preparing' | 'ready'> {
+): Array<'preparing' | 'ready' | 'completed'> {
   if (effective.length === 0) return [];
-  const steps: Array<'preparing' | 'ready'> = [];
+  const steps: Array<'preparing' | 'ready' | 'completed'> = [];
   let status = orderStatus;
   if (
     (status === 'pending' || status === 'confirmed') &&
-    effective.some((s) => s === 'preparing' || s === 'ready')
+    effective.some((s) => s !== 'pending')
   ) {
     steps.push('preparing');
     status = 'preparing';
   }
-  if (status === 'preparing' && effective.every((s) => s === 'ready')) {
+  if (
+    status === 'preparing' &&
+    effective.every((s) => s === 'ready' || s === 'completed')
+  ) {
     steps.push('ready');
+    status = 'ready';
+  }
+  if (
+    (status === 'ready' || status === 'out-for-delivery') &&
+    effective.every((s) => s === 'completed')
+  ) {
+    steps.push('completed');
   }
   return steps;
 }

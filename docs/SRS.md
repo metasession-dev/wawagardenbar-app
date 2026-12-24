@@ -87,6 +87,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-MENU-006     | Cart line total = (base + Σ surcharge×portionMult)×qty                                                                                             | Must     | regression | `lib/cart-store-helpers.ts:97`; REQ-031                                                                                                                  |
 | REQ-MENU-007     | Cart persists across reload (localStorage)                                                                                                         | Should   | regression | `stores/cart-store.ts:199`                                                                                                                               |
 | REQ-MENU-008     | Displayed menu price matches whichever price would actually be charged right now                                                                   | Should   | regression | `components/features/menu/menu-item.tsx`; `menu-item-detail-modal.tsx`; `app/api/public/menu/route.ts`; REQ-102                                          |
+| REQ-MENU-009     | Menu navigation and item layout on small screens (sticky search + category bar, compact rows)                                                      | Should   | regression | `category-navigation.tsx`, `menu-item.tsx`, `lib/menu-navigation.ts`; REQ-147                                                                            |
 | REQ-CHECKOUT-001 | Multi-step checkout renders & validates per step                                                                                                   | Must     | smoke      | `components/features/checkout/checkout-form.tsx`                                                                                                         |
 | REQ-CHECKOUT-002 | Order-type-specific required fields enforced                                                                                                       | Must     | regression | `checkout/order-details-step.tsx:79`                                                                                                                     |
 | REQ-CHECKOUT-003 | Fees computed (service %, delivery tiers, VAT)                                                                                                     | Must     | regression | `services/settings-service.ts:82`                                                                                                                        |
@@ -114,7 +115,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-ORDER-004    | RETIRED (REQ-120): customer pay & close tab (tabs are staff-only)                                                                                  | Should   | regression | `app/(customer)/orders/tabs/[tabId]/checkout/`                                                                                                           |
 | REQ-ORDER-005    | Labeled kitchen/payment status badges on order surfaces                                                                                            | Must     | regression | `order-details-header.tsx`, `order-card.tsx`, `orders/page.tsx`; REQ-085                                                                                 |
 | REQ-ORDER-006    | Time-window price resolution at order creation (happy-hour > show > default; override wins)                                                        | Must     | regression | `lib/order-line-totals.ts`; `services/settings-service.ts`; REQ-102                                                                                      |
-| REQ-ORDER-007    | Customer WhatsApp status notifications (once per status, customer orders only)                                                                     | Must     | regression | `services/order-status-notifier.ts`, `order-management-actions.ts`; REQ-124                                                                              |
+| REQ-ORDER-007    | Customer WhatsApp status messages: confirmed and completed only (once per status, customer orders)                                                 | Must     | regression | `services/order-status-notifier.ts`, `order-management-actions.ts`; REQ-124                                                                              |
 | REQ-ORDER-008    | Order tracking page and socket room require owner or signed token                                                                                  | Must     | critical   | `lib/order-tracking-token.ts`, `app/(customer)/orders/[orderId]`, `lib/socket-server.ts`; REQ-124                                                        |
 | REQ-ORDER-009    | Half and quarter portion cost is proportional to full cost                                                                                         | Must     | critical   | REQ-139                                                                                                                                                  |
 | REQ-PROFILE-001  | View/edit personal info                                                                                                                            | Should   | regression | `app/(customer)/profile/page.tsx`, `personal-info-tab.tsx`                                                                                               |
@@ -147,6 +148,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-DASH-008     | Admin success and error messages are shown as visible toasts                                                                                       | Should   | regression | `lib/admin-toast.ts`, `components/shared/providers.tsx`; #1043                                                                                           |
 | REQ-DASH-009     | Alert sound rings until acknowledged: hidden tab, rings at load, silence, sound-off control, maximum ring time                                     | Must     | regression | `components/features/admin/staff-notification-bell.tsx`, `lib/staff-alerts/alert-ring.ts`, `hooks/use-alert-ring.ts`; REQ-143                            |
 | REQ-DASH-010     | Order alert cleared when the order is processed (staff actions at once; other routes by the escalation backstop)                                   | Must     | regression | `app/actions/admin/order-management-actions.ts`, `services/staff-notification-service.ts`; REQ-143                                                       |
+| REQ-DASH-011     | Dashboard usable on phones and tablets (navigation drawer, no sideways overflow)                                                                   | Must     | regression | `app/dashboard/layout.tsx`, `dashboard-nav.tsx`; REQ-147                                                                                                 |
 | REQ-ORDMGT-001   | Order queue with filters + real-time                                                                                                               | Must     | smoke      | `app/dashboard/orders/page.tsx`, `order-management-actions.ts:42`                                                                                        |
 | REQ-ORDMGT-002   | Order detail: timeline, payment, actions                                                                                                           | Should   | regression | `app/dashboard/orders/[orderId]/page.tsx`                                                                                                                |
 | REQ-ORDMGT-003   | Edit order items (unpaid only); unchanged items keep their kitchen state                                                                           | Should   | regression | `app/actions/admin/order-edit-actions.ts:33`; REQ-144                                                                                                    |
@@ -159,8 +161,10 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-ORDMGT-010   | Admin Order Management section on orders dashboard (no separate Quick Actions)                                                                     | Should   | smoke      | `app/dashboard/orders/page.tsx`; REQ-086, REQ-109                                                                                                        |
 | REQ-ORDMGT-018   | Order-management action parity for `csr`                                                                                                           | Should   | regression | `order-management-actions.ts`, `express-actions.ts`; REQ-109                                                                                             |
 | REQ-ORDMGT-019   | Order `origin` and `channel` recorded and migrated                                                                                                 | Must     | regression | `models/order-model.ts`, `scripts/migrate-order-origin.ts`                                                                                               |
-| REQ-ORDMGT-020   | Delivery orders advance ready → out-for-delivery → delivered → completed                                                                           | Must     | regression | `lib/order-status-transitions.ts`, `order-management-actions.ts`, `order-card.tsx`; REQ-124                                                              |
+| REQ-ORDMGT-020   | Delivery orders: optional Out for delivery from the Kitchen Display, completes with last item                                                      | Must     | regression | `lib/order-status-transitions.ts`, `order-management-actions.ts`, `order-card.tsx`; REQ-124                                                              |
 | REQ-ORDMGT-021   | Order detail shows the customer, never the staff member who rang it up                                                                             | Must     | regression | `lib/order-customer.ts`, `order-management-actions.ts`; #677                                                                                             |
+| REQ-ORDMGT-022   | Express create order: Sit-in & Pay Now with a required free-text table                                                                             | Must     | regression | `create-order/page.tsx`, `express-actions.ts`, `lib/sit-in-table.ts`; REQ-146                                                                            |
+| REQ-ORDMGT-023   | Orders are processed only on the Kitchen Display; the Orders page and server refuse processing steps                                               | Must     | regression | `order-management-actions.ts`, `lib/kitchen-processing-context.ts`, `order-card.tsx`, `order-actions-sidebar.tsx`; REQ-148                               |
 | REQ-ORDMGT-013   | Delete order (soft-delete; super-admin override for live orders)                                                                                   | Could    | extended   | `order-service.ts` `deleteOrder()`; REQ-096                                                                                                              |
 | REQ-ORDMGT-014   | Delete order: independent inventory/payment revert choices                                                                                         | Could    | extended   | `order-service.ts` `deleteOrder()`; REQ-096                                                                                                              |
 | REQ-ORDMGT-017   | Order completion auto-cash-mark applies only to non-tab orders with no payment (pending or failed), never to refunded or settled ones; REQ-132     | Must     | regression | `order-management-actions.ts:376-394`; `tab-service.ts` `addOrderToTab`; REQ-108                                                                         |
@@ -186,7 +190,8 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 | REQ-KITCHEN-009  | Kitchen and live queues show staff orders and paid customer orders only (paid-only gate)                                                           | Must     | regression | `services/order-service.ts`, `app/dashboard/kitchen*`, `order-management-actions.ts`; REQ-123                                                            |
 | REQ-KITCHEN-010  | Serving check header (Table N · FirstName) on kitchen, order card and queue                                                                        | Must     | regression | `lib/serving-label.ts`, `kitchen-order-card.tsx`, `order-card.tsx`, `order-queue.tsx`; REQ-124                                                           |
 | REQ-KITCHEN-011  | Delivery address and instructions on the kitchen card                                                                                              | Should   | regression | `components/features/kitchen/kitchen-order-card.tsx`; REQ-124                                                                                            |
-| REQ-KITCHEN-012  | Kitchen Display: select individual items and process only those; order status follows the items                                                    | Must     | regression | `components/features/kitchen/kitchen-order-card.tsx`, `app/actions/kitchen/order-item-actions.ts`, `lib/order-item-status.ts`; REQ-144                   |
+| REQ-KITCHEN-012  | Kitchen Display: select items and process only those, Start → Ready → Complete, same status only; no order-level buttons                           | Must     | regression | `components/features/kitchen/kitchen-order-card.tsx`, `app/actions/kitchen/order-item-actions.ts`, `lib/order-item-status.ts`; REQ-144                   |
+| REQ-KITCHEN-013  | An order completes with its last item (and leaves the Kitchen Display); legacy orders keep working                                                 | Must     | regression | `lib/order-item-status.ts`, `order-item-actions.ts`, `order-status-actions.ts`, `kitchen-order-grid.tsx`; REQ-148                                        |
 | REQ-MENUMGT-001  | Menu item list + stats (super-admin)                                                                                                               | Should   | regression | `app/dashboard/menu/page.tsx`                                                                                                                            |
 | REQ-MENUMGT-002  | Create menu item (+ optional inventory)                                                                                                            | Should   | regression | `app/actions/admin/menu-actions.ts:60`                                                                                                                   |
 | REQ-MENUMGT-003  | Edit item incl. customization inventory links                                                                                                      | Should   | regression | `menu/[itemId]/edit/page.tsx`; REQ-030                                                                                                                   |
@@ -354,9 +359,12 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 #### REQ-MENU-002 — Search & category filter sync to URL · **Must** · smoke
 
-**Source:** `app/menu/page.tsx:20` (reads `?category=`, `?search=`, `?tableNumber=`)
+**Source:** `app/menu/page.tsx` (reads `?mainCategory=`, `?category=`, `?search=`, `?tableNumber=`), `components/features/menu/menu-content.tsx`, `lib/menu-navigation.ts` (`resolveMenuQuery`); cross-ref REQ-147.
+**Behaviour:** The item list follows the URL, in this order: `?search=` (a non-blank term), then `?category=`, then `?mainCategory=` (only a slug of an enabled main category; any other value lists every item), else every available item. The search box in the menu bar sets `?search=` on Enter and clears the category filters.
 
 - **Given** `/menu`, **When** the visitor selects a category or types a search term, **Then** the URL gains `?category=` / `?search=` and the grid updates; an unmatched search shows an empty state.
+- **Given** `/menu?mainCategory=drinks`, **When** the page loads, **Then** only items of the Drinks main category are listed; **Given** `/menu?mainCategory=unknown`, **Then** every item is listed.
+- **Given** the visitor types "rice" in the search box and presses Enter, **Then** the URL is `/menu?search=rice` and a "Clear" control removes the search.
 
 #### REQ-MENU-003 — Item detail modal · **Must** · regression
 
@@ -364,6 +372,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 **Behaviour:** Clicking an item opens a modal with image, description, price, portion selector (full/half/quarter with surcharge pricing), customization picker, special-instructions field, and quantity stepper. "Add to Cart" is disabled until required customization groups are chosen.
 
 - **Given** an item with customizations, **When** the visitor opens its modal without choosing a required group, **Then** "Add to Cart" stays disabled until the group is selected.
+- **Given** a phone (375px wide), **When** the visitor opens an item's modal, **Then** the total and "Add to Cart" are visible at the bottom without scrolling, and the modal names the item's category by its label, not its slug (REQ-147).
 
 #### REQ-MENU-004 — Stock gating · **Should** · regression
 
@@ -405,6 +414,16 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 ## Feature Area 3 — Checkout & Payment Initiation (CHECKOUT)
 
 **Fixtures/env:** Non-empty cart (seed via localStorage as `requirements-verification.spec.ts` does); `Settings` with serviceFeePercentage, delivery tiers, tax, minimum order; for tab tests an open dine-in tab.
+
+#### REQ-MENU-009 — Menu navigation and item layout on small screens · **Should** · regression
+
+**Source:** `components/features/menu/category-navigation.tsx`, `menu-grid.tsx`, `menu-item.tsx`, `lib/menu-navigation.ts`; cross-ref REQ-147.
+**Behaviour:** A bar under the navbar stays visible while the list scrolls. It holds the search box, one row of main-category pills ("All" first) and, when a main category is chosen, one row of its subcategory chips ("All {main}" first). On phones each row scrolls sideways instead of wrapping; on desktop the rows wrap. A `?category=` with no `?mainCategory=` selects the category's parent pill. Below 640px each item is a compact row (thumbnail, name, price, Add to Cart); from 640px items are image cards in two to four columns.
+
+- **Given** `/menu` on a 375px phone, **When** it loads, **Then** the search box and the main-category pills are visible in one row and the first item is visible without scrolling.
+- **Given** the visitor chooses the Drinks pill, **Then** a row of Drinks subcategory chips appears; choosing "Beer" sets `?mainCategory=drinks&category=beer`; choosing "All" hides the chip row.
+- **Given** `/menu?category=beer`, **Then** the Drinks pill and the Beer chip are shown as selected.
+- **Given** the visitor has scrolled 1000px down the list, **Then** the bar is still shown under the navbar.
 
 #### REQ-CHECKOUT-001 — Checkout form renders & validates (one page, REQ-121) · **Must** · smoke
 
@@ -620,12 +639,11 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 #### REQ-ORDER-007 — Customer WhatsApp status notifications · **Must** · regression
 
-**Source:** `services/order-status-notifier.ts` (`notifyOrderStatus`), `app/actions/admin/order-management-actions.ts` (`updateOrderStatusAction`), `lib/whatsapp-template-params.ts` (`orderStatusUpdateParams`), `docs/whatsapp-templates/order_status_update_v2.json`; cross-ref REQ-WA-002, REQ-123, REQ-124.
-**Behaviour:** When staff save a new status on a `origin='customer'` order, the customer gets `order_status_update_v2` (URL button "Track order" carrying the signed token) with a status phrase (confirmed; being prepared; ready for pickup for pickup orders / ready and waiting for a rider for delivery orders / ready and on its way to your table; out for delivery; delivered). Inside the 24-hour window the message is free-form text, outside it the template. Each status is sent at most once per order. `completed` sends nothing; `cancelled` is WA-11. Staff-origin orders never message the customer. `notifyOrderStatus` is called from exactly one place (`updateOrderStatusAction`; batch update reaches it through that action). A failed send never fails the status change.
+**Source:** `services/order-status-notifier.ts` (`notifyOrderStatus`), `app/actions/admin/order-management-actions.ts` (`updateOrderStatusAction`), `lib/whatsapp-template-params.ts` (`orderStatusUpdateParams`), `docs/whatsapp-templates/order_status_update_v2.json`; cross-ref REQ-WA-002, REQ-123, REQ-124, REQ-148.
+**Behaviour:** On a `origin='customer'` order the customer gets `order_status_update_v2` (URL button "Track order" carrying the signed token) at two moments: when payment confirms the order ("confirmed") and when the order is `completed` (dine-in "completed, thank you for dining with us"; delivery "delivered, enjoy your order"; pickup "collected, thank you"). No message is sent for preparing, ready, out-for-delivery, delivered or any item step. Inside the 24-hour window the message is free-form text, outside it the template. Each status is sent at most once per order. `cancelled` is WA-11. Staff-origin orders never message the customer. `notifyOrderStatus` is called from exactly one place (`updateOrderStatusAction`). A failed send never fails the status change.
 
-- **Given** a paid customer pickup order, **When** staff set it to `ready`, **Then** an `order_status_update_v2` log row with "ready for pickup" exists.
-- **Given** a delivery order, **When** staff set it to `ready`, **Then** the phrase does not mention pickup (#1071, REQ-128).
-- **Given** a delivery order, **When** staff set `out-for-delivery`, **Then** the customer is notified "out for delivery".
+- **Given** a customer order taken through every step, **When** it is Completed, **Then** exactly one processing message (a completed row) exists and none for preparing, ready or out-for-delivery.
+- **Given** a delivery order, **When** staff set Out for delivery, **Then** no message is logged.
 - **Given** a staff express order, **When** its status changes, **Then** no customer message is logged.
 - **Given** a status already notified, **When** it is saved again, **Then** no second message is sent.
 
@@ -929,6 +947,15 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 **Fixtures/env:** Super-admin/admin session (gate: `orderManagement`); orders across statuses, ≥1 unpaid and ≥1 paid.
 
+#### REQ-DASH-011 — Dashboard usable on phones and tablets · **Must** · regression
+
+**Source:** `app/dashboard/layout.tsx`, `components/features/admin/dashboard-nav.tsx` (`DashboardNav`, `DashboardMobileNav`), `components/shared/breadcrumb.tsx`, the dashboard page components; cross-ref REQ-147.
+**Behaviour:** From 1024px (`lg`) the sidebar shows as before. Below 1024px (phones and tablets) it is hidden and an "Open navigation" button in the header opens the same links, filtered by the same roles and permissions, in a drawer that closes when a link is chosen. On every dashboard page no content is wider than the screen: rows of actions and filters wrap, grids drop columns on small screens, many-tab lists scroll sideways, and tables scroll inside their own box. The header (menu button, title, on-shift toggle, bell) fits one line at 375px, and the bell's panel fits the screen.
+
+- **Given** a staff user on a 375px phone, **When** they open `/dashboard/finance/expenses`, **Then** the page does not scroll sideways and every action button can be reached.
+- **Given** the same phone, **When** they press "Open navigation" and choose Orders, **Then** the orders page opens and the drawer closes.
+- **Given** a 1280px screen, **Then** the sidebar is shown and the "Open navigation" button is not.
+
 #### REQ-ORDMGT-001 — Order queue · **Must** · smoke
 
 **Source:** `app/dashboard/orders/page.tsx`, `app/actions/admin/order-management-actions.ts:42` (filters: status, type, date range, search, paymentStatus, reconciled; pagination)
@@ -1083,11 +1110,12 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 #### REQ-ORDMGT-020 — Delivery order status steps · **Must** · regression
 
-**Source:** `lib/order-status-transitions.ts` (`allowedNextStatuses`), `app/actions/admin/order-management-actions.ts` (`updateOrderStatusAction`), `components/features/admin/order-card.tsx`, `components/features/admin/order-actions-sidebar.tsx`, `components/features/admin/order-queue.tsx`; cross-ref REQ-ORDER-007, REQ-124.
-**Behaviour:** For orders of type `delivery`, staff can move `ready → out-for-delivery`, `out-for-delivery → delivered` and `delivered → completed` (and cancel an out-for-delivery order). Other order types never offer those steps and the action refuses them. `ready → completed` stays allowed for every type. `confirmed` is set by payment, not by staff. Each step runs the single customer-notification call (REQ-ORDER-007). The dashboard Active tab keeps `out-for-delivery` and `delivered` orders until they are completed.
+**Source:** `lib/order-status-transitions.ts` (`allowedNextStatuses`), `app/actions/kitchen/order-status-actions.ts`, `app/actions/admin/order-management-actions.ts` (`updateOrderStatusAction`), `components/features/kitchen/kitchen-order-card.tsx`; cross-ref REQ-ORDER-007, REQ-124, REQ-148.
+**Behaviour:** For orders of type `delivery`, a ready order (every item Ready or Completed) can be set to `out-for-delivery` by the optional "Out for delivery" button on the Kitchen Display card (REQ-KITCHEN-013). It sends no customer message and changes no item. An out-for-delivery order completes when its last item is Completed (`out-for-delivery → completed`). "Delivered" is no longer a step staff take; an order already in `delivered` is finished with the one-off Complete on the Kitchen Display. Other order types never offer out-for-delivery and the action refuses it. The dashboard Active tab keeps `out-for-delivery` and `delivered` orders until they are completed.
 
-- **Given** a ready delivery order, **When** staff choose "Out for delivery" on the dashboard order card, **Then** its status is `out-for-delivery` and an `order_status_update_v2` row reads "out for delivery"; **When** staff then choose "Mark delivered", **Then** the status is `delivered` with a "delivered" row.
+- **Given** a ready delivery order on the Kitchen Display, **When** staff press "Out for delivery", **Then** its status is `out-for-delivery` and no customer message is logged.
 - **Given** a ready pickup or dine-in order, **Then** no out-for-delivery step is offered and the action refuses `out-for-delivery`.
+- **Given** an out-for-delivery order, **When** its last item is Completed, **Then** the order is `completed`.
 
 #### REQ-ORDMGT-021 — Order detail shows the customer, never the staff member · **Must** · regression
 
@@ -1103,6 +1131,24 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 ## Feature Area 11 — Tab Management (TABMGT)
 
 **Fixtures/env:** Super-admin/admin session; open and closed tabs with orders; a tab with partial payments.
+
+#### REQ-ORDMGT-022 — Express create order: Sit-in & Pay Now · **Must** · regression
+
+**Source:** `app/dashboard/orders/express/create-order/page.tsx`, `app/actions/admin/express-actions.ts` (`sitInPayNow`), `lib/sit-in-table.ts`; cross-ref REQ-146, REQ-ORDMGT-009.
+**Behaviour:** The Order Type choices include "Sit-in & Pay Now" for a seated customer who pays at once. It needs a table: free text (letters, digits, spaces, punctuation), trimmed, at most 40 characters. The order is saved as `orderType: 'dine-in'` with `dineInDetails.tableNumber`, paid with the chosen method (and tip) exactly as Pay Now, and is never added to a tab. The server rejects a sit-in pay-now request with a blank or too-long table, a tab, or no payment method. The Settings > Order toggles do not apply to staff orders, so this option works whether or not dine-in is enabled for customers. Dine-in without a tab (when no tab is open) still needs no table.
+
+- **Given** staff choose "Sit-in & Pay Now", **When** the table is blank, **Then** Create Order is disabled.
+- **Given** table " Patio 3 " and Cash, **When** staff create the order, **Then** it is saved paid, dine-in, table "Patio 3", with no tab.
+- **Given** a sit-in pay-now request with no table sent straight to the action, **Then** it is rejected with "Table is required for sit-in orders" and no order is saved.
+
+#### REQ-ORDMGT-023 — Orders are processed only on the Kitchen Display · **Must** · regression
+
+**Source:** `app/actions/admin/order-management-actions.ts` (`updateOrderStatusAction`, `batchUpdateOrdersAction`), `lib/kitchen-processing-context.ts`, `components/features/admin/order-card.tsx`, `components/features/admin/order-actions-sidebar.tsx`, `components/features/admin/order-batch-actions.tsx`; cross-ref REQ-148, ADR-022.
+**Behaviour:** Dashboard > Orders and the order detail page do not move an order through its processing steps. They offer no Start Preparing, Mark Ready, Complete, Out for delivery or Delivered control and no "Mark as ..." menu item, and no batch status update. They keep status badges, view details, Cancel, refunds, payment, reconciliation, edit and print. The server enforces this: the client-callable status change refuses `preparing`, `ready`, `out-for-delivery`, `delivered` and `completed` unless it runs as part of a Kitchen Display action; `cancelled` is unaffected. The Kitchen Display actions (items, Out for delivery, completing a legacy delivered order) are the only callers that pass.
+
+- **Given** pending, preparing and ready orders, **When** staff open Dashboard > Orders and an order's detail page, **Then** no processing control is shown and Cancel and details are.
+- **Given** a signed-in staff user, **When** the status action is called directly with `preparing`, `ready` or `completed`, **Then** it is refused with "Orders are processed from the Kitchen Display" and the order is unchanged.
+- **Given** the same user, **When** the order is cancelled, **Then** it is cancelled as before.
 
 #### REQ-TABMGT-001 — Tab list · **Should** · regression
 
@@ -1199,6 +1245,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 **Source:** `app/dashboard/kitchen-display/page.tsx` (active statuses), `kitchen-order-grid`
 
 - **Given** active orders, **When** kitchen display loads, **Then** order cards with items, instructions and status actions render full-screen and update on `kitchen:new-order`.
+- **Given** active orders in several statuses, **When** the kitchen display renders, **Then** the cards are ordered by `createdAt`, oldest first (top left) and newest last, whatever their status; equal times keep a stable order (by id), a new order appears last, and a status change does not move a card (REQ-145, `lib/kitchen-order-sort.ts`). An order stays in this order until it is Completed (REQ-148, REQ-KITCHEN-013).
 
 #### REQ-KITCHEN-002 — Kitchen permission gating · **Must** · regression
 
@@ -1259,6 +1306,7 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 - **Given** a dine-in order for "Ada Obi" at table 7, **Then** the kitchen card header reads "Table 7 · Ada" and shows no phone or email.
 - **Given** a tab order for tab customer "Tunde" at table 3, **Then** "Table 3 · Tunde"; with no name, "No name".
+- **Given** a dine-in order whose table is free text (REQ-146), **Then** a table starting with a digit reads "Table 4B · Ada", and any other table reads as written, "Patio 3 · Ada" (never "Table Patio 3"); a long table wraps inside the card (`formatTableLabel`).
 
 #### REQ-KITCHEN-011 — Delivery details on the kitchen card · **Should** · regression
 
@@ -1269,16 +1317,26 @@ MoSCoW also signals **test execution order**: **Must** → smoke; **Should** →
 
 #### REQ-KITCHEN-012 — Process individual items on the Kitchen Display · **Must** · regression
 
-**Source:** `components/features/kitchen/kitchen-order-card.tsx`, `app/actions/kitchen/order-item-actions.ts`, `lib/order-item-status.ts`, `models/order-model.ts` (`items[].kitchenStatus`); cross-ref REQ-144, REQ-DASH-010.
-**Behaviour:** On a Kitchen Display order card, each item has a checkbox and a status badge: "Not started", "Preparing" or "Ready". Staff tick items and press "Start selected (n)" (only for items not started) or "Ready selected (n)" (only for items preparing); "Select all" ticks every item that can take the next step. Only the selected items change. The order follows its items: it becomes `preparing` when its first item starts and `ready` when its last item is ready. That change goes through the normal order status change, so status history, the audit log, the customer status message (once per status) and REQ-DASH-010 apply once, never per item. Completion stays an order-level step. The existing order-level buttons work as before; an order-level Mark Ready or a later status shows every item as ready. An order with no per-item progress, including orders created before this feature, shows every item at the order's state. Item state is stored on the order and shown the same after a reload and on other displays. An action based on an out-of-date view (items edited or advanced elsewhere) is rejected with "This order changed, refresh and try again" and changes nothing. Roles: csr, kitchen, manager, admin, super-admin. The orders page is unchanged.
+**Source:** `components/features/kitchen/kitchen-order-card.tsx`, `app/actions/kitchen/order-item-actions.ts`, `lib/order-item-status.ts`, `models/order-model.ts` (`items[].kitchenStatus`); cross-ref REQ-144, REQ-148, REQ-DASH-010.
+**Behaviour:** The Kitchen Display is the only place an order is processed (REQ-ORDMGT-023). On an order card each item has a checkbox and a status badge: "Not started", "Preparing", "Ready" or "Completed". Staff tick items and press "Start selected (n)" (items not started become Preparing), then "Ready selected (n)" (Preparing becomes Ready), then "Complete selected (n)" (Ready becomes Completed, meaning the item was handed to the customer). "Select all" ticks every item that has the same status as the first item that is not Completed. Only items in the same status can be selected together: once an item is ticked, items in another status cannot be ticked and say why, and the server refuses a request that mixes statuses or skips a step (for example Not started straight to Completed). Only the selected items change. The card has no order-level Start Preparing, Mark Ready or Complete Order button. The order follows its items (REQ-KITCHEN-013). Item state is stored on the order and shown the same after a reload and on other displays. An action based on an out-of-date view (items edited or advanced elsewhere) is rejected with "This order changed, refresh and try again" and changes nothing. Roles: csr, kitchen, manager, admin, super-admin.
 
-- **Given** a confirmed order with items A and B, **When** staff select A and press Start selected, **Then** A shows Preparing, B shows Not started and the order is `preparing`.
-- **Given** A preparing and B not started, **When** staff ready A, **Then** the order stays `preparing`; **When** B is started and readied, **Then** the order is `ready`.
-- **Given** an order with some items preparing, **When** staff press the order-level Mark Ready, **Then** every item shows Ready.
-- **Given** an order created before this feature, **When** it is started per item, **Then** it renders and the other items show Not started.
+- **Given** a confirmed order with items A, B and C, **When** staff select A and press Start selected, **Then** A shows Preparing, B and C show Not started and the order is `preparing`.
+- **Given** A preparing, **When** staff press Ready selected and then Complete selected on A, **Then** A shows Ready and then Completed, B and C are unchanged and the order is not Completed.
+- **Given** A is ticked, **Then** items in a different status cannot be ticked and show why; **When** a request mixing statuses or skipping a step is sent to the action, **Then** it is rejected and nothing changes.
+- **Given** the kitchen card, **Then** it has no order-level Start Preparing, Mark Ready or Complete Order button.
+- **Given** an order created before per-item progress, **When** it is processed per item, **Then** it renders and its items show the order's state (REQ-KITCHEN-013).
 - **Given** two Kitchen Displays, **When** an item is started on one, **Then** the other shows it after the update event.
 - **Given** a stale card, **When** staff act on an item that was edited away, **Then** the action is rejected and nothing changes.
-- **Given** item progress on an order, **When** a customer is messaged, **Then** it is only for order-level status changes, once per status.
+
+#### REQ-KITCHEN-013 — An order completes with its last item · **Must** · regression
+
+**Source:** `lib/order-item-status.ts` (`derivedOrderSteps`, `effectiveItemStatuses`), `app/actions/kitchen/order-item-actions.ts`, `app/actions/kitchen/order-status-actions.ts`, `components/features/kitchen/kitchen-order-grid.tsx`; cross-ref REQ-148, REQ-KITCHEN-001, REQ-KITCHEN-012.
+**Behaviour:** The order status follows the item statuses: `preparing` when the first item starts, `ready` when every item is Ready or Completed, and `completed` only when the last item is Completed. Ready and Completed are separate steps, each taken by staff; nothing closes an order automatically and there is no order-level Complete button. Each change goes through the one status change, so history, audit log, inventory deduction (once), the cash mark and REQ-DASH-010 apply as before. An order stays on the Kitchen Display, in creation order (REQ-KITCHEN-001), until it is Completed, and then leaves it without a reload. For a delivery order whose items are all Ready or Completed, an optional "Out for delivery" button on the card sets `out-for-delivery`; it sends no customer message, changes no item and the order still completes with its last item. "Delivered" is not a step: completing the last item covers it. Orders saved before this release keep working: an order in `preparing` or `ready` with no item statuses shows its items at that state and can be finished item by item; an order left in `delivered` shows one "Complete" button.
+
+- **Given** three items taken to Completed one at a time, **When** the last is completed, **Then** the order is `completed`, the card leaves the display, and it did not before.
+- **Given** every item Ready, **Then** the order is `ready` and still on the display.
+- **Given** a delivery order with every item Ready, **When** staff press Out for delivery, **Then** the status is `out-for-delivery`, no customer message is logged and the items are unchanged; **When** its items are completed, **Then** the order is `completed`.
+- **Given** a legacy order in `ready` with no item statuses, **When** staff open it, **Then** its items show Ready and Complete selected finishes it.
 
 ---
 

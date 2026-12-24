@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-146",
+  "ac": 3,
+  "slug": "sit-in-order-created",
+  "specFile": "e2e/critical/express-sit-in-pay-now.spec.ts",
+  "capturedAt": "2026-12-23T15:57:35.755Z"
+}

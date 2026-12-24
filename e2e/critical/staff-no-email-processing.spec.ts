@@ -6,8 +6,7 @@
  * or item status change must carry a non-empty identity (the display name when there is
  * no email), so the change completes without an error and the page
  * refreshes. Found on UAT, where the kitchen test account has no email: every
- * Kitchen Display action beyond the first and the order-level Start Preparing
- * showed "Failed to update ..." after the change had been saved.
+ * Kitchen Display action beyond the first showed "Failed to update ..." after the change had been saved.
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { ObjectId } from 'mongodb';
@@ -94,7 +93,7 @@ const noErrorToast = (page: Page) =>
   expect(page.getByText(/Failed to update/)).toHaveCount(0);
 
 test.describe('[REQ-143] staff without an email can process orders', () => {
-  test('[REQ-143][AC14] a kitchen user with no email presses the order-level Start Preparing on the Kitchen Display', async ({
+  test('[REQ-143][AC14] a kitchen user with no email starts every item with Select all and Start selected on the Kitchen Display', async ({
     browser,
   }) => {
     tagTest('REQ-143', 14);
@@ -104,10 +103,9 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
       await page.goto('/dashboard/kitchen-display');
       const c = card(page, o.orderNumber);
       await expect(c).toBeVisible({ timeout: 30_000 });
-      await c.getByRole('button', { name: 'Start Preparing' }).click();
-      await expect(c.getByRole('button', { name: 'Mark Ready' })).toBeVisible({
-        timeout: 15_000,
-      });
+      await c.getByTestId('kitchen-items-select-all').click();
+      await c.getByTestId('kitchen-items-start').click();
+      await expect(badge(c, 0)).toHaveText('Preparing', { timeout: 15_000 });
       await noErrorToast(page);
       expect((await orderRow(o._id)).status).toBe('preparing');
       await expect
@@ -150,7 +148,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
     }
   });
 
-  test('[REQ-143][AC14] a csr user with no email presses Start Preparing on the orders page', async ({
+  test('[REQ-143][AC14] a csr user with no email starts an item on the Kitchen Display and sees no processing control on the orders page', async ({
     browser,
   }) => {
     tagTest('REQ-143', 14);
@@ -159,10 +157,16 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
     try {
       await page.goto('/dashboard/orders');
       const oc = page.locator(`[data-order-number="${o.orderNumber}"]`);
-      await oc.getByRole('button', { name: 'Start Preparing' }).click();
-      await expect(oc.getByRole('button', { name: 'Mark Ready' })).toBeVisible({
-        timeout: 15_000,
-      });
+      await expect(oc).toBeVisible({ timeout: 30_000 });
+      await expect(
+        oc.getByRole('button', { name: /Start Preparing|Mark Ready|Complete/ })
+      ).toHaveCount(0);
+      await page.goto('/dashboard/kitchen-display');
+      const c = card(page, o.orderNumber);
+      await expect(c).toBeVisible({ timeout: 30_000 });
+      await c.getByTestId('kitchen-items-select-all').click();
+      await c.getByTestId('kitchen-items-start').click();
+      await expect(badge(c, 0)).toHaveText('Preparing', { timeout: 15_000 });
       await noErrorToast(page);
       expect((await orderRow(o._id)).status).toBe('preparing');
       await expect
@@ -170,7 +174,7 @@ test.describe('[REQ-143] staff without an email can process orders', () => {
         .toBeGreaterThan(0);
       for (const r of await auditRows(o._id, 'order.update'))
         expect(r.userEmail).toBe(STAFF_DISPLAY_NAME);
-      await evidenceShot(page, 'REQ-143', 14, 'orders-page-no-email');
+      await evidenceShot(page, 'REQ-143', 14, 'csr-no-email-kitchen-display');
     } finally {
       await context.close();
     }

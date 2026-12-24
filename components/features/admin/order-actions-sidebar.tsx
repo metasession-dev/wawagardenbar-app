@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useOrderSocket } from '@/hooks/use-order-socket';
-import { updateOrderStatusAction } from '@/app/actions/admin/order-management-actions';
 import { completeOrderPaymentManuallyAction } from '@/app/actions/admin/order-payment-actions';
 import { AddOrderNoteDialog } from './add-order-note-dialog';
 import { CancelOrderDialog } from './cancel-order-dialog';
@@ -18,7 +17,6 @@ import { RefundOrderDialog } from './refund-order-dialog';
 import {
   Settings,
   Loader2,
-  CheckCircle,
   Printer,
   RefreshCw,
   Mail,
@@ -75,46 +73,6 @@ export function OrderActionsSidebar({
 
   // Check if order is part of a settling tab
   const isPartOfSettlingTab = order.tabId && order.tab?.status === 'settling';
-
-  async function handleStatusUpdate(newStatus: string) {
-    setIsUpdating(true);
-    try {
-      const result = await updateOrderStatusAction(order._id, newStatus);
-
-      if (result.success) {
-        if (result.warning) {
-          // REQ-066 AC9 — completion succeeded but the chokepoint logged
-          // an inventory_deduction_failed IncidentEvent.
-          toast({
-            title: 'Completed — inventory not deducted',
-            description: `${result.warning} See /dashboard/incidents.`,
-            variant: 'destructive',
-            duration: 12000,
-          });
-        } else {
-          toast({
-            title: 'Success',
-            description: result.message,
-          });
-        }
-        router.refresh();
-      } else {
-        toast({
-          title: 'Error',
-          description: result.error,
-          variant: 'destructive',
-        });
-      }
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to update order status',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsUpdating(false);
-    }
-  }
 
   async function handleMarkCashPaid() {
     setIsUpdating(true);
@@ -210,81 +168,7 @@ export function OrderActionsSidebar({
             </Button>
           )}
 
-          {/* Status Transition Buttons */}
-          {canTransitionTo(order.status, 'preparing') && (
-            <Button
-              className="w-full"
-              onClick={() => handleStatusUpdate('preparing')}
-              disabled={isUpdating}
-            >
-              {isUpdating ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Loader2 className="mr-2 h-4 w-4" />
-              )}
-              Start Preparing
-            </Button>
-          )}
-
-          {canTransitionTo(order.status, 'ready') && (
-            <Button
-              className="w-full"
-              onClick={() => handleStatusUpdate('ready')}
-              disabled={isUpdating}
-            >
-              {isUpdating ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <CheckCircle className="mr-2 h-4 w-4" />
-              )}
-              Mark as Ready
-            </Button>
-          )}
-
-          {canTransitionTo(order.status, 'out-for-delivery') && (
-            <Button
-              className="w-full"
-              onClick={() => handleStatusUpdate('out-for-delivery')}
-              disabled={isUpdating}
-            >
-              {isUpdating ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <CheckCircle className="mr-2 h-4 w-4" />
-              )}
-              Out for Delivery
-            </Button>
-          )}
-
-          {canTransitionTo(order.status, 'delivered') && (
-            <Button
-              className="w-full"
-              onClick={() => handleStatusUpdate('delivered')}
-              disabled={isUpdating}
-            >
-              {isUpdating ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <CheckCircle className="mr-2 h-4 w-4" />
-              )}
-              Mark Delivered
-            </Button>
-          )}
-
-          {canTransitionTo(order.status, 'completed') && (
-            <Button
-              className="w-full"
-              onClick={() => handleStatusUpdate('completed')}
-              disabled={isUpdating}
-            >
-              {isUpdating ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <CheckCircle className="mr-2 h-4 w-4" />
-              )}
-              Complete Order
-            </Button>
-          )}
+          {/* REQ-148: no status buttons here; orders are processed on the Kitchen Display. */}
 
           {/* Add Note */}
           <Button

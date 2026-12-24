@@ -42,10 +42,12 @@ export function EditUploadedExpenseDialog({
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const [directCostCategories, setDirectCostCategories] = useState<string[]>([...DIRECT_COST_CATEGORIES]);
-  const [operatingExpenseCategories, setOperatingExpenseCategories] = useState<string[]>([
-    ...OPERATING_EXPENSE_CATEGORIES,
+  const [directCostCategories, setDirectCostCategories] = useState<string[]>([
+    ...DIRECT_COST_CATEGORIES,
   ]);
+  const [operatingExpenseCategories, setOperatingExpenseCategories] = useState<
+    string[]
+  >([...OPERATING_EXPENSE_CATEGORIES]);
 
   const [formData, setFormData] = useState({
     date: format(new Date(expense.date), 'yyyy-MM-dd'),
@@ -61,7 +63,9 @@ export function EditUploadedExpenseDialog({
       const result = await getExpenseCategoriesAction();
       if (result.success && result.categories) {
         setDirectCostCategories(result.categories.directCostCategories);
-        setOperatingExpenseCategories(result.categories.operatingExpenseCategories);
+        setOperatingExpenseCategories(
+          result.categories.operatingExpenseCategories
+        );
       }
     } catch (error) {
       console.error('Failed to fetch expense categories:', error);
@@ -84,7 +88,9 @@ export function EditUploadedExpenseDialog({
         description: formData.description,
         amount: Number(formData.amount),
         transactionFee: Number(formData.transactionFee),
-        expenseType: formData.expenseType as 'direct-cost' | 'operating-expense',
+        expenseType: formData.expenseType as
+          | 'direct-cost'
+          | 'operating-expense',
         category: formData.category,
       });
 
@@ -117,8 +123,8 @@ export function EditUploadedExpenseDialog({
     formData.expenseType === 'direct-cost'
       ? directCostCategories
       : formData.expenseType === 'operating-expense'
-      ? operatingExpenseCategories
-      : [];
+        ? operatingExpenseCategories
+        : [];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -161,7 +167,7 @@ export function EditUploadedExpenseDialog({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="amount">Amount (₦)</Label>
                 <Input

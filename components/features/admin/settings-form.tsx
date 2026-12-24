@@ -177,13 +177,25 @@ export function SettingsForm({
 
   return (
     <Tabs defaultValue="fees" className="w-full">
-      <TabsList className="grid w-full grid-cols-6">
-        <TabsTrigger value="fees">Fees & Pricing</TabsTrigger>
-        <TabsTrigger value="orders">Orders</TabsTrigger>
-        <TabsTrigger value="hours">Business Hours</TabsTrigger>
-        <TabsTrigger value="contact">Contact Info</TabsTrigger>
-        <TabsTrigger value="notifications">Notifications</TabsTrigger>
-        <TabsTrigger value="locations">Locations</TabsTrigger>
+      <TabsList className="flex h-auto w-full justify-start overflow-x-auto no-scrollbar">
+        <TabsTrigger className="shrink-0" value="fees">
+          Fees & Pricing
+        </TabsTrigger>
+        <TabsTrigger className="shrink-0" value="orders">
+          Orders
+        </TabsTrigger>
+        <TabsTrigger className="shrink-0" value="hours">
+          Business Hours
+        </TabsTrigger>
+        <TabsTrigger className="shrink-0" value="contact">
+          Contact Info
+        </TabsTrigger>
+        <TabsTrigger className="shrink-0" value="notifications">
+          Notifications
+        </TabsTrigger>
+        <TabsTrigger className="shrink-0" value="locations">
+          Locations
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="notifications" className="space-y-6">

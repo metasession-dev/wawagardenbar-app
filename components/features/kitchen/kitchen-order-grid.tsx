@@ -5,6 +5,7 @@ import { useOrderStore } from '@/stores/order-store';
 import { KitchenOrderCard } from './kitchen-order-card';
 import { subscribeToKitchen } from '@/lib/socket-client';
 import { useRouter } from 'next/navigation';
+import { sortKitchenOrders } from '@/lib/kitchen-order-sort';
 
 interface KitchenOrderGridProps {
   initialOrders: any[];
@@ -14,6 +15,7 @@ interface KitchenOrderGridProps {
  * Kitchen order grid component
  * Real-time grid of active orders with auto-refresh
  * @requirement REQ-083 — terminal statuses remove from store instead of router.refresh() race
+ * @requirement REQ-145 — orders are listed oldest first (`lib/kitchen-order-sort.ts`)
  */
 export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
   const router = useRouter();
@@ -62,22 +64,19 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
 
   // Filter to only show active orders
   const activeOrders = orders.filter((order) =>
-    ['pending', 'confirmed', 'preparing', 'ready'].includes(order.status)
+    [
+      'pending',
+      'confirmed',
+      'preparing',
+      'ready',
+      'out-for-delivery',
+      'delivered',
+    ].includes(order.status)
   );
 
-  // Sort orders: pending/confirmed first, then preparing, then ready, then by age
-  const sortedOrders = [...activeOrders].sort((a, b) => {
-    // Priority: pending/confirmed > preparing > ready
-    const statusOrder = { pending: 0, confirmed: 0, preparing: 1, ready: 2 };
-    const statusDiff =
-      statusOrder[a.status as keyof typeof statusOrder] -
-      statusOrder[b.status as keyof typeof statusOrder];
-
-    if (statusDiff !== 0) return statusDiff;
-
-    // Then by age (oldest first)
-    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-  });
+  // REQ-145: oldest order first (top left) to newest last, whatever the status,
+  // so orders are fulfilled in the order they were placed.
+  const sortedOrders = sortKitchenOrders(activeOrders);
 
   if (sortedOrders.length === 0) {
     return (
@@ -95,11 +94,11 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
   return (
     <>
       {/* Order Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
         {sortedOrders.map((order) => (
           <div
             key={order._id}
-            className={`transition-all duration-300 ${
+            className={`min-w-0 transition-all duration-300 ${
               flashingOrder === order._id ? 'animate-pulse scale-105' : ''
             }`}
           >

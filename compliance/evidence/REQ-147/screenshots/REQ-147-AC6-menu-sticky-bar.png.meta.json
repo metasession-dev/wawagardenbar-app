@@ -1,0 +1,8 @@
+{
+  "origin": "regression",
+  "reqId": "REQ-147",
+  "ac": 6,
+  "slug": "menu-sticky-bar",
+  "specFile": "e2e/critical/responsive-layout-menu.spec.ts",
+  "capturedAt": "2026-12-23T15:47:20.458Z"
+}

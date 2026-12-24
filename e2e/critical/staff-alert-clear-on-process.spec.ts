@@ -119,9 +119,10 @@ test.describe('[REQ-143] alert cleared on process', () => {
         .toBe('ringing');
       await evidenceShot(k.page, 'REQ-143', 11, 'ringing-before-start');
 
-      await kdsCard(k.page, o.orderNumber)
-        .getByRole('button', { name: 'Start Preparing' })
-        .click();
+      // REQ-148: Select all + Start selected (no order-level button).
+      const kc = kdsCard(k.page, o.orderNumber);
+      await kc.getByTestId('kitchen-items-select-all').click();
+      await kc.getByTestId('kitchen-items-start').click();
       await expect
         .poll(() => open(o._id.toString()), { timeout: 15_000 })
         .toBe(0);
@@ -140,25 +141,28 @@ test.describe('[REQ-143] alert cleared on process', () => {
     }
   });
 
-  test('[REQ-143][AC11][AC13] a csr processing the order from the orders page clears the alert; the order card buttons are unchanged', async ({
+  test('[REQ-143][REQ-148][AC11] a csr processing the order from the Kitchen Display clears the alert; the orders page offers no processing buttons', async ({
     browser,
   }) => {
-    tagTest('REQ-143', [11, 13]);
+    tagTest('REQ-143', 11);
     const o = await order();
     const c = await member(browser, ['csr']);
     try {
       await c.page.goto('/dashboard/orders');
-      const card = c.page.locator(`[data-order-number="${o.orderNumber}"]`);
-      await card.getByRole('button', { name: 'Start Preparing' }).click();
+      const oc = c.page.locator(`[data-order-number="${o.orderNumber}"]`);
+      await expect(oc).toBeVisible();
+      await expect(
+        oc.getByRole('button', { name: /Start Preparing|Mark Ready|Complete/ })
+      ).toHaveCount(0);
+      await evidenceShot(c.page, 'REQ-143', 13, 'orders-page-no-processing');
+
+      await c.page.goto('/dashboard/kitchen-display');
+      const kc = kdsCard(c.page, o.orderNumber);
+      await kc.getByTestId('kitchen-items-select-all').click();
+      await kc.getByTestId('kitchen-items-start').click();
       await expect
         .poll(() => open(o._id.toString()), { timeout: 15_000 })
         .toBe(0);
-      await expect(
-        card.getByRole('button', { name: 'Mark Ready' })
-      ).toBeVisible({
-        timeout: 15_000,
-      });
-      await evidenceShot(c.page, 'REQ-143', 13, 'orders-page-unchanged');
     } finally {
       await c.context.close();
     }
@@ -189,12 +193,10 @@ test.describe('[REQ-143] alert cleared on process', () => {
     }
   });
 
-  test('[REQ-143][AC11] a batch status change clears both alerts, and a batch cancel clears both', async ({
+  test('[REQ-143][AC11] a batch cancel clears both alerts (REQ-148: there is no batch status change any more)', async ({
     browser,
   }) => {
     tagTest('REQ-143', 11);
-    const one = await order();
-    const two = await order();
     const three = await order({
       paid: false,
       status: 'pending',
@@ -218,20 +220,9 @@ test.describe('[REQ-143] alert cleared on process', () => {
         .locator('div.bg-primary')
         .filter({ hasText: 'selected' });
 
-      await pick(one.orderNumber);
-      await pick(two.orderNumber);
-      await bar.getByRole('button', { name: 'Start Preparing' }).click();
-      await expect
-        .poll(() => open(one._id.toString()), { timeout: 20_000 })
-        .toBe(0);
-      await expect
-        .poll(() => open(two._id.toString()), { timeout: 20_000 })
-        .toBe(0);
-
-      await c.page.reload();
       await pick(three.orderNumber);
       await pick(four.orderNumber);
-      await bar.getByRole('button').nth(3).click(); // the "more actions" menu
+      await bar.getByRole('button').first().click(); // the "more actions" menu
       await c.page.getByRole('menuitem', { name: 'Cancel Selected' }).click();
       await c.page
         .getByRole('dialog')
@@ -273,29 +264,28 @@ test.describe('[REQ-143] alert cleared on process', () => {
     }
   });
 
-  test('[REQ-143][AC11] a rejected status change leaves the alert open', async ({
+  test('[REQ-143][REQ-148][AC11] a rejected status change leaves the alert open', async ({
     browser,
   }) => {
     tagTest('REQ-143', 11);
     const o = await order();
-    const c = await member(browser, ['csr']);
+    const k = await member(browser, ['kitchen']);
     try {
-      await c.page.goto('/dashboard/orders');
-      const card = c.page.locator(`[data-order-number="${o.orderNumber}"]`);
-      await expect(
-        card.getByRole('button', { name: 'Start Preparing' })
-      ).toBeVisible();
-      // Someone else completes it first: the stale button's request is refused.
+      await k.page.goto('/dashboard/kitchen-display');
+      const card = kdsCard(k.page, o.orderNumber);
+      await card.getByTestId('kitchen-items-select-all').click();
+      await expect(card.getByTestId('kitchen-items-start')).toBeEnabled();
+      // Someone else completes it first: the stale card's request is refused.
       await withMongo((db) =>
         db
           .collection('orders')
           .updateOne({ _id: o._id }, { $set: { status: 'completed' } })
       );
-      await card.getByRole('button', { name: 'Start Preparing' }).click();
-      await c.page.waitForTimeout(3000);
+      await card.getByTestId('kitchen-items-start').click();
+      await k.page.waitForTimeout(3000);
       expect(await open(o._id.toString())).toBe(1);
     } finally {
-      await c.context.close();
+      await k.context.close();
     }
   });
 

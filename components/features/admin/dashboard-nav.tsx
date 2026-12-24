@@ -25,10 +25,17 @@ import {
   UserCircle,
   CalendarDays,
   LifeBuoy,
+  Menu,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { UserRole } from '@/interfaces/user.interface';
 import { IAdminPermissions } from '@/interfaces';
 import { BOOKING_ROLES, SUPPORT_ROLES } from '@/lib/dashboard-section-roles';
@@ -232,31 +239,42 @@ interface DashboardNavProps {
   permissions?: IAdminPermissions;
 }
 
+interface DashboardNavContentProps extends DashboardNavProps {
+  /** Icons only (the collapsed desktop sidebar). */
+  isCollapsed: boolean;
+  /** Present only on the desktop sidebar, which can collapse. */
+  onToggleCollapse?: () => void;
+  /** Called when a link is chosen (closes the mobile drawer). */
+  onNavigate?: () => void;
+}
+
 /**
- * Dashboard sidebar navigation with role-based and permission-based filtering
- * Only shows navigation items that the user has permission to access
+ * The links, brand and user box shared by the desktop sidebar and the mobile
+ * drawer, so both show the same role- and permission-filtered items.
+ *
+ * @requirement REQ-147 (REQ-DASH-011)
  */
-export function DashboardNav({
+function DashboardNavContent({
   userEmail,
   userRoles = [],
   permissions,
-}: DashboardNavProps) {
+  isCollapsed,
+  onToggleCollapse,
+  onNavigate,
+}: DashboardNavContentProps) {
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
   const filteredNavItems = filterNavItems(userRoles, permissions);
 
   return (
-    <div
-      className={cn(
-        'flex h-full flex-col border-r bg-card transition-all duration-300 ease-in-out',
-        isCollapsed ? 'w-16' : 'w-64'
-      )}
-    >
+    <div className="flex h-full min-h-0 flex-col">
       {/* Logo/Brand */}
       <div className="flex h-16 items-center justify-between border-b px-3">
         {!isCollapsed && (
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <Link
+            href="/dashboard"
+            onClick={onNavigate}
+            className="flex items-center gap-2"
+          >
             <div className="h-8 w-8 rounded-lg bg-primary flex-shrink-0" />
             <div className="overflow-hidden">
               <h1 className="text-lg font-bold whitespace-nowrap">
@@ -278,27 +296,29 @@ export function DashboardNav({
         )}
       </div>
 
-      {/* Toggle Button */}
-      <div className="border-b px-2 py-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className={cn(
-            'w-full transition-all',
-            isCollapsed ? 'justify-center px-2' : 'justify-start'
-          )}
-        >
-          {isCollapsed ? (
-            <ChevronRight className="h-4 w-4" />
-          ) : (
-            <>
-              <ChevronLeft className="mr-2 h-4 w-4" />
-              <span>Collapse</span>
-            </>
-          )}
-        </Button>
-      </div>
+      {/* Toggle Button (desktop sidebar only) */}
+      {onToggleCollapse && (
+        <div className="border-b px-2 py-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onToggleCollapse}
+            className={cn(
+              'w-full transition-all',
+              isCollapsed ? 'justify-center px-2' : 'justify-start'
+            )}
+          >
+            {isCollapsed ? (
+              <ChevronRight className="h-4 w-4" />
+            ) : (
+              <>
+                <ChevronLeft className="mr-2 h-4 w-4" />
+                <span>Collapse</span>
+              </>
+            )}
+          </Button>
+        </div>
+      )}
 
       {/* Navigation */}
       <ScrollArea className="flex-1 px-2 py-4">
@@ -311,6 +331,7 @@ export function DashboardNav({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={onNavigate}
                 title={isCollapsed ? item.title : undefined}
                 className={cn(
                   'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
@@ -369,5 +390,62 @@ export function DashboardNav({
         </form>
       </div>
     </div>
+  );
+}
+
+/**
+ * Dashboard sidebar navigation with role-based and permission-based filtering
+ * Only shows navigation items that the user has permission to access.
+ *
+ * @requirement REQ-147 — from `lg` up; below `lg` the sidebar is hidden and
+ * `DashboardMobileNav` opens the same links in a drawer.
+ */
+export function DashboardNav(props: DashboardNavProps) {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  return (
+    <div
+      className={cn(
+        'hidden h-full shrink-0 flex-col border-r bg-card transition-all duration-300 ease-in-out lg:flex',
+        isCollapsed ? 'w-16' : 'w-64'
+      )}
+    >
+      <DashboardNavContent
+        {...props}
+        isCollapsed={isCollapsed}
+        onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
+      />
+    </div>
+  );
+}
+
+/**
+ * @requirement REQ-147 — a left drawer for screens below `lg`, opened from an
+ * "Open navigation" button in the header; choosing a link closes it.
+ */
+export function DashboardMobileNav(props: DashboardNavProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          aria-label="Open navigation"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="w-72 p-0">
+        <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
+        <DashboardNavContent
+          {...props}
+          isCollapsed={false}
+          onNavigate={() => setOpen(false)}
+        />
+      </SheetContent>
+    </Sheet>
   );
 }

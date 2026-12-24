@@ -38,17 +38,13 @@ export function orderStatusPhrase(
   switch (status) {
     case 'confirmed':
       return 'confirmed';
-    case 'preparing':
-      return 'being prepared';
-    case 'ready':
-      // #1071 (REQ-128 AC8) — a delivery order is never "ready for pickup".
-      if (orderType === 'dine-in') return 'ready and on its way to your table';
-      if (orderType === 'delivery') return 'ready and waiting for a rider';
-      return 'ready for pickup';
-    case 'out-for-delivery':
-      return 'out for delivery';
-    case 'delivered':
-      return 'delivered';
+    // REQ-148: the only processing message. Preparing, ready, out-for-delivery
+    // and delivered send nothing.
+    case 'completed':
+      if (orderType === 'dine-in')
+        return 'completed. Thank you for dining with us';
+      if (orderType === 'delivery') return 'delivered. Enjoy your order';
+      return 'collected. Thank you';
     default:
       return null;
   }

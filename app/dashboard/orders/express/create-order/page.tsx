@@ -4,6 +4,7 @@
  * @requirement REQ-082 - Progressive category display with grouped items
  * @requirement REQ-084 - Extended with order type selector (dine-in, pickup, delivery, pay-now)
  * @requirement REQ-089 - Portion size selection, manual price override, special instructions, stock validation
+ * @requirement REQ-146 - "Sit-in & Pay Now": paid dine-in order with a required free-text table
  */
 'use client';
 
@@ -48,6 +49,7 @@ import {
   Building2,
   Receipt,
   Utensils,
+  Armchair,
   Bike,
   Clock,
   DollarSign,
@@ -133,8 +135,11 @@ function ExpressCreateOrderContent() {
   // Checkout state
   // REQ-084: order type selector replaces the old tab/pay-now toggle.
   const [orderType, setOrderType] = useState<
-    'dine-in' | 'pickup' | 'delivery' | 'pay-now'
+    'dine-in' | 'pickup' | 'delivery' | 'pay-now' | 'sit-in-pay-now'
   >(preselectedTabId ? 'dine-in' : 'pay-now');
+  // REQ-146: required free-text table for "Sit-in & Pay Now" (UI-only mode;
+  // the order is saved as a paid dine-in order).
+  const [sitInTable, setSitInTable] = useState(preselectedTable || '');
   const [selectedTabId, setSelectedTabId] = useState(preselectedTabId || '');
   // REQ-084: customer info for pickup/delivery orders.
   const [customerName, setCustomerName] = useState('');
@@ -465,6 +470,9 @@ function ExpressCreateOrderContent() {
     if (orderType === 'pickup') {
       return !!(pickupTime && customerName && customerPhone);
     }
+    if (orderType === 'sit-in-pay-now') {
+      return sitInTable.trim().length > 0;
+    }
     return true;
   }
 
@@ -497,9 +505,15 @@ function ExpressCreateOrderContent() {
         originalPrice: c.originalPrice,
         priceOverrideReason: c.priceOverrideReason,
       })),
-      orderType,
+      // REQ-146: "Sit-in & Pay Now" is saved as a dine-in order with a table
+      // and no tab; every other mode sends exactly what it always did.
+      orderType: orderType === 'sit-in-pay-now' ? 'dine-in' : orderType,
+      sitInPayNow: orderType === 'sit-in-pay-now' ? true : undefined,
       tabId: orderType === 'dine-in' ? selectedTabId : undefined,
-      tableNumber: preselectedTable || undefined,
+      tableNumber:
+        orderType === 'sit-in-pay-now'
+          ? sitInTable.trim()
+          : preselectedTable || undefined,
       paymentMethod:
         orderType !== 'dine-in' || !selectedTabId ? paymentMethod : undefined,
       paymentReference: paymentReference || undefined,
@@ -928,7 +942,7 @@ function ExpressCreateOrderContent() {
               <CardTitle className="text-lg">Order Type</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 <Button
                   variant={orderType === 'dine-in' ? 'default' : 'outline'}
                   className="h-16 flex-col gap-1"
@@ -961,7 +975,33 @@ function ExpressCreateOrderContent() {
                   <CreditCard className="h-5 w-5" />
                   Pay Now
                 </Button>
+                <Button
+                  variant={
+                    orderType === 'sit-in-pay-now' ? 'default' : 'outline'
+                  }
+                  className="h-16 flex-col gap-1"
+                  data-testid="order-type-sit-in-pay-now"
+                  onClick={() => setOrderType('sit-in-pay-now')}
+                >
+                  <Armchair className="h-5 w-5" />
+                  Sit-in &amp; Pay Now
+                </Button>
               </div>
+
+              {/* REQ-146: sit-in pay-now needs a table (free text) */}
+              {orderType === 'sit-in-pay-now' && (
+                <div className="space-y-2">
+                  <Label htmlFor="sitInTable">Table / seat *</Label>
+                  <Input
+                    id="sitInTable"
+                    data-testid="sit-in-table-input"
+                    maxLength={40}
+                    placeholder="e.g. 12, A4, Patio 3, Bar"
+                    value={sitInTable}
+                    onChange={(e) => setSitInTable(e.target.value)}
+                  />
+                </div>
+              )}
 
               {/* Dine-in: tab selection */}
               {orderType === 'dine-in' && (
@@ -1103,7 +1143,7 @@ function ExpressCreateOrderContent() {
               {!(orderType === 'dine-in' && selectedTabId) && (
                 <div className="space-y-4">
                   <Label>Payment Method</Label>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-3">
                     <Button
                       variant={paymentMethod === 'cash' ? 'default' : 'outline'}
                       className="h-14 flex-col gap-1"
@@ -1172,6 +1212,7 @@ function ExpressCreateOrderContent() {
               (orderType === 'delivery' &&
                 (!deliveryStreet || !deliveryCity || !deliveryState)) ||
               (orderType === 'pickup' && !pickupTime) ||
+              (orderType === 'sit-in-pay-now' && !sitInTable.trim()) ||
               ((orderType === 'pickup' || orderType === 'delivery') &&
                 (!customerName || !customerPhone))
             }

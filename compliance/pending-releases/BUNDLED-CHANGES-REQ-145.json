@@ -1,0 +1,73 @@
+{
+  "approvalRelease": {
+    "version": "REQ-145"
+  },
+  "coreRelease": {
+    "version": "REQ-145"
+  },
+  "generator": {
+    "generatedAt": "2026-12-24T13:16:11Z",
+    "name": "devaudit-installer",
+    "repository": "metasession-dev/wawagardenbar-app",
+    "version": "0.0.0"
+  },
+  "manifestHash": "sha256:b830bffe72244f6e9e3c8f485e184808cab6050e98d2b809b6f929af5fc33b8e",
+  "members": [
+    {
+      "commitFrom": "43b3fe4",
+      "commitTo": "31aedeb",
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Sit-in & Pay Now with a required free-text table (co-tracked in the REQ-145 bundle)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Plan: `compliance/plans/REQ-146/implementation-plan.md`. Evidence: `compliance/evidence/REQ-146/`. The release, the UAT pack and the approval are on REQ-145 (`compliance/pending-releases/RELEASE-TICKET-REQ-145.md`).",
+      "version": "REQ-146"
+    },
+    {
+      "commitFrom": "7423375",
+      "commitTo": "31aedeb",
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "/menu and dashboard fit small screens (co-tracked in the REQ-145 bundle)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Plan: `compliance/plans/REQ-147/implementation-plan.md`. Evidence: `compliance/evidence/REQ-147/`. The release, the UAT pack and the approval are on REQ-145 (`compliance/pending-releases/RELEASE-TICKET-REQ-145.md`).",
+      "version": "REQ-147"
+    },
+    {
+      "commitFrom": "54ed892",
+      "commitTo": "789a4d0",
+      "evidenceInheritancePolicy": {
+        "includeCycles": false,
+        "mode": "none",
+        "reason": "Co-tracked bundle members keep fully isolated per-REQ evidence — nothing is inherited between them.",
+        "scopes": []
+      },
+      "originalTitle": "Kitchen Display is the only order-processing path (co-tracked in the REQ-145 bundle)",
+      "prNumber": null,
+      "prUrl": null,
+      "reason": "Declared co-primary REQ, bundled onto one shared branch/PR/release at Phase 1 planning time.",
+      "relationship": "bundled",
+      "role": "co_tracked",
+      "scopeSummary": "Plan: `compliance/plans/REQ-148/implementation-plan.md`. Evidence: `compliance/evidence/REQ-148/`. The release, the UAT pack and the approval are on REQ-145 (`compliance/pending-releases/RELEASE-TICKET-REQ-145.md`).",
+      "version": "REQ-148"
+    }
+  ],
+  "nonReleaseWorkItems": [],
+  "schemaVersion": 2
+}

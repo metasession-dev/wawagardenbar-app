@@ -14,6 +14,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { ObjectId } from 'mongodb';
+import { pressKitchenStep, kitchenCard } from '../helpers/kitchen-steps';
 import { tagTest } from '../helpers/test-tags';
 import { evidenceShot } from '../helpers/evidence';
 import { withMongo, pollForDoc } from '../helpers/db-assertions';
@@ -38,7 +39,9 @@ async function seedOrder(opts: {
     const r = await db.collection('orders').insertOne({
       orderNumber,
       orderType: 'pickup',
-      origin: 'customer',
+      // REQ-148: completion happens on the Kitchen Display, whose queue lists
+      // staff orders whatever their payment status (REQ-123 gate).
+      origin: 'staff',
       status: 'ready',
       paymentStatus: opts.paymentStatus,
       ...(opts.withPayment
@@ -49,7 +52,16 @@ async function seedOrder(opts: {
             businessDate: PAID_DAY,
           }
         : {}),
-      items: [],
+      items: [
+        {
+          menuItemId: new ObjectId(),
+          name: 'E2E132 Item',
+          quantity: 1,
+          price: 1,
+          subtotal: 1,
+          customizations: [],
+        },
+      ],
       subtotal: 1,
       total: 1,
       estimatedWaitTime: 15,
@@ -109,13 +121,15 @@ async function completeAndCheck(page: Page, status: string): Promise<void> {
   const order = await seedOrder({ paymentStatus: status, withPayment: true });
   const refundId = await seedProcessedRefund(order);
 
-  await page.goto(`/dashboard/orders/${order.id}`);
-  const complete = page.getByRole('button', { name: 'Complete Order' });
-  await expect(complete).toBeVisible({ timeout: 30_000 });
+  // REQ-148: the order is completed on the Kitchen Display (Select all +
+  // Complete selected); the order page no longer has a Complete Order button.
+  await page.goto('/dashboard/kitchen-display');
+  const kc = kitchenCard(page, order.orderNumber);
+  await expect(kc).toBeVisible({ timeout: 30_000 });
   if (status === 'partially_refunded') {
     await evidenceShot(page, 'REQ-132', 1, 'partially-refunded-before');
   }
-  await complete.click();
+  await pressKitchenStep(kc, 'Complete Order');
 
   await pollForDoc(
     'orders',
@@ -139,7 +153,7 @@ async function completeAndCheck(page: Page, status: string): Promise<void> {
   expect(refund.amountKobo).toBe(50);
 
   if (status === 'partially_refunded') {
-    await page.reload();
+    await page.goto(`/dashboard/orders/${order.id}`);
     // The page shows the kitchen status completed and the payment status
     // still partially_refunded.
     await expect(
@@ -209,10 +223,10 @@ test.describe('[REQ-132] completing an order keeps its payment record', () => {
         withPayment: false,
       });
 
-      await page.goto(`/dashboard/orders/${order.id}`);
-      const complete = page.getByRole('button', { name: 'Complete Order' });
-      await expect(complete).toBeVisible({ timeout: 30_000 });
-      await complete.click();
+      await page.goto('/dashboard/kitchen-display');
+      const kc = kitchenCard(page, order.orderNumber);
+      await expect(kc).toBeVisible({ timeout: 30_000 });
+      await pressKitchenStep(kc, 'Complete Order');
 
       await pollForDoc(
         'orders',

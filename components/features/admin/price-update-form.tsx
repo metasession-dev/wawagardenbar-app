@@ -286,7 +286,7 @@ export function PriceUpdateForm({
                   New Profit Margin Preview
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-4 text-sm">
+              <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
                 <div>
                   <p className="text-blue-700 dark:text-blue-300">New Price</p>
                   <p className="font-bold text-blue-900 dark:text-blue-100">

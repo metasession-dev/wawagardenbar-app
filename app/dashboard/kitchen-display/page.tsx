@@ -15,7 +15,7 @@ import { toKitchenOrder } from '@/lib/serving-label';
 export default async function KitchenDisplayPage() {
   const result = await getOrdersAction(
     {
-      status: 'pending,confirmed,preparing,ready',
+      status: 'pending,confirmed,preparing,ready,out-for-delivery,delivered',
     },
     1,
     100
@@ -25,9 +25,9 @@ export default async function KitchenDisplayPage() {
     (result.data as { orders?: unknown[] } | undefined)?.orders ?? [];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-gray-900 text-white p-3 sm:p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           <Link href="/dashboard/orders">
             <Button
               variant="outline"
@@ -38,14 +38,20 @@ export default async function KitchenDisplayPage() {
               Back to Dashboard
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold">Kitchen Display</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">Kitchen Display</h1>
         </div>
         <div className="text-lg text-gray-400">
           {orders.length} Active {orders.length === 1 ? 'Order' : 'Orders'}
         </div>
       </div>
 
-      <KitchenOrderGrid initialOrders={(orders as Array<Record<string, unknown>>).map((o) => toKitchenOrder(o)) as never} />
+      <KitchenOrderGrid
+        initialOrders={
+          (orders as Array<Record<string, unknown>>).map((o) =>
+            toKitchenOrder(o)
+          ) as never
+        }
+      />
     </div>
   );
 }

@@ -30,15 +30,19 @@ import { CustomizationPicker } from '@/components/features/menu/customization-pi
 import { derivePickerState } from '@/lib/customization-picker-state';
 import type { SelectedCustomization } from '@/lib/customization-validation';
 import { computeLineTotal } from '@/lib/cart-line-math';
+import { formatCategoryLabel } from '@/lib/menu-navigation';
 
 interface MenuItemDetailModalProps {
   item: MenuItemWithStock;
+  /** REQ-147 — shown under the title instead of the raw category slug. */
+  categoryLabel?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function MenuItemDetailModal({
   item,
+  categoryLabel,
   open,
   onOpenChange,
 }: MenuItemDetailModalProps) {
@@ -222,258 +226,273 @@ export function MenuItemDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{item.name}</DialogTitle>
-          <DialogDescription>{item.category}</DialogDescription>
-        </DialogHeader>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 p-0 sm:max-w-2xl">
+        {/* REQ-147: the body scrolls; the total and Add to Cart stay in view. */}
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+          <DialogHeader>
+            <DialogTitle>{item.name}</DialogTitle>
+            <DialogDescription>
+              {categoryLabel ?? formatCategoryLabel(item.category)}
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="space-y-6">
-          {/* Image Gallery */}
-          {item.images && item.images.length > 0 && (
-            <div className="relative aspect-video overflow-hidden rounded-lg">
-              <Image
-                src={item.images[0]}
-                alt={item.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
-                priority
-              />
-            </div>
-          )}
-
-          {/* Stock Status */}
-          {(isOutOfStock || isLowStock) && (
-            <div
-              className={`flex items-center gap-2 rounded-lg border p-3 ${
-                isOutOfStock
-                  ? 'border-destructive/50 bg-destructive/10 text-destructive'
-                  : 'border-yellow-500/50 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100'
-              }`}
-            >
-              <AlertCircle className="h-5 w-5" />
-              <span className="text-sm font-medium">
-                {isOutOfStock
-                  ? 'Out of Stock'
-                  : `Low Stock - Only ${maxQuantity} ${portionSize === 'full' ? 'available' : `${portionSize} portions available`}`}
-              </span>
-            </div>
-          )}
-
-          {/* Description */}
-          <div>
-            <h3 className="mb-2 font-semibold">Description</h3>
-            <p className="text-sm text-muted-foreground">{item.description}</p>
-          </div>
-
-          {/* Nutritional Info */}
-          {item.nutritionalInfo && (
-            <>
-              <Separator />
-              <div>
-                <h3 className="mb-3 font-semibold">Nutritional Information</h3>
-                <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-                  {item.nutritionalInfo.calories && (
-                    <div>
-                      <p className="text-muted-foreground">Calories</p>
-                      <p className="font-medium">
-                        {item.nutritionalInfo.calories} kcal
-                      </p>
-                    </div>
-                  )}
-                  {item.nutritionalInfo.protein && (
-                    <div>
-                      <p className="text-muted-foreground">Protein</p>
-                      <p className="font-medium">
-                        {item.nutritionalInfo.protein}g
-                      </p>
-                    </div>
-                  )}
-                  {item.nutritionalInfo.carbs && (
-                    <div>
-                      <p className="text-muted-foreground">Carbs</p>
-                      <p className="font-medium">
-                        {item.nutritionalInfo.carbs}g
-                      </p>
-                    </div>
-                  )}
-                  {item.nutritionalInfo.fat && (
-                    <div>
-                      <p className="text-muted-foreground">Fat</p>
-                      <p className="font-medium">{item.nutritionalInfo.fat}g</p>
-                    </div>
-                  )}
-                </div>
+          <div className="space-y-6">
+            {/* Image Gallery */}
+            {item.images && item.images.length > 0 && (
+              <div className="relative aspect-video overflow-hidden rounded-lg">
+                <Image
+                  src={item.images[0]}
+                  alt={item.name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                  priority
+                />
               </div>
-            </>
-          )}
+            )}
 
-          {/* Allergens */}
-          {item.allergens && item.allergens.length > 0 && (
-            <>
-              <Separator />
-              <div>
-                <h3 className="mb-2 font-semibold">Allergen Information</h3>
-                <div className="flex flex-wrap gap-2">
-                  {item.allergens.map((allergen) => (
-                    <Badge key={allergen} variant="destructive">
-                      {allergen}
-                    </Badge>
-                  ))}
-                </div>
+            {/* Stock Status */}
+            {(isOutOfStock || isLowStock) && (
+              <div
+                className={`flex items-center gap-2 rounded-lg border p-3 ${
+                  isOutOfStock
+                    ? 'border-destructive/50 bg-destructive/10 text-destructive'
+                    : 'border-yellow-500/50 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100'
+                }`}
+              >
+                <AlertCircle className="h-5 w-5" />
+                <span className="text-sm font-medium">
+                  {isOutOfStock
+                    ? 'Out of Stock'
+                    : `Low Stock - Only ${maxQuantity} ${portionSize === 'full' ? 'available' : `${portionSize} portions available`}`}
+                </span>
               </div>
-            </>
-          )}
+            )}
 
-          {/* Preparation Time */}
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="h-4 w-4" />
-            <span>Preparation time: {item.preparationTime} minutes</span>
-          </div>
+            {/* Description */}
+            <div>
+              <h3 className="mb-2 font-semibold">Description</h3>
+              <p className="text-sm text-muted-foreground">
+                {item.description}
+              </p>
+            </div>
 
-          <Separator />
+            {/* Nutritional Info */}
+            {item.nutritionalInfo && (
+              <>
+                <Separator />
+                <div>
+                  <h3 className="mb-3 font-semibold">
+                    Nutritional Information
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+                    {item.nutritionalInfo.calories && (
+                      <div>
+                        <p className="text-muted-foreground">Calories</p>
+                        <p className="font-medium">
+                          {item.nutritionalInfo.calories} kcal
+                        </p>
+                      </div>
+                    )}
+                    {item.nutritionalInfo.protein && (
+                      <div>
+                        <p className="text-muted-foreground">Protein</p>
+                        <p className="font-medium">
+                          {item.nutritionalInfo.protein}g
+                        </p>
+                      </div>
+                    )}
+                    {item.nutritionalInfo.carbs && (
+                      <div>
+                        <p className="text-muted-foreground">Carbs</p>
+                        <p className="font-medium">
+                          {item.nutritionalInfo.carbs}g
+                        </p>
+                      </div>
+                    )}
+                    {item.nutritionalInfo.fat && (
+                      <div>
+                        <p className="text-muted-foreground">Fat</p>
+                        <p className="font-medium">
+                          {item.nutritionalInfo.fat}g
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
 
-          {/* REQ-075 — `mainCategory === 'food'` gate dropped; the
+            {/* Allergens */}
+            {item.allergens && item.allergens.length > 0 && (
+              <>
+                <Separator />
+                <div>
+                  <h3 className="mb-2 font-semibold">Allergen Information</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {item.allergens.map((allergen) => (
+                      <Badge key={allergen} variant="destructive">
+                        {allergen}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Preparation Time */}
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span>Preparation time: {item.preparationTime} minutes</span>
+            </div>
+
+            <Separator />
+
+            {/* REQ-075 — `mainCategory === 'food'` gate dropped; the
               item's stored portion flags are authoritative now that
               portion enablement is controlled per-main via the registry
               `portionsEnabled` flag at create/edit time. */}
-          {(item.portionOptions?.halfPortionEnabled ||
-            item.portionOptions?.quarterPortionEnabled) && (
-            <div>
-              <Label className="mb-3 block font-semibold">Portion Size</Label>
-              <RadioGroup
-                value={portionSize}
-                onValueChange={(value) =>
-                  setPortionSize(value as 'full' | 'half' | 'quarter')
-                }
-              >
-                <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-accent">
-                  <RadioGroupItem value="full" id="full" />
-                  <Label
-                    htmlFor="full"
-                    className="flex-1 cursor-pointer font-normal"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span>Full Portion</span>
-                      <span className="font-semibold">
-                        {formatPrice(item.displayPrice)}
-                      </span>
+            {(item.portionOptions?.halfPortionEnabled ||
+              item.portionOptions?.quarterPortionEnabled) && (
+              <div>
+                <Label className="mb-3 block font-semibold">Portion Size</Label>
+                <RadioGroup
+                  value={portionSize}
+                  onValueChange={(value) =>
+                    setPortionSize(value as 'full' | 'half' | 'quarter')
+                  }
+                >
+                  <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-accent">
+                    <RadioGroupItem value="full" id="full" />
+                    <Label
+                      htmlFor="full"
+                      className="flex-1 cursor-pointer font-normal"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span>Full Portion</span>
+                        <span className="font-semibold">
+                          {formatPrice(item.displayPrice)}
+                        </span>
+                      </div>
+                    </Label>
+                  </div>
+                  {item.portionOptions?.halfPortionEnabled && (
+                    <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-accent">
+                      <RadioGroupItem value="half" id="half" />
+                      <Label
+                        htmlFor="half"
+                        className="flex-1 cursor-pointer font-normal"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span>Half Portion (50%)</span>
+                          <span className="font-semibold">
+                            {formatPrice(
+                              Math.round(item.displayPrice * 0.5) +
+                                (item.portionOptions?.halfPortionSurcharge || 0)
+                            )}
+                          </span>
+                        </div>
+                      </Label>
                     </div>
-                  </Label>
-                </div>
-                {item.portionOptions?.halfPortionEnabled && (
-                  <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-accent">
-                    <RadioGroupItem value="half" id="half" />
-                    <Label
-                      htmlFor="half"
-                      className="flex-1 cursor-pointer font-normal"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span>Half Portion (50%)</span>
-                        <span className="font-semibold">
-                          {formatPrice(
-                            Math.round(item.displayPrice * 0.5) +
-                              (item.portionOptions?.halfPortionSurcharge || 0)
-                          )}
-                        </span>
-                      </div>
-                    </Label>
-                  </div>
-                )}
-                {item.portionOptions?.quarterPortionEnabled && (
-                  <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-accent">
-                    <RadioGroupItem value="quarter" id="quarter" />
-                    <Label
-                      htmlFor="quarter"
-                      className="flex-1 cursor-pointer font-normal"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span>Quarter Portion (25%)</span>
-                        <span className="font-semibold">
-                          {formatPrice(
-                            Math.round(item.displayPrice * 0.25) +
-                              (item.portionOptions?.quarterPortionSurcharge ||
-                                0)
-                          )}
-                        </span>
-                      </div>
-                    </Label>
-                  </div>
-                )}
-              </RadioGroup>
-            </div>
-          )}
+                  )}
+                  {item.portionOptions?.quarterPortionEnabled && (
+                    <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-accent">
+                      <RadioGroupItem value="quarter" id="quarter" />
+                      <Label
+                        htmlFor="quarter"
+                        className="flex-1 cursor-pointer font-normal"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span>Quarter Portion (25%)</span>
+                          <span className="font-semibold">
+                            {formatPrice(
+                              Math.round(item.displayPrice * 0.25) +
+                                (item.portionOptions?.quarterPortionSurcharge ||
+                                  0)
+                            )}
+                          </span>
+                        </div>
+                      </Label>
+                    </div>
+                  )}
+                </RadioGroup>
+              </div>
+            )}
 
-          {/* REQ-031: Customization Picker — between Portion and Quantity */}
-          {customizationGroups.length > 0 && (
-            <>
-              <Separator />
-              <CustomizationPicker
-                groups={customizationGroups}
-                value={selectedCustomizations}
-                onChange={setSelectedCustomizations}
-                disabled={isOutOfStock}
+            {/* REQ-031: Customization Picker — between Portion and Quantity */}
+            {customizationGroups.length > 0 && (
+              <>
+                <Separator />
+                <CustomizationPicker
+                  groups={customizationGroups}
+                  value={selectedCustomizations}
+                  onChange={setSelectedCustomizations}
+                  disabled={isOutOfStock}
+                />
+              </>
+            )}
+
+            {/* Quantity Selector */}
+            <div>
+              <Label htmlFor="quantity" className="mb-2 block">
+                Quantity
+              </Label>
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handleQuantityChange(-1)}
+                  disabled={quantity <= 1}
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-12 text-center text-lg font-semibold">
+                  {quantity}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handleQuantityChange(1)}
+                  disabled={quantity >= maxQuantity}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Special Instructions */}
+            <div>
+              <Label htmlFor="instructions" className="mb-2 block">
+                Special Instructions (Optional)
+              </Label>
+              <Textarea
+                id="instructions"
+                placeholder="Any dietary requirements or special requests..."
+                value={specialInstructions}
+                onChange={(e) => setSpecialInstructions(e.target.value)}
+                rows={3}
+                maxLength={200}
               />
-            </>
-          )}
-
-          {/* Quantity Selector */}
-          <div>
-            <Label htmlFor="quantity" className="mb-2 block">
-              Quantity
-            </Label>
-            <div className="flex items-center gap-4">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => handleQuantityChange(-1)}
-                disabled={quantity <= 1}
-              >
-                <Minus className="h-4 w-4" />
-              </Button>
-              <span className="w-12 text-center text-lg font-semibold">
-                {quantity}
-              </span>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => handleQuantityChange(1)}
-                disabled={quantity >= maxQuantity}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {specialInstructions.length}/200 characters
+              </p>
             </div>
-          </div>
-
-          {/* Special Instructions */}
-          <div>
-            <Label htmlFor="instructions" className="mb-2 block">
-              Special Instructions (Optional)
-            </Label>
-            <Textarea
-              id="instructions"
-              placeholder="Any dietary requirements or special requests..."
-              value={specialInstructions}
-              onChange={(e) => setSpecialInstructions(e.target.value)}
-              rows={3}
-              maxLength={200}
-            />
-            <p className="mt-1 text-xs text-muted-foreground">
-              {specialInstructions.length}/200 characters
-            </p>
           </div>
         </div>
 
-        <DialogFooter className="flex-col gap-2 sm:flex-row">
+        <DialogFooter className="flex-row items-center gap-2 border-t bg-background p-4 sm:p-6">
           <div className="flex flex-1 items-center justify-between sm:justify-start">
             <span className="text-sm text-muted-foreground">Total:</span>
-            <span className="ml-2 text-2xl font-bold">
+            <span className="ml-2 text-xl font-bold sm:text-2xl">
               {formatPrice(totalPrice)}
             </span>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleClose}>
+            <Button
+              variant="outline"
+              className="hidden sm:inline-flex"
+              onClick={handleClose}
+            >
               Cancel
             </Button>
             <Button

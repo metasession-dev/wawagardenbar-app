@@ -26,7 +26,7 @@ export default async function UploadedExpensesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Uploaded Expenses</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Uploaded Expenses</h1>
         <p className="text-muted-foreground">
           Review and approve imported expenses from Excel files
         </p>

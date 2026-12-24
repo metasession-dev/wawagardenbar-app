@@ -24,8 +24,6 @@ import { batchUpdateOrdersAction } from '@/app/actions/admin/order-management-ac
 import { useOrderStore } from '@/stores/order-store';
 import { useRouter } from 'next/navigation';
 import {
-  CheckCircle,
-  Clock,
   XCircle,
   Loader2,
   MoreHorizontal,
@@ -51,10 +49,7 @@ export function OrderBatchActions({
   const { clearSelection } = useOrderStore();
   const router = useRouter();
 
-  async function handleBatchUpdate(
-    action: 'updateStatus' | 'cancel',
-    data?: any
-  ) {
+  async function handleBatchUpdate(action: 'cancel', data?: any) {
     setIsProcessing(true);
     try {
       const result = await batchUpdateOrdersAction(
@@ -130,59 +125,7 @@ export function OrderBatchActions({
 
           {/* Quick Actions */}
           <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                handleBatchUpdate('updateStatus', { status: 'preparing' })
-              }
-              disabled={isProcessing}
-            >
-              {isProcessing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  <Clock className="h-4 w-4 mr-2" />
-                  Start Preparing
-                </>
-              )}
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                handleBatchUpdate('updateStatus', { status: 'ready' })
-              }
-              disabled={isProcessing}
-            >
-              {isProcessing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Mark Ready
-                </>
-              )}
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                handleBatchUpdate('updateStatus', { status: 'completed' })
-              }
-              disabled={isProcessing}
-            >
-              {isProcessing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Complete
-                </>
-              )}
-            </Button>
+            {/* REQ-148: orders are processed on the Kitchen Display only. */}
 
             {/* More Actions Dropdown */}
             <DropdownMenu>

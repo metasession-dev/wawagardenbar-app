@@ -8,8 +8,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
-vi.mock('@/app/actions/admin/order-management-actions', () => ({
-  updateOrderStatusAction: vi.fn(),
+vi.mock('@/app/actions/kitchen/order-status-actions', () => ({
+  markOutForDeliveryAction: vi.fn(),
+  completeDeliveredOrderAction: vi.fn(),
 }));
 vi.mock('@/app/actions/kitchen/order-item-actions', () => ({
   updateOrderItemsKitchenStatusAction: vi.fn(),
@@ -90,40 +91,95 @@ describe('KitchenOrderCard serving check', () => {
   });
 });
 
-describe('REQ-144: item selection on the card', () => {
+describe('REQ-144 / REQ-148: item selection on the card', () => {
   const two = [
     { name: 'Goat Stew', quantity: 1, customizations: [] },
     { name: 'Jollof', quantity: 2, customizations: [] },
   ];
-  it('shows a checkbox and status badge per item on an actionable order, and keeps the order-level button', () => {
+  const orderButtons = /Start Preparing|Mark Ready|Complete Order/;
+
+  it('[REQ-148][AC5] shows a checkbox and status badge per item and the three item buttons, with no order-level button', () => {
     const html = render({ ...base, status: 'confirmed', items: two });
     expect(html).toContain('data-testid="kitchen-item-select-0"');
     expect(html).toContain('data-testid="kitchen-item-select-1"');
     expect(html).toContain('Not started');
-    expect(html).toContain('data-testid="kitchen-items-start"');
     expect(html).toContain('Start selected (0)');
     expect(html).toContain('Ready selected (0)');
-    expect(html).toContain('Start Preparing');
+    expect(html).toContain('Complete selected (0)');
+    expect(html).toContain('data-testid="kitchen-items-complete"');
+    expect(html).not.toMatch(orderButtons);
   });
-  it('item mode shows each item its own status and disables a ready item', () => {
+
+  it('[REQ-148][AC5] no order-level button on a preparing or ready order either', () => {
+    for (const status of ['preparing', 'ready']) {
+      expect(render({ ...base, status, items: two })).not.toMatch(orderButtons);
+    }
+  });
+
+  it('[REQ-148] item mode shows each item its own status and disables a completed item', () => {
     const html = render({
       ...base,
       status: 'preparing',
+      items: [
+        { ...two[0], kitchenStatus: 'completed' },
+        { ...two[1], kitchenStatus: 'preparing' },
+      ],
+    });
+    expect(html).toMatch(/kitchen-item-status-0[^>]*>Completed</);
+    expect(html).toMatch(/kitchen-item-status-1[^>]*>Preparing</);
+    expect(html).toMatch(/<input[^>]*kitchen-item-select-0[^>]*disabled/);
+  });
+
+  it('[REQ-148][AC6] a ready order still shows its items and the Complete selected button', () => {
+    const html = render({ ...base, status: 'ready', items: two });
+    expect(html).toContain('kitchen-item-select-0');
+    expect(html).toContain('kitchen-items-complete');
+    expect(html).toMatch(/kitchen-item-status-0[^>]*>Ready</);
+  });
+
+  it('shows no item controls on a completed order', () => {
+    const html = render({ ...base, status: 'completed', items: two });
+    expect(html).not.toContain('kitchen-item-select-0');
+    expect(html).not.toContain('kitchen-items-start');
+  });
+
+  it('[REQ-148][AC8] a ready delivery order offers Out for delivery; a ready pickup order does not', () => {
+    const delivery = render({
+      ...base,
+      status: 'ready',
+      orderType: 'delivery',
+      items: two,
+    });
+    expect(delivery).toContain('data-testid="order-out-for-delivery"');
+    const pickup = render({
+      ...base,
+      status: 'ready',
+      orderType: 'pickup',
+      items: two,
+    });
+    expect(pickup).not.toContain('order-out-for-delivery');
+  });
+
+  it('[REQ-148][AC8] a delivery order with an item still preparing offers no Out for delivery', () => {
+    const html = render({
+      ...base,
+      status: 'preparing',
+      orderType: 'delivery',
       items: [
         { ...two[0], kitchenStatus: 'ready' },
         { ...two[1], kitchenStatus: 'preparing' },
       ],
     });
-    expect(html).toMatch(/kitchen-item-status-0[^>]*>Ready</);
-    expect(html).toMatch(/kitchen-item-status-1[^>]*>Preparing</);
-    expect(html).toMatch(/<input[^>]*kitchen-item-select-0[^>]*disabled/);
-    expect(html).toContain('Mark Ready');
+    expect(html).not.toContain('order-out-for-delivery');
   });
-  it('shows no item controls on a ready or completed order', () => {
-    for (const status of ['ready', 'completed']) {
-      const html = render({ ...base, status, items: two });
-      expect(html).not.toContain('kitchen-item-select-0');
-      expect(html).not.toContain('kitchen-items-start');
-    }
+
+  it('[REQ-148][AC10] an order left in delivered shows one Complete button', () => {
+    const html = render({
+      ...base,
+      status: 'delivered',
+      orderType: 'delivery',
+      items: two,
+    });
+    expect(html).toContain('data-testid="order-complete-delivered"');
   });
 });

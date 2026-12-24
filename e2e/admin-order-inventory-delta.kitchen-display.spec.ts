@@ -23,6 +23,11 @@ import { expect, type Page } from '@playwright/test';
 import { MongoClient, ObjectId } from 'mongodb';
 import { superAdminTest, isAuthenticated } from './kitchen/helpers';
 import { evidenceShot } from './helpers/evidence';
+import {
+  pressKitchenStep,
+  isKitchenStep,
+  type KitchenStep,
+} from './helpers/kitchen-steps';
 
 function mongoConn() {
   return {
@@ -310,7 +315,7 @@ superAdminTest.describe(
         });
         await expect(heading).toBeVisible({ timeout: 15000 });
         const card = heading.locator(
-          'xpath=ancestor::*[descendant::button[contains(., "Start Preparing") or contains(., "Mark Ready") or contains(., "Complete Order")]][1]'
+          'xpath=ancestor::div[contains(@class, "border-2")][1]'
         );
 
         async function clickAndAwaitStatus(
@@ -326,13 +331,10 @@ superAdminTest.describe(
           const card = h.locator(
             'xpath=ancestor::div[contains(@class, "border-2")][1]'
           );
-          const btn = card.getByRole('button', {
-            name: new RegExp(buttonText, 'i'),
-          });
-          await expect(btn).toBeVisible({ timeout: 15000 });
-          await expect(btn).toBeEnabled();
-          // Real click — Playwright handles auto-scroll + waits for actionability.
-          await btn.click();
+          // REQ-148: the order-level buttons are gone; each lifecycle step is
+          // taken with Select all + the item step button.
+          if (!isKitchenStep(buttonText)) throw new Error(buttonText);
+          await pressKitchenStep(card, buttonText as KitchenStep);
           await expect
             .poll(() => readOrderStatus(handle!.orderId), { timeout: 20000 })
             .toBe(expectedNext);

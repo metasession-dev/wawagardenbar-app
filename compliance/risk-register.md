@@ -2606,3 +2606,60 @@ Accepted residual risks, each with date accepted, rationale, compensating contro
 **Cross-links:** [REQ-147 implementation plan](plans/REQ-147/implementation-plan.md); [ADR-021](../docs/ADR/ADR-021-responsive-layout-mobile-drawer-and-overflow-rules.md); SRS REQ-DASH-011; issue #1237.
 
 ---
+
+### R-116 — Customers no longer receive preparing, ready or out-for-delivery messages (REQ-148)
+
+**Status:** OPEN (to be MITIGATED when REQ-148 merges)
+**Opened:** 2026-12-24 (REQ-148, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-24
+
+**The risk:** Customers are told once, when the order is completed. A customer waiting for a pickup or a delivery gets no "ready" or "out for delivery" message, and an order that is never completed on the Kitchen Display sends nothing at all, so the customer may not know it is ready.
+
+**Mitigations planned in REQ-148:** A single completed message with a tracking link (decision D5, operator); the customer tracking page still shows live status; the "confirmed" message is unchanged; unit tests pin the message set (preparing, ready and out-for-delivery send nothing); the Kitchen Display keeps ready orders on screen until staff complete them.
+
+**Residual likelihood × impact:** medium × low (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25; SOC 2 CC7.1.
+
+**Cross-links:** [REQ-148 implementation plan](plans/REQ-148/implementation-plan.md); [ADR-022](../docs/ADR/ADR-022-kitchen-display-is-the-only-order-processing-path.md); issue #1246.
+
+---
+
+### R-117 — The Orders page can no longer advance or correct a stuck order (REQ-148)
+
+**Status:** OPEN (to be MITIGATED when REQ-148 merges)
+**Opened:** 2026-12-24 (REQ-148, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-24
+
+**The risk:** With every processing control and the direct action path closed outside the Kitchen Display, an order that cannot be finished there (no Kitchen Display access, an order missing from the kitchen filter, a legacy status) is stuck, and another path (`PATCH /api/public/orders/[orderId]`, an API-key integration route) still changes status without the item rules.
+
+**Mitigations planned in REQ-148:** Cancel stays on the Orders page; the Kitchen Display lists every active status including `out-for-delivery` and `delivered`; legacy orders can be finished (AC10); the public API route is left unchanged on purpose and recorded here for the operator to decide later; the unused `app/actions/order/order-actions.ts` status action is removed.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.3, A.8.25; SOC 2 CC6.1, CC8.1.
+
+**Cross-links:** [REQ-148 implementation plan](plans/REQ-148/implementation-plan.md); [ADR-022](../docs/ADR/ADR-022-kitchen-display-is-the-only-order-processing-path.md); issue #1246.
+
+---
+
+### R-118 — Items or orders end in the wrong state through the new Completed step or the legacy path (REQ-148)
+
+**Status:** OPEN (to be MITIGATED when REQ-148 merges)
+**Opened:** 2026-12-24 (REQ-148, plan Stage 1)
+**Owner:** WGB maintainer
+**Review due:** 2027-01-24
+
+**The risk:** A new item status, a same-status selection rule and an order that completes from its last item can leave an order Completed with items not done, stuck Ready, or a legacy order unable to finish; completion also triggers inventory deduction and the cash mark once.
+
+**Mitigations planned in REQ-148:** The rules live in pure, unit-tested helpers (`lib/order-item-status.ts`); the server rejects mixed-status and step-skipping requests; completion goes through the existing single status change (inventory deducted once, REQ-066); legacy and delivered cases have their own tests (AC10); the existing conditional write guards stale cards.
+
+**Residual likelihood × impact:** low × medium (draft; operator signs off)
+
+**Framework cross-references:** ISO 27001 A.8.25, A.8.26; SOC 2 PI1.2.
+
+**Cross-links:** [REQ-148 implementation plan](plans/REQ-148/implementation-plan.md); [ADR-022](../docs/ADR/ADR-022-kitchen-display-is-the-only-order-processing-path.md); issue #1246.
+
+---

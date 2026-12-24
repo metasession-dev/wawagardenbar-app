@@ -100,9 +100,7 @@ test.describe('[REQ-144] item status persistence and real time', () => {
         }
       );
       await expect(other).not.toContainText(/undefined/i);
-      await expect(
-        other.getByRole('button', { name: 'Mark Ready' })
-      ).toBeVisible();
+      await expect(other.getByTestId('kitchen-items-ready')).toBeVisible();
     } finally {
       await a.context.close();
       await b.context.close();

@@ -18,7 +18,7 @@ const BASE: Record<string, string[]> = {
 
 const DELIVERY: Record<string, string[]> = {
   ready: ['out-for-delivery', 'completed', 'cancelled'],
-  'out-for-delivery': ['delivered', 'cancelled'],
+  'out-for-delivery': ['completed', 'cancelled'],
   delivered: ['completed'],
 };
 

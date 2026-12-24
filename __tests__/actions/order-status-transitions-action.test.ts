@@ -8,6 +8,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mockFindById = vi.fn();
 const notifyOrderStatus = vi.hoisted(() => vi.fn());
 
+// REQ-148: these tests exercise what a status change does, not who may call
+// it. The Kitchen Display guard has its own test (order-status-processing-guard-req148).
+vi.mock('@/lib/kitchen-processing-context', async (orig) => ({
+  ...(await orig<typeof import('@/lib/kitchen-processing-context')>()),
+  inKitchenProcessing: () => true,
+}));
+
 vi.mock('next/headers', () => ({ cookies: vi.fn().mockResolvedValue({}) }));
 vi.mock('iron-session', () => ({
   getIronSession: vi
@@ -71,20 +78,20 @@ describe('REQ-124 AC7: delivery steps in updateOrderStatusAction', () => {
     notifyOrderStatus.mockResolvedValue({ sent: true });
   });
 
-  it('[US-A4.2] a ready delivery order goes out-for-delivery, then delivered, and each step notifies once', async () => {
+  it('[US-A4.2] a ready delivery order goes out-for-delivery, then completed (REQ-148: no delivered step), and each step reaches the one notify call', async () => {
     const order = build('d1', 'delivery', 'ready');
     mockFindById.mockResolvedValue(order);
     expect(
       (await updateOrderStatusAction('d1', 'out-for-delivery')).success
     ).toBe(true);
     expect(order.status).toBe('out-for-delivery');
-    expect((await updateOrderStatusAction('d1', 'delivered')).success).toBe(
+    expect((await updateOrderStatusAction('d1', 'completed')).success).toBe(
       true
     );
-    expect(order.status).toBe('delivered');
+    expect(order.status).toBe('completed');
     expect(notifyOrderStatus.mock.calls).toEqual([
       ['d1', 'out-for-delivery'],
-      ['d1', 'delivered'],
+      ['d1', 'completed'],
     ]);
   });
 

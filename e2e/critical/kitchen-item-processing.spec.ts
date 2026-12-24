@@ -4,9 +4,11 @@
  *
  * Staff tick items on a kitchen card and start or finish only those; the order
  * status follows its items (preparing once any item starts, ready once all are
- * ready) through the same action the order-level buttons use, so history and
- * customer messages happen once per status. The order-level buttons and the
- * Orders page are unchanged. Customer status messages are sent by the one
+ * ready, completed once all are completed) through the one status action, so
+ * history and customer messages happen once per status. REQ-148 removed the
+ * order-level buttons and the Orders page processing controls; the item
+ * steps here are now the only way (the AC6 and AC8 tests were rewritten for
+ * that, not deleted). Customer status messages are sent by the one
  * `notifyOrderStatus` call site per status change (unit-tested); here the
  * status history, which that call follows, proves one change per status.
  */
@@ -111,7 +113,7 @@ test.describe('[REQ-144] per-item kitchen processing', () => {
     }
   });
 
-  test('[REQ-144][AC2][AC3][AC5] full item flow: start one, ready it, select-all the rest, order becomes ready once, then order-level Complete', async ({
+  test('[REQ-144][AC2][AC3][AC5] full item flow: start one, ready and complete it, select-all the rest, order becomes ready once, then every item is completed and the order completes', async ({
     browser,
   }) => {
     tagTest('REQ-144', [2, 3, 5]);
@@ -136,7 +138,13 @@ test.describe('[REQ-144] per-item kitchen processing', () => {
       r = await row(o._id);
       expect(r.status).toBe('preparing');
       expect(historyCount(r, 'preparing')).toBe(1);
+
+      // REQ-148: complete item 1 on its own; the order is not completed.
+      await c.getByTestId('kitchen-item-select-0').check();
+      await c.getByTestId('kitchen-items-complete').click();
+      await expect(badge(c, 0)).toHaveText('Completed', { timeout: 15_000 });
       await expect(c.getByTestId('kitchen-item-select-0')).toBeDisabled();
+      expect((await row(o._id)).status).toBe('preparing');
 
       // Select all ticks only the two items that can start.
       await c.getByTestId('kitchen-items-select-all').click();
@@ -158,13 +166,18 @@ test.describe('[REQ-144] per-item kitchen processing', () => {
       expect(historyCount(r, 'preparing')).toBe(1);
       await evidenceShot(page, 'REQ-144', 3, 'order-ready-from-items');
 
-      // The order-level Complete button works as before.
+      // REQ-148: complete the last two items; the order completes with them.
       await page.reload();
       c = card(page, o.orderNumber);
-      await c.getByRole('button', { name: 'Complete Order' }).click();
+      await c.getByTestId('kitchen-items-select-all').click();
+      await expect(c.getByTestId('kitchen-items-complete')).toHaveText(
+        'Complete selected (2)'
+      );
+      await c.getByTestId('kitchen-items-complete').click();
       await expect
         .poll(async () => (await row(o._id)).status, { timeout: 20_000 })
         .toBe('completed');
+      expect(historyCount(await row(o._id), 'completed')).toBe(1);
     } finally {
       await context.close();
     }
@@ -185,7 +198,7 @@ test.describe('[REQ-144] per-item kitchen processing', () => {
     }
   });
 
-  test('[REQ-144][AC6] order-level Mark Ready on an order with one item preparing makes every item Ready', async ({
+  test('[REQ-144][REQ-148][AC6] the order-level Start Preparing, Mark Ready and Complete Order buttons are gone; an order whose items are all ready is ready', async ({
     browser,
   }) => {
     tagTest('REQ-144', 6);
@@ -193,10 +206,16 @@ test.describe('[REQ-144] per-item kitchen processing', () => {
     const { context, page } = await kitchen(browser);
     try {
       let c = await open(page, o.orderNumber);
-      await c.getByTestId('kitchen-item-select-0').check();
+      await expect(
+        c.getByRole('button', {
+          name: /Start Preparing|Mark Ready|Complete Order/,
+        })
+      ).toHaveCount(0);
+      await c.getByTestId('kitchen-items-select-all').click();
       await c.getByTestId('kitchen-items-start').click();
       await expect(badge(c, 0)).toHaveText('Preparing', { timeout: 15_000 });
-      await c.getByRole('button', { name: 'Mark Ready' }).click();
+      await c.getByTestId('kitchen-items-select-all').click();
+      await c.getByTestId('kitchen-items-ready').click();
       await expect
         .poll(async () => (await row(o._id)).status, { timeout: 20_000 })
         .toBe('ready');
@@ -228,7 +247,7 @@ test.describe('[REQ-144] per-item kitchen processing', () => {
     }
   });
 
-  test('[REQ-144][AC8] processing on the Orders page as today leaves the Kitchen Display showing every item at least at the order state', async ({
+  test('[REQ-144][REQ-148][AC8] the Orders page offers no processing; the Kitchen Display shows every item Not started', async ({
     browser,
   }) => {
     tagTest('REQ-144', 8);
@@ -237,14 +256,15 @@ test.describe('[REQ-144] per-item kitchen processing', () => {
     try {
       await c.page.goto('/dashboard/orders');
       const oc = c.page.locator(`[data-order-number="${o.orderNumber}"]`);
-      await oc.getByRole('button', { name: 'Start Preparing' }).click();
-      await expect
-        .poll(async () => (await row(o._id)).status, { timeout: 20_000 })
-        .toBe('preparing');
-      await evidenceShot(c.page, 'REQ-144', 8, 'orders-page-card-unchanged');
+      await expect(oc).toBeVisible({ timeout: 30_000 });
+      await expect(
+        oc.getByRole('button', { name: /Start Preparing|Mark Ready|Complete/ })
+      ).toHaveCount(0);
+      await evidenceShot(c.page, 'REQ-144', 8, 'orders-page-no-processing');
+      expect((await row(o._id)).status).not.toBe('preparing');
       const k = await open(c.page, o.orderNumber);
       for (const i of [0, 1, 2])
-        await expect(badge(k, i)).toHaveText('Preparing');
+        await expect(badge(k, i)).toHaveText('Not started');
     } finally {
       await c.context.close();
     }

@@ -1,6 +1,7 @@
 /**
  * @requirement REQ-144 - Process individual items on the Kitchen Display
- * @srs REQ-KITCHEN-012
+ * @requirement REQ-148 - Completed step, same-status rule, completion with the last item
+ * @srs REQ-KITCHEN-012, REQ-KITCHEN-013
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -22,6 +23,7 @@ vi.mock('@/app/actions/admin/order-management-actions', () => ({
   updateOrderStatusAction: updateStatus,
 }));
 
+import { inKitchenProcessing } from '@/lib/kitchen-processing-context';
 import { updateOrderItemsKitchenStatusAction as act } from '@/app/actions/kitchen/order-item-actions';
 
 const ID = 'a'.repeat(24);
@@ -66,7 +68,7 @@ describe('access and input', () => {
   });
   it.each([
     ['bad order id', 'x', pick(0), 'preparing', 3],
-    ['bad target', ID, pick(0), 'completed', 3],
+    ['bad target', ID, pick(0), 'cancelled', 3],
     ['no items', ID, [], 'preparing', 3],
     ['duplicate index', ID, [...pick(0), ...pick(0)], 'preparing', 3],
     ['index out of range', ID, [{ index: 3, menuItemId: MI1 }], 'preparing', 3],
@@ -218,5 +220,87 @@ describe('[REQ-143][AC14] a staff session with no email', () => {
     const r = await act(ID, pick(0), 'preparing', 3);
     expect(r.success).toBe(true);
     expect(createLog.mock.calls[0][0].userEmail).toBe('user:u1');
+  });
+});
+
+describe('[REQ-148] the completed step', () => {
+  it('[AC3] completes only the selected ready item and leaves the order alone', async () => {
+    M.findById.mockResolvedValue(
+      order('preparing', ['ready', 'preparing', 'pending'])
+    );
+    const r = await act(ID, pick(0), 'completed', 3);
+    expect(r.success).toBe(true);
+    expect(M.updateOne.mock.calls[0][1].$set).toEqual({
+      'items.0.kitchenStatus': 'completed',
+    });
+    expect(updateStatus).not.toHaveBeenCalled();
+    expect(r.message).toBe('1 item(s) completed');
+  });
+
+  it('[AC6] the last item completed completes the order, inside the kitchen marker', async () => {
+    M.findById.mockResolvedValue(
+      order('ready', ['completed', 'completed', 'ready'])
+    );
+    let insideMarker = false;
+    updateStatus.mockImplementation(async () => {
+      insideMarker = inKitchenProcessing();
+      return { success: true };
+    });
+    const r = await act(ID, pick(2), 'completed', 3);
+    expect(updateStatus).toHaveBeenCalledWith(
+      ID,
+      'completed',
+      'Item processing'
+    );
+    expect(insideMarker).toBe(true);
+    expect(r.data?.status).toBe('completed');
+  });
+
+  it('[AC6] items completed while another is not does not complete the order', async () => {
+    M.findById.mockResolvedValue(
+      order('ready', ['ready', 'ready', 'completed'])
+    );
+    await act(ID, pick(0), 'completed', 3);
+    expect(updateStatus).not.toHaveBeenCalled();
+  });
+
+  it('[AC4] a mixed-status selection is refused and writes nothing', async () => {
+    M.findById.mockResolvedValue(
+      order('preparing', ['ready', 'preparing', 'pending'])
+    );
+    const r = await act(ID, pick(0, 1), 'completed', 3);
+    expect(r.success).toBe(false);
+    expect(r.error).toMatch(/same status/);
+    expect(M.updateOne).not.toHaveBeenCalled();
+  });
+
+  it('[AC4] skipping a step (not started straight to completed) is refused', async () => {
+    const r = await act(ID, pick(0), 'completed', 3);
+    expect(r.success).toBe(false);
+    expect(M.updateOne).not.toHaveBeenCalled();
+  });
+
+  it('[AC10] a legacy ready order (no item statuses) can be completed item by item', async () => {
+    M.findById.mockResolvedValue(order('ready'));
+    const r = await act(ID, pick(0), 'completed', 3);
+    expect(r.success).toBe(true);
+    expect(M.updateOne.mock.calls[0][1].$set).toEqual({
+      'items.0.kitchenStatus': 'completed',
+      'items.1.kitchenStatus': 'ready',
+      'items.2.kitchenStatus': 'ready',
+    });
+    expect(updateStatus).not.toHaveBeenCalled();
+  });
+
+  it('[AC10] a legacy ready order finishes with its last item', async () => {
+    M.findById.mockResolvedValue(
+      order('ready', ['completed', 'completed', 'ready'])
+    );
+    await act(ID, pick(2), 'completed', 3);
+    expect(updateStatus).toHaveBeenCalledWith(
+      ID,
+      'completed',
+      'Item processing'
+    );
   });
 });

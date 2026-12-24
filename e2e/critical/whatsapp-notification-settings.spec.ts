@@ -6,8 +6,8 @@
  * why it matters and what happens if it is off; the sign-in PIN is locked on;
  * switching off a high-impact message asks for confirmation that repeats the
  * consequence; a switched-off message is not sent and is logged as
- * `suppressed_admin_disabled` while the calling flow (the kitchen marking an
- * order ready) still completes.
+ * `suppressed_admin_disabled` while the calling flow (the kitchen completing an
+ * order, the one status message a customer gets since REQ-148) still completes.
  *
  * WhatsApp sends are off in the e2e environment: the assertion is the
  * `NotificationLog` row, like the other WhatsApp specs. The payment-reminder
@@ -26,6 +26,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { ObjectId } from 'mongodb';
 import { tagTest } from '../helpers/test-tags';
 import { evidenceShot } from '../helpers/evidence';
+import { pressKitchenStep } from '../helpers/kitchen-steps';
 import { withMongo } from '../helpers/db-assertions';
 import { superAdminTest, isAuthenticated } from '../kitchen/helpers';
 import {
@@ -128,7 +129,8 @@ async function markReady(page: Page, orderNumber: string) {
   ).toBeVisible();
   const card = kitchenCard(page, orderNumber);
   await expect(card).toBeVisible();
-  await card.getByRole('button', { name: 'Mark Ready' }).click();
+  // REQ-148: complete every item (Select all + Complete selected).
+  await pressKitchenStep(card, 'Complete Order');
 }
 
 test.describe('[REQ-125] WhatsApp notification switches', () => {
@@ -242,12 +244,12 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
           userId: customer._id,
           itemId,
           orderType: 'pickup',
-          status: 'preparing',
+          status: 'ready',
         });
         orders.push(order._id);
         await markReady(page, order.orderNumber);
-        // The calling flow completes: the order is ready.
-        expect(await waitForOrderStatus(order._id, 'ready')).toBe(true);
+        // The calling flow completes: the order is completed.
+        expect(await waitForOrderStatus(order._id, 'completed')).toBe(true);
 
         const rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
         expect(rows).toHaveLength(1);
@@ -308,11 +310,11 @@ test.describe('[REQ-125] WhatsApp notification switches', () => {
           userId: customer._id,
           itemId,
           orderType: 'pickup',
-          status: 'preparing',
+          status: 'ready',
         });
         orders.push(order._id);
         await markReady(page, order.orderNumber);
-        expect(await waitForOrderStatus(order._id, 'ready')).toBe(true);
+        expect(await waitForOrderStatus(order._id, 'completed')).toBe(true);
         const rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
         expect(rows[0].errorCode).toBe('suppressed_admin_disabled');
       } finally {

@@ -71,7 +71,7 @@ export interface IOrderItem {
    * make every old and new order look like item mode). Read it only through
    * `effectiveItemStatuses` in `lib/order-item-status.ts`.
    */
-  kitchenStatus?: 'pending' | 'preparing' | 'ready';
+  kitchenStatus?: 'pending' | 'preparing' | 'ready' | 'completed';
 }
 
 export interface IDeliveryDetails {

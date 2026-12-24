@@ -7,6 +7,7 @@
 import { expect, type Page } from '@playwright/test';
 import { MongoClient, ObjectId } from 'mongodb';
 import { superAdminTest, isAuthenticated } from '../kitchen/helpers';
+import { pressKitchenStep, type KitchenStep } from '../helpers/kitchen-steps';
 
 export { superAdminTest, isAuthenticated };
 
@@ -173,12 +174,8 @@ export async function clickAndAwaitStatus(
   const card = heading.locator(
     'xpath=ancestor::div[contains(@class, "border-2")][1]'
   );
-  const btn = card.getByRole('button', {
-    name: new RegExp(buttonText, 'i'),
-  });
-  await expect(btn).toBeVisible({ timeout: 15000 });
-  await expect(btn).toBeEnabled();
-  await btn.click();
+  // REQ-148: no order-level buttons; Select all + the item step.
+  await pressKitchenStep(card, buttonText as KitchenStep);
   await expect
     .poll(() => readOrderStatus(orderId), { timeout: 20000 })
     .toBe(expectedNext);

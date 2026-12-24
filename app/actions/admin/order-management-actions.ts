@@ -35,6 +35,11 @@ import {
   emitOrderCancelledEvent,
 } from '@/lib/socket-emit-helper';
 import { auditIdentity } from '@/lib/audit-identity';
+import {
+  PROCESSING_STATUSES,
+  KITCHEN_ONLY_ERROR,
+  inKitchenProcessing,
+} from '@/lib/kitchen-processing-context';
 
 export interface ActionResult<T = unknown> {
   success: boolean;
@@ -342,6 +347,15 @@ export async function updateOrderStatusAction(
       return { success: false, error: 'Unauthorized' };
     }
 
+    // REQ-148 (ADR-022): processing steps are set only by Kitchen Display
+    // actions. A direct call from anywhere else is refused.
+    if (
+      (PROCESSING_STATUSES as readonly string[]).includes(newStatus) &&
+      !inKitchenProcessing()
+    ) {
+      return { success: false, error: KITCHEN_ONLY_ERROR };
+    }
+
     await connectDB();
 
     let order = await OrderModel.findById(orderId);
@@ -524,6 +538,11 @@ export async function batchUpdateOrdersAction(
       return { success: false, error: 'Unauthorized' };
     }
 
+    // REQ-148: no batch processing. Only cancelling is a batch action.
+    if (action === 'updateStatus') {
+      return { success: false, error: KITCHEN_ONLY_ERROR };
+    }
+
     await connectDB();
 
     const results = {
@@ -534,15 +553,7 @@ export async function batchUpdateOrdersAction(
 
     for (const orderId of orderIds) {
       try {
-        if (action === 'updateStatus' && data?.status) {
-          const result = await updateOrderStatusAction(orderId, data.status);
-          if (result.success) {
-            results.success++;
-          } else {
-            results.failed++;
-            results.errors.push(`${orderId}: ${result.error}`);
-          }
-        } else if (action === 'cancel') {
+        if (action === 'cancel') {
           const order = await OrderModel.findById(orderId);
           if (
             order &&

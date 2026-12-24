@@ -5,11 +5,17 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { updateOrderStatusAction } from '@/app/actions/admin/order-management-actions';
+import {
+  markOutForDeliveryAction,
+  completeDeliveredOrderAction,
+} from '@/app/actions/kitchen/order-status-actions';
 import { updateOrderItemsKitchenStatusAction } from '@/app/actions/kitchen/order-item-actions';
 import {
   effectiveItemStatuses,
   itemActionError,
+  selectableIndices,
+  selectAllIndices,
+  type ItemAction,
   type ItemKitchenStatus,
 } from '@/lib/order-item-status';
 import { Clock, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
@@ -26,8 +32,9 @@ interface KitchenOrderCardProps {
  * Kitchen order card component
  * Large, readable display for kitchen staff
  * @requirement REQ-085 - Payment status indicator for kitchen staff awareness
- * @requirement REQ-144 - Select items and process only those (order buttons unchanged)
- * @srs REQ-KITCHEN-012
+ * @requirement REQ-144 - Select items and process only those
+ * @requirement REQ-148 - The only place an order is processed; no order-level buttons
+ * @srs REQ-KITCHEN-012, REQ-KITCHEN-013
  */
 export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
   const [isUpdating, setIsUpdating] = useState(false);
@@ -46,9 +53,24 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
     () => effectiveItemStatuses(order.status, order.items ?? []),
     [order.status, order.items]
   );
-  const itemsActionable = ['pending', 'confirmed', 'preparing'].includes(
-    order.status
+  const itemsActionable = [
+    'pending',
+    'confirmed',
+    'preparing',
+    'ready',
+    'out-for-delivery',
+  ].includes(order.status);
+  // REQ-148: only items in the same status can be ticked together.
+  const selectable = useMemo(
+    () => selectableIndices(itemStatuses, selected),
+    [itemStatuses, selected]
   );
+  const canComplete =
+    selected.length > 0 &&
+    itemActionError(order.status, itemStatuses, selected, 'completed') === null;
+  const allItemsReady =
+    itemStatuses.length > 0 &&
+    itemStatuses.every((st) => st === 'ready' || st === 'completed');
   // A changed order (another device, a refresh) invalidates the ticks.
   const itemsKey = `${order.status}|${itemStatuses.join(',')}`;
   useEffect(() => {
@@ -121,27 +143,16 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
     return null;
   }
 
-  async function handleStatusUpdate(newStatus: string) {
+  // REQ-148: the only order-level steps left on the card.
+  async function handleOrderStep(step: 'out-for-delivery' | 'complete') {
     setIsUpdating(true);
     try {
-      const result = await updateOrderStatusAction(order._id, newStatus);
-
+      const result =
+        step === 'out-for-delivery'
+          ? await markOutForDeliveryAction(order._id)
+          : await completeDeliveredOrderAction(order._id);
       if (result.success) {
-        if (result.warning) {
-          // REQ-066 AC9 — completion succeeded but inventory deduction threw;
-          // chokepoint already wrote an inventory_deduction_failed IncidentEvent.
-          toast({
-            title: 'Completed — inventory not deducted',
-            description: `${result.warning} See /dashboard/incidents.`,
-            variant: 'destructive',
-            duration: 12000,
-          });
-        } else {
-          toast({
-            title: 'Success',
-            description: result.message,
-          });
-        }
+        toast({ title: 'Success', description: result.message });
         router.refresh();
       } else {
         toast({
@@ -165,6 +176,7 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
     pending: 'Not started',
     preparing: 'Preparing',
     ready: 'Ready',
+    completed: 'Completed',
   };
 
   function toggleItem(index: number) {
@@ -173,17 +185,13 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
     );
   }
 
-  // "Select all" ticks every item that can take the next action.
+  // "Select all" ticks every item with the status of the first item that is
+  // not Completed (REQ-148).
   function selectAll() {
-    const target =
-      itemStatuses.some((st) => st === 'preparing') &&
-      !itemStatuses.some((st) => st === 'pending')
-        ? 'preparing'
-        : 'pending';
-    setSelected(itemStatuses.flatMap((st, i) => (st === target ? [i] : [])));
+    setSelected(selectAllIndices(itemStatuses));
   }
 
-  async function handleItemAction(target: 'preparing' | 'ready') {
+  async function handleItemAction(target: ItemAction) {
     setIsUpdating(true);
     try {
       const result = await updateOrderItemsKitchenStatusAction(
@@ -308,7 +316,18 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
                     aria-label={`Select ${item.name}`}
                     data-testid={`kitchen-item-select-${index}`}
                     checked={selected.includes(index)}
-                    disabled={isUpdating || itemStatuses[index] === 'ready'}
+                    disabled={
+                      isUpdating ||
+                      itemStatuses[index] === 'completed' ||
+                      (!selected.includes(index) && !selectable.includes(index))
+                    }
+                    title={
+                      itemStatuses[index] !== 'completed' &&
+                      !selected.includes(index) &&
+                      !selectable.includes(index)
+                        ? 'Only items in the same status can be selected together'
+                        : undefined
+                    }
                     onChange={() => toggleItem(index)}
                   />
                 )}
@@ -355,7 +374,7 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
           </div>
         )}
 
-        {/* REQ-144 — item actions; the order-level buttons below are unchanged */}
+        {/* REQ-148 — item steps: the only way an order is processed */}
         {itemsActionable && (order.items?.length ?? 0) > 0 && (
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -386,54 +405,53 @@ export function KitchenOrderCard({ order }: KitchenOrderCardProps) {
             >
               Ready selected ({selected.length})
             </Button>
+            <Button
+              size="lg"
+              onClick={() => handleItemAction('completed')}
+              disabled={isUpdating || !canComplete}
+              className="text-lg bg-gray-600 hover:bg-gray-700"
+              data-testid="kitchen-items-complete"
+            >
+              Complete selected ({selected.length})
+            </Button>
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="flex gap-3 pt-2">
-          {(order.status === 'pending' || order.status === 'confirmed') && (
+        {/* Optional hand-off step for delivery orders (REQ-148, no message) */}
+        {order.orderType === 'delivery' &&
+          order.status === 'ready' &&
+          allItemsReady && (
             <Button
               size="lg"
-              onClick={() => handleStatusUpdate('preparing')}
+              onClick={() => handleOrderStep('out-for-delivery')}
               disabled={isUpdating}
-              className="flex-1 text-xl py-6 bg-blue-600 hover:bg-blue-700"
+              className="w-full text-xl py-6 bg-indigo-600 hover:bg-indigo-700"
+              data-testid="order-out-for-delivery"
             >
               {isUpdating ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
               ) : (
-                'Start Preparing'
+                'Out for delivery'
               )}
             </Button>
           )}
-          {order.status === 'preparing' && (
-            <Button
-              size="lg"
-              onClick={() => handleStatusUpdate('ready')}
-              disabled={isUpdating}
-              className="flex-1 text-xl py-6 bg-green-600 hover:bg-green-700"
-            >
-              {isUpdating ? (
-                <Loader2 className="h-6 w-6 animate-spin" />
-              ) : (
-                'Mark Ready'
-              )}
-            </Button>
-          )}
-          {order.status === 'ready' && (
-            <Button
-              size="lg"
-              onClick={() => handleStatusUpdate('completed')}
-              disabled={isUpdating}
-              className="flex-1 text-xl py-6 bg-gray-600 hover:bg-gray-700"
-            >
-              {isUpdating ? (
-                <Loader2 className="h-6 w-6 animate-spin" />
-              ) : (
-                'Complete Order'
-              )}
-            </Button>
-          )}
-        </div>
+
+        {/* Orders a previous release left in "delivered" need one Complete */}
+        {order.status === 'delivered' && (
+          <Button
+            size="lg"
+            onClick={() => handleOrderStep('complete')}
+            disabled={isUpdating}
+            className="w-full text-xl py-6 bg-gray-600 hover:bg-gray-700"
+            data-testid="order-complete-delivered"
+          >
+            {isUpdating ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              'Complete'
+            )}
+          </Button>
+        )}
 
         {/* Order Time */}
         <div className="text-center text-gray-400 text-sm pt-2">

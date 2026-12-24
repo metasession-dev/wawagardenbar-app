@@ -17,6 +17,7 @@ import { MongoClient, ObjectId } from 'mongodb';
 import { superAdminTest, isAuthenticated } from '../kitchen/helpers';
 import { evidenceShot } from '../helpers/evidence';
 import { tagTest } from '../helpers/test-tags';
+import { pressKitchenStep } from '../helpers/kitchen-steps';
 
 function mongoConn(): { uri: string; dbName: string } {
   return {
@@ -183,12 +184,8 @@ superAdminTest.describe(
         const card = heading.locator(
           'xpath=ancestor::div[contains(@class, "border-2")][1]'
         );
-        const completeBtn = card.getByRole('button', {
-          name: /complete order/i,
-        });
-        await expect(completeBtn).toBeVisible({ timeout: 10000 });
-        await expect(completeBtn).toBeEnabled();
-        await completeBtn.click();
+        // REQ-148: Select all + Complete selected (no order-level button).
+        await pressKitchenStep(card, 'Complete Order');
 
         await expect
           .poll(() => readOrderStatus(handle!.orderId), { timeout: 15000 })
@@ -241,10 +238,8 @@ superAdminTest.describe(
         const card = heading.locator(
           'xpath=ancestor::div[contains(@class, "border-2")][1]'
         );
-        const startBtn = card.getByRole('button', { name: /start preparing/i });
-        await expect(startBtn).toBeVisible({ timeout: 10000 });
-        await expect(startBtn).toBeEnabled();
-        await startBtn.click();
+        // REQ-148: Select all + Start selected (no order-level button).
+        await pressKitchenStep(card, 'Start Preparing');
 
         await expect
           .poll(() => readOrderStatus(handle!.orderId), { timeout: 15000 })

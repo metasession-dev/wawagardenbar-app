@@ -15,7 +15,7 @@ import { toKitchenOrder } from '@/lib/serving-label';
 export default async function KitchenDisplayPage() {
   const result = await getOrdersAction(
     {
-      status: 'pending,confirmed,preparing,ready',
+      status: 'pending,confirmed,preparing,ready,out-for-delivery,delivered',
     },
     1,
     100

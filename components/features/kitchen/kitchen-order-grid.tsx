@@ -64,7 +64,14 @@ export function KitchenOrderGrid({ initialOrders }: KitchenOrderGridProps) {
 
   // Filter to only show active orders
   const activeOrders = orders.filter((order) =>
-    ['pending', 'confirmed', 'preparing', 'ready'].includes(order.status)
+    [
+      'pending',
+      'confirmed',
+      'preparing',
+      'ready',
+      'out-for-delivery',
+      'delivered',
+    ].includes(order.status)
   );
 
   // REQ-145: oldest order first (top left) to newest last, whatever the status,

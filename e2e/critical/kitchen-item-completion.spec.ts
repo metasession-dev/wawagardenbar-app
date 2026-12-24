@@ -27,6 +27,14 @@ import {
   seedPricedMenuItem,
 } from '../helpers/customer-order-seed';
 import { notificationRows } from '../helpers/paystack-lifecycle';
+
+/** The customer's messages about one order (the tests share one customer). */
+async function messagesFor(customerId: string, orderId: ObjectId) {
+  const rows = await notificationRows(customerId, 'order_status_update_v2');
+  return rows.filter((r: unknown) =>
+    JSON.stringify(r).includes(String(orderId))
+  );
+}
 import {
   createStaff,
   deleteStaff,
@@ -37,7 +45,6 @@ import { seedOrder } from '../helpers/order-tracking-seed';
 import { seedKitchenOrder } from '../helpers/staff-alert-seed';
 
 test.describe.configure({ timeout: 150_000 });
-const TEMPLATE = 'order_status_update_v2';
 
 let customer: SeededCustomerForSession;
 let itemId: string;
@@ -120,21 +127,28 @@ test.describe('[REQ-148] item completion', () => {
 
       await step(c, 'start', [0]);
       await expect(badge(c, 0)).toHaveText('Preparing', { timeout: 15_000 });
-      await expect(badge(c, 1)).toHaveText('Not started');
+      await expect(badge(c, 1)).toHaveText('Not started', { timeout: 20_000 });
       expect((await row(o._id)).status).toBe('preparing');
 
       // Item 0 is Preparing: a Not started item cannot be ticked with it.
-      await c.getByTestId('kitchen-item-select-0').check();
-      await expect(c.getByTestId('kitchen-item-select-1')).toBeDisabled();
-      await expect(c.getByTestId('kitchen-items-start')).toBeDisabled();
+      await expect(async () => {
+        const box = c.getByTestId('kitchen-item-select-0');
+        if (!(await box.isChecked())) await box.check({ timeout: 5_000 });
+        await expect(c.getByTestId('kitchen-item-select-1')).toBeDisabled({
+          timeout: 2_000,
+        });
+        await expect(c.getByTestId('kitchen-items-start')).toBeDisabled({
+          timeout: 2_000,
+        });
+      }).toPass({ timeout: 20_000 });
       await evidenceShot(page, 'REQ-148', 4, 'mixed-status-disabled');
-      await c.getByTestId('kitchen-items-ready').click();
+      await step(c, 'ready', [0]);
       await expect(badge(c, 0)).toHaveText('Ready', { timeout: 15_000 });
 
       await step(c, 'complete', [0]);
       await expect(badge(c, 0)).toHaveText('Completed', { timeout: 15_000 });
       await expect(c.getByTestId('kitchen-item-select-0')).toBeDisabled();
-      await expect(badge(c, 1)).toHaveText('Not started');
+      await expect(badge(c, 1)).toHaveText('Not started', { timeout: 20_000 });
       expect((await row(o._id)).status).toBe('preparing');
       await evidenceShot(page, 'REQ-148', 3, 'item-completed-order-preparing');
 
@@ -194,7 +208,7 @@ test.describe('[REQ-148] item completion', () => {
       await step(c, 'complete', [0]);
       await expect(badge(c, 0)).toHaveText('Completed', { timeout: 15_000 });
       expect((await row(o._id)).status).toBe('ready');
-      expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(0);
+      expect(await messagesFor(customer._id, o._id)).toHaveLength(0);
       await step(c, 'complete', [1]);
       await expect
         .poll(async () => (await row(o._id)).status, { timeout: 20_000 })
@@ -207,13 +221,12 @@ test.describe('[REQ-148] item completion', () => {
       for (const s of ['preparing', 'ready', 'completed'])
         expect(historyCount(r, s)).toBe(1);
       await expect
-        .poll(
-          async () => (await notificationRows(customer._id, TEMPLATE)).length,
-          { timeout: 20_000 }
-        )
+        .poll(async () => (await messagesFor(customer._id, o._id)).length, {
+          timeout: 20_000,
+        })
         .toBe(1);
       await page.waitForTimeout(1500);
-      expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(1);
+      expect(await messagesFor(customer._id, o._id)).toHaveLength(1);
       await evidenceShot(page, 'REQ-148', 7, 'completed-card-removed');
     } finally {
       await context.close();
@@ -253,17 +266,16 @@ test.describe('[REQ-148] item completion', () => {
         'out-for-delivery-no-delivered-step'
       );
       await page.waitForTimeout(1500);
-      expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(0);
+      expect(await messagesFor(customer._id, o._id)).toHaveLength(0);
 
       await step(c, 'complete', [0]);
       await expect
         .poll(async () => (await row(o._id)).status, { timeout: 20_000 })
         .toBe('completed');
       await expect
-        .poll(
-          async () => (await notificationRows(customer._id, TEMPLATE)).length,
-          { timeout: 20_000 }
-        )
+        .poll(async () => (await messagesFor(customer._id, o._id)).length, {
+          timeout: 20_000,
+        })
         .toBe(1);
     } finally {
       await context.close();

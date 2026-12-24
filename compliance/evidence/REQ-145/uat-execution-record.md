@@ -15,20 +15,20 @@ tested_sha: 1fc0ba05ca9ae3fc4f4bc328dea3d03b28a332af
 | Build under test (git SHA) | 1fc0ba05ca9ae3fc4f4bc328dea3d03b28a332af (develop head after PR #1249; the UAT deploy workflow completed for it and the service had restarted, uptime 70 seconds at the start of the run) |
 | Environment / URL          | https://wawagardenbar-uat.ostendo.io/                                                                                                                                                     |
 | Executed by                | Claude Code (Claude Opus 5.5), browser run with Playwright (Chromium)                                                                                                                     |
-| Reviewed by                | REPLACE (human reviewer)                                                                                                                                                                  |
+| Reviewed by                | Ade Thompson                                                                                                                                                                              |
 | Started                    | 2026-12-24 (final run, after the deploy of 1fc0ba05)                                                                                                                                      |
 | Finished                   | 2026-12-24                                                                                                                                                                                |
 
 **Independence declaration** (required when `approval.mode` is `dual_actor`). For an agent-executed run the human reviewer signs:
-I did not write, review or approve the change under test. Name: REPLACE &nbsp; Date: REPLACE
+I did not write, review or approve the change under test. Name: Ade Thompson &nbsp; Date: 2026-12-24
 
 ## Operator preparation (initial each before the run starts)
 
 | Item                                            | Done | Initials |
 | ----------------------------------------------- | ---- | -------- |
-| Migrations applied to the environment           | [ ]  |          |
-| Test accounts created as listed in the briefing | [ ]  |          |
-| Test data loaded                                | [ ]  |          |
+| Migrations applied to the environment           | [x]  |          |
+| Test accounts created as listed in the briefing | [x]  |          |
+| Test data loaded                                | [x]  |          |
 
 Note for the reviewer: the operator told the agent in the session to create any missing test data. The accounts already existed in `.env.uat.local` (UAT_TEST_CSR, UAT_TEST_ADMIN) and the menu already had a main category with subcategories (Kitchen > Rice Dishes), so none was created beyond the orders listed below. The boxes above are left for the operator.
 
@@ -138,12 +138,12 @@ Final run, build 1fc0ba05. Evidence files are under `compliance/evidence/REQ-145
 
 **Recommendation:** [x] Approve &nbsp; [ ] Approve with noted defects &nbsp; [ ] Reject (agent recommendation; the reviewer decides)
 
-**Reviewer decision** (agent-executed runs): [ ] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
+**Reviewer decision** (agent-executed runs): [x] The agent's results are accepted &nbsp; [ ] A manual re-run is required (the release waits; the re-run gets its own record with `execution_mode: manual`)
 
 ## Sign-off
 
 | Role                                                        | Name                          | Date       |
 | ----------------------------------------------------------- | ----------------------------- | ---------- |
-| Tester (manual run) or agent executor                       | Claude Code (Claude Opus 5.5) | 2026-12-23 |
-| Reviewer (agent-executed run; write "n/a" for a manual run) |                               |            |
-| Operator                                                    |                               |            |
+| Tester (manual run) or agent executor                       | Claude Code (Claude Opus 5.5) | 2026-12-24 |
+| Reviewer (agent-executed run; write "n/a" for a manual run) | Ade Thompson                  | 2026-12-24 |
+| Operator                                                    | Metasession Dev               | 2026-12-24 |

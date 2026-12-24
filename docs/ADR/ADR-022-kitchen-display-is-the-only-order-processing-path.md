@@ -1,6 +1,6 @@
 ---
 adr_id: 'ADR-022'
-status: 'Proposed'
+status: 'Accepted'
 date: '2026-12-24'
 authored_by: 'agent (adr-author) — operator to edit and accept'
 related_reqs: ['REQ-148']
@@ -12,7 +12,7 @@ superseded_by: null
 
 ## Status
 
-**Proposed** (DRAFT — operator to flip to _Accepted_ at plan sign-off)
+**Accepted** (2026-12-24, at Stage 3 sign-off)
 
 ## Context
 

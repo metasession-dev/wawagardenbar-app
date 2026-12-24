@@ -1,6 +1,6 @@
 # Release Ticket: REQ-147 — /menu and dashboard fit small screens (co-tracked in the REQ-145 bundle)
 
-**Status:** IN PROGRESS
+**Status:** RELEASED
 **Date:** 2026-12-23
 **Requirement ID:** REQ-147
 **Risk Level:** MEDIUM
@@ -14,3 +14,5 @@ Plan: `compliance/plans/REQ-147/implementation-plan.md`. Evidence: `compliance/e
 ## Sign-off (dual-actor)
 
 Recorded on the core release REQ-145.
+**Release PR:** #1242
+**Released with bundle:** REQ-145 (closed out 2026-12-24)

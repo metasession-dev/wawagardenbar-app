@@ -1,6 +1,6 @@
 # Release Ticket: REQ-145 — Kitchen Display oldest first; Sit-in & Pay Now; responsive menu and dashboard (bundle with REQ-146, REQ-147, REQ-148)
 
-**Status:** IN PROGRESS
+**Status:** RELEASED
 **Date:** 2026-12-23
 **Requirement ID:** REQ-145
 **Risk Level:** MEDIUM (bundle; REQ-145 alone is LOW)

@@ -2,15 +2,16 @@
  * @requirement REQ-124 — Order status notifications and signed tracking links (WA-08, #970)
  * @requirement SRS REQ-ORDER-007, REQ-ORDER-008, REQ-ORDER-001, REQ-ORDMGT-020
  *
- * AC1: staff move a customer order to a new status and the customer gets an
- *      `order_status_update_v2` message, once per status; staff orders never
- *      message anyone. WhatsApp is off in CI, so the assertion is the
+ * AC1: the customer gets an `order_status_update_v2` message, once per
+ *      status; staff orders never message anyone. REQ-148 reduced the staff
+ *      processing messages to ONE, when the order is completed on the Kitchen
+ *      Display: preparing, ready and out-for-delivery send nothing. WhatsApp is off in CI, so the assertion is the
  *      NotificationLog row (template, params, mode), not delivery.
  * AC3: `/orders/[orderId]` and the socket `join-order` event need the
  *      signed-in owner or a valid tracking token; everyone else gets a 404.
- * AC7: staff move a ready delivery order out-for-delivery, delivered, then
- *      completed from the dashboard order card; each step messages the
- *      customer (AC1) and only delivery orders are offered those steps.
+ * AC7: a ready delivery order can go out for delivery from the Kitchen
+ *      Display (REQ-148: no message, no Delivered step) and only delivery
+ *      orders are offered that step.
  *
  * `confirmed` is set by payment, not by staff, so its message is covered by
  * the unit test `__tests__/services/order-status-notifier.test.ts`.
@@ -21,7 +22,7 @@ import { ObjectId } from 'mongodb';
 import type { Socket } from 'socket.io-client';
 import { tagTest } from '../helpers/test-tags';
 import { evidenceShot } from '../helpers/evidence';
-import { withMongo } from '../helpers/db-assertions';
+import { pressKitchenStep, type KitchenStep } from '../helpers/kitchen-steps';
 import {
   seedVerifiedCustomer,
   cleanupSeededCustomer,
@@ -61,13 +62,6 @@ const INTERNAL_SECRET = process.env.INTERNAL_API_SECRET || '';
 const ADMIN_FILE = path.join(__dirname, '../../.auth/admin.json');
 const TEMPLATE = 'order_status_update_v2';
 
-/** The dashboard order card that carries `orderNumber`. */
-function dashboardCard(page: Page, orderNumber: string) {
-  return page.locator(
-    `[data-testid="order-card"][data-order-number="${orderNumber}"]`
-  );
-}
-
 /** The kitchen card that carries `orderNumber`. */
 function kitchenCard(page: Page, orderNumber: string) {
   return page
@@ -75,10 +69,11 @@ function kitchenCard(page: Page, orderNumber: string) {
     .locator('xpath=ancestor::div[contains(@class,"border-2")][1]');
 }
 
+/** REQ-148: take every item on the order's kitchen card through one step. */
 async function clickKitchenButton(
   page: Page,
   orderNumber: string,
-  button: 'Start Preparing' | 'Mark Ready'
+  button: KitchenStep
 ) {
   await page.goto('/dashboard/kitchen-display');
   await expect(
@@ -86,7 +81,7 @@ async function clickKitchenButton(
   ).toBeVisible();
   const card = kitchenCard(page, orderNumber);
   await expect(card).toBeVisible();
-  await card.getByRole('button', { name: button }).click();
+  await pressKitchenStep(card, button);
 }
 
 test.describe('[REQ-124] customer status notifications', () => {
@@ -113,7 +108,7 @@ test.describe('[REQ-124] customer status notifications', () => {
     await cleanupNotificationRows(customer._id);
   });
 
-  test('[REQ-124][AC1] [US-A4.1] a paid pickup order set to ready logs order_status_update_v2 "ready for pickup" with a signed Track order link', async ({
+  test('[REQ-124][REQ-148][AC1] a paid pickup order completed on the Kitchen Display logs one order_status_update_v2 "collected" with a signed Track order link', async ({
     page,
   }) => {
     tagTest('REQ-124', 1);
@@ -121,29 +116,29 @@ test.describe('[REQ-124] customer status notifications', () => {
       userId: customer._id,
       itemId,
       orderType: 'pickup',
-      status: 'preparing',
+      status: 'ready',
     });
     orders.push(order._id);
 
-    await clickKitchenButton(page, order.orderNumber, 'Mark Ready');
-    expect(await waitForOrderStatus(order._id, 'ready')).toBe(true);
+    await clickKitchenButton(page, order.orderNumber, 'Complete Order');
+    expect(await waitForOrderStatus(order._id, 'completed')).toBe(true);
 
     const rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
     expect(rows).toHaveLength(1);
     expect(rows[0].templateParams.mode).toBe('template');
     expect(rows[0].templateParams.body).toEqual([
       order.orderNumber,
-      'ready for pickup',
+      'collected. Thank you',
     ]);
     const button = rows[0].templateParams.buttons[0];
     expect(button.index).toBe(0);
     const [id, query] = button.params[0].split('?t=');
     expect(id).toBe(order._id.toString());
     expect(verifyTrackingToken(id, query)).toBe(true);
-    await evidenceShot(page, 'REQ-124', 1, 'status-ready-notified');
+    await evidenceShot(page, 'REQ-124', 1, 'status-completed-notified');
   });
 
-  test('[REQ-124][AC1] a dine-in order set to ready says it is on its way to the table', async ({
+  test('[REQ-124][REQ-148][AC1] a dine-in order completed on the Kitchen Display says thank you for dining', async ({
     page,
   }) => {
     tagTest('REQ-124', 1);
@@ -152,19 +147,19 @@ test.describe('[REQ-124] customer status notifications', () => {
       itemId,
       orderType: 'dine-in',
       tableNumber: '7',
-      status: 'preparing',
+      status: 'ready',
     });
     orders.push(order._id);
 
-    await clickKitchenButton(page, order.orderNumber, 'Mark Ready');
+    await clickKitchenButton(page, order.orderNumber, 'Complete Order');
     const rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
     expect(rows[0].templateParams.body).toEqual([
       order.orderNumber,
-      'ready and on its way to your table',
+      'completed. Thank you for dining with us',
     ]);
   });
 
-  test('[REQ-124][AC1] each status is messaged once: preparing then ready give two rows, and a repeated "ready" gives no third', async ({
+  test('[REQ-124][REQ-148][AC1] processing a customer order through start, ready and complete sends exactly one message', async ({
     page,
   }) => {
     tagTest('REQ-124', 1);
@@ -180,29 +175,23 @@ test.describe('[REQ-124] customer status notifications', () => {
     expect(await waitForOrderStatus(order._id, 'preparing')).toBe(true);
     await clickKitchenButton(page, order.orderNumber, 'Mark Ready');
     expect(await waitForOrderStatus(order._id, 'ready')).toBe(true);
-
-    let rows = await waitForNotificationRows(customer._id, TEMPLATE, 2);
-    expect(rows.map((r) => r.templateParams.body[1])).toEqual([
-      'being prepared',
-      'ready for pickup',
-    ]);
-
-    // Staff save "ready" a second time (status wound back by hand).
-    await withMongo((db) =>
-      db
-        .collection('orders')
-        .updateOne({ _id: order._id }, { $set: { status: 'preparing' } })
-    );
-    await clickKitchenButton(page, order.orderNumber, 'Mark Ready');
-    expect(await waitForOrderStatus(order._id, 'ready')).toBe(true);
+    // Nothing was sent for preparing or ready.
     await page.waitForTimeout(1500);
-    rows = await notificationRows(customer._id, TEMPLATE);
-    expect(rows).toHaveLength(2);
+    expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(0);
+
+    await clickKitchenButton(page, order.orderNumber, 'Complete Order');
+    expect(await waitForOrderStatus(order._id, 'completed')).toBe(true);
+    const rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
+    expect(rows.map((r) => r.templateParams.body[1])).toEqual([
+      'collected. Thank you',
+    ]);
+    await page.waitForTimeout(1500);
+    expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(1);
     const saved = await readOrder(order._id);
-    expect(saved.notifiedStatuses.sort()).toEqual(['preparing', 'ready']);
+    expect(saved.notifiedStatuses).toEqual(['completed']);
   });
 
-  test('[REQ-124][AC1] inside the 24-hour window the message is free-form text carrying the signed link', async ({
+  test('[REQ-124][REQ-148][AC1] inside the 24-hour window the completed message is free-form text carrying the signed link', async ({
     page,
   }) => {
     tagTest('REQ-124', 1);
@@ -215,15 +204,15 @@ test.describe('[REQ-124] customer status notifications', () => {
       userId: customer._id,
       itemId,
       orderType: 'pickup',
-      status: 'preparing',
+      status: 'ready',
     });
     orders.push(order._id);
     try {
-      await clickKitchenButton(page, order.orderNumber, 'Mark Ready');
+      await clickKitchenButton(page, order.orderNumber, 'Complete Order');
       const rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
       expect(rows[0].templateParams.mode).toBe('text');
       const text: string = rows[0].templateParams.body[0];
-      expect(text).toContain(`order #${order.orderNumber} is ready for pickup`);
+      expect(text).toContain(`order #${order.orderNumber} is collected`);
       const url = new URL(text.slice(text.indexOf('http')));
       expect(url.pathname).toBe(`/orders/${order._id.toString()}`);
       expect(
@@ -234,7 +223,7 @@ test.describe('[REQ-124] customer status notifications', () => {
     }
   });
 
-  test('[REQ-124][AC1][AC7] [US-A4.2] a ready delivery order goes out for delivery, then delivered, then completed, and the customer is told at each step', async ({
+  test('[REQ-124][REQ-148][AC1][AC7] [US-A4.2] a ready delivery order goes out for delivery with no message, then completes with one "delivered" message', async ({
     page,
   }) => {
     tagTest('REQ-124', [1, 7]);
@@ -251,48 +240,38 @@ test.describe('[REQ-124] customer status notifications', () => {
     });
     orders.push(order._id);
 
-    await page.goto('/dashboard/orders');
-    await page.getByRole('tab', { name: /^Active/ }).click();
-    const card = dashboardCard(page, order.orderNumber);
+    await page.goto('/dashboard/kitchen-display');
+    const card = kitchenCard(page, order.orderNumber);
     await expect(card).toBeVisible();
-
     await card.getByTestId('order-out-for-delivery').click();
     expect(await waitForOrderStatus(order._id, 'out-for-delivery')).toBe(true);
-    let rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
+    await page.waitForTimeout(1500);
+    expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(0);
+
+    // The order stays on the Kitchen Display; Out for delivery is not offered
+    // again and there is no Delivered step.
+    await page.reload();
+    await expect(card).toBeVisible();
+    await expect(card.getByTestId('order-out-for-delivery')).toHaveCount(0);
+    await expect(card.getByTestId('order-mark-delivered')).toHaveCount(0);
+    await evidenceShot(page, 'REQ-124', 7, 'delivery-out-for-delivery-card');
+
+    await pressKitchenStep(card, 'Complete Order');
+    expect(await waitForOrderStatus(order._id, 'completed')).toBe(true);
+    const rows = await waitForNotificationRows(customer._id, TEMPLATE, 1);
     expect(rows[0].templateParams.body).toEqual([
       order.orderNumber,
-      'out for delivery',
+      'delivered. Enjoy your order',
     ]);
     const [id, query] =
       rows[0].templateParams.buttons[0].params[0].split('?t=');
     expect(id).toBe(order._id.toString());
     expect(verifyTrackingToken(id, query)).toBe(true);
-
-    // The order stays on the Active tab and now offers the next step.
-    await page.reload();
-    await page.getByRole('tab', { name: /^Active/ }).click();
-    await expect(card).toBeVisible();
-    await expect(card.getByTestId('order-out-for-delivery')).toHaveCount(0);
-    await evidenceShot(page, 'REQ-124', 7, 'delivery-out-for-delivery-card');
-
-    await card.getByTestId('order-mark-delivered').click();
-    expect(await waitForOrderStatus(order._id, 'delivered')).toBe(true);
-    rows = await waitForNotificationRows(customer._id, TEMPLATE, 2);
-    expect(rows[1].templateParams.body).toEqual([
-      order.orderNumber,
-      'delivered',
-    ]);
-
-    await page.reload();
-    await page.getByRole('tab', { name: /^Active/ }).click();
-    await expect(card).toBeVisible();
-    await card.getByRole('button', { name: 'Complete' }).click();
-    expect(await waitForOrderStatus(order._id, 'completed')).toBe(true);
     await page.waitForTimeout(1500);
-    expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(2);
+    expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(1);
   });
 
-  test('[REQ-124][AC7] a ready pickup order and a ready dine-in order are not offered an out-for-delivery step', async ({
+  test('[REQ-124][REQ-148][AC7] a ready pickup order and a ready dine-in order are not offered an out-for-delivery step', async ({
     page,
   }) => {
     tagTest('REQ-124', 7);
@@ -311,19 +290,16 @@ test.describe('[REQ-124] customer status notifications', () => {
     });
     orders.push(pickup._id, dineIn._id);
 
-    await page.goto('/dashboard/orders');
+    await page.goto('/dashboard/kitchen-display');
     for (const o of [pickup, dineIn]) {
-      const card = dashboardCard(page, o.orderNumber);
+      const card = kitchenCard(page, o.orderNumber);
       await expect(card).toBeVisible();
-      await expect(
-        card.getByRole('button', { name: 'Complete' })
-      ).toBeVisible();
+      await expect(card.getByTestId('kitchen-items-complete')).toBeVisible();
       await expect(card.getByTestId('order-out-for-delivery')).toHaveCount(0);
-      await expect(card.getByTestId('order-mark-delivered')).toHaveCount(0);
     }
   });
 
-  test('[REQ-124][AC1] [US-A4.3] a staff express order that changes status logs no customer message', async ({
+  test('[REQ-124][REQ-148][AC1] [US-A4.3] a staff express order that is completed logs no customer message', async ({
     page,
   }) => {
     tagTest('REQ-124', 1);
@@ -333,13 +309,13 @@ test.describe('[REQ-124] customer status notifications', () => {
       origin: 'staff',
       orderType: 'dine-in',
       tableNumber: '4',
-      status: 'preparing',
+      status: 'ready',
       paid: false,
     });
     orders.push(order._id);
 
-    await clickKitchenButton(page, order.orderNumber, 'Mark Ready');
-    expect(await waitForOrderStatus(order._id, 'ready')).toBe(true);
+    await clickKitchenButton(page, order.orderNumber, 'Complete Order');
+    expect(await waitForOrderStatus(order._id, 'completed')).toBe(true);
     await page.waitForTimeout(2000);
     expect(await notificationRows(customer._id, TEMPLATE)).toHaveLength(0);
   });

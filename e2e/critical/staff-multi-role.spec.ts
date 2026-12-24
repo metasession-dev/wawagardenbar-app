@@ -168,7 +168,9 @@ async function startPreparingOnKitchenDisplay(
   const card = heading.locator(
     'xpath=ancestor::div[contains(@class, "border-2")][1]'
   );
-  const button = card.getByRole('button', { name: /Start Preparing/i });
+  // REQ-148: no order-level button; Select all + Start selected.
+  await card.getByTestId('kitchen-items-select-all').click();
+  const button = card.getByTestId('kitchen-items-start');
   await expect(button).toBeEnabled({ timeout: 15000 });
   await button.click();
 }

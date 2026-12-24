@@ -1,7 +1,14 @@
 /**
  * @requirement REQ-066 — Inventory invariant via orders-page completion (#277)
  *
- * AC7b — Orders-page path. Same shape as AC7a but advances the order
+ * REQ-148 NOTE: the Orders page no longer processes orders (SRS
+ * REQ-ORDMGT-023), so the lifecycle below is driven from the Kitchen Display.
+ * The Orders page is still the surface that is opened first and read at the
+ * end. This spec now overlaps the kitchen-display AC7a spec; it is kept, not
+ * deleted, pending the operator's decision to retire it (recorded in the REQ-148
+ * test-execution-summary).
+ *
+ * AC7b — Orders-page path (historic). Same shape as AC7a but advances the order
  * through the `/dashboard/orders` admin UI instead of the kitchen-display.
  * Both routes share the same `updateOrderStatusAction` chokepoint at the
  * action layer; this spec proves the UI surface doesn't introduce its
@@ -17,6 +24,11 @@ import { expect, type Page } from '@playwright/test';
 import { MongoClient, ObjectId } from 'mongodb';
 import { superAdminTest, isAuthenticated } from './kitchen/helpers';
 import { evidenceShot } from './helpers/evidence';
+import {
+  kitchenCard,
+  pressKitchenStep,
+  type KitchenStep,
+} from './helpers/kitchen-steps';
 
 function mongoConn() {
   return {
@@ -256,28 +268,22 @@ superAdminTest.describe(
           await expect(cookieBanner).toHaveCount(0);
         }
 
-        // Anchor on the per-order reconcile checkbox — its aria-label is
-        // unique per order ("Mark order WGE2O... as reconciled"). Walk up
-        // to the card container that holds the action buttons.
-        const anchorAriaLabel = `Mark order ${handle.orderNumber} as reconciled`;
-
+        // REQ-148: process on the Kitchen Display (select all + item step).
         async function clickAndAwaitStatus(
-          buttonName: RegExp,
+          step: KitchenStep,
           expectedNext: string
         ) {
-          const anchor = page.getByRole('checkbox', { name: anchorAriaLabel });
-          await expect(anchor).toBeVisible({ timeout: 15000 });
-          const c = anchor.locator(
-            'xpath=ancestor::*[descendant::button[contains(., "Start Preparing") or contains(., "Mark Ready") or contains(., "Complete")]][1]'
-          );
-          await c.getByRole('button', { name: buttonName }).click();
+          await page.goto('/dashboard/kitchen-display');
+          const card = kitchenCard(page, handle!.orderNumber);
+          await expect(card).toBeVisible({ timeout: 20000 });
+          await pressKitchenStep(card, step);
           await expect
-            .poll(() => readOrderStatus(handle!.orderId), { timeout: 15000 })
+            .poll(() => readOrderStatus(handle!.orderId), { timeout: 20000 })
             .toBe(expectedNext);
         }
 
         // confirmed → preparing
-        await clickAndAwaitStatus(/start preparing/i, 'preparing');
+        await clickAndAwaitStatus('Start Preparing', 'preparing');
         expect(await readInventoryStock(handle.inventoryId)).toBe(
           handle.baselineStock
         );
@@ -285,7 +291,7 @@ superAdminTest.describe(
         await page.waitForLoadState('networkidle');
 
         // preparing → ready
-        await clickAndAwaitStatus(/mark ready/i, 'ready');
+        await clickAndAwaitStatus('Mark Ready', 'ready');
         expect(await readInventoryStock(handle.inventoryId)).toBe(
           handle.baselineStock
         );
@@ -293,7 +299,7 @@ superAdminTest.describe(
         await page.waitForLoadState('networkidle');
 
         // ready → completed (chokepoint)
-        await clickAndAwaitStatus(/^complete$/i, 'completed');
+        await clickAndAwaitStatus('Complete Order', 'completed');
 
         await expect
           .poll(async () => readInventoryStock(handle!.inventoryId), {

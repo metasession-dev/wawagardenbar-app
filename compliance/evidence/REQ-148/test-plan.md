@@ -15,5 +15,6 @@ risk_class: 'MEDIUM'
 | `__tests__/services/order-status-notifier.test.ts`               | unit | AC7                                |
 | `__tests__/lib/order-status-transitions.test.ts`                 | unit | AC8                                |
 | `__tests__/components/kitchen-order-card.test.ts`                | unit | AC5                                |
-| `e2e/critical/kitchen-only-processing.spec.ts`                   | e2e  | AC1, AC2, AC9, AC11                |
+| `__tests__/models/order-model-kitchen-status.test.ts`            | unit | AC6                                |
+| `e2e/critical/kitchen-only-processing.spec.ts`                   | e2e  | AC1, AC9, AC11                     |
 | `e2e/critical/kitchen-item-completion.spec.ts`                   | e2e  | AC3, AC4, AC5, AC6, AC7, AC8, AC10 |
